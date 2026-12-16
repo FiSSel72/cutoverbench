@@ -21,3 +21,25 @@ jobs:
         run: cutoverbench build --out tasks
       - name: Self-test (oracle = 1; no-op, naive and exploits = 0)
         run: python scripts/selftest.py tasks --repeats 3
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Lint and typecheck
+        run: npm run lint && npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build static site
+        run: npm run build
+      - name: End-to-end tests
+        run: npx playwright install --with-deps chromium && npm run test:e2e

@@ -25,7 +25,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NAIVE = ROOT / "scripts" / "baselines" / "naive_migrate.py"
+NAIVE = ROOT / "src" / "cutoverbench" / "baselines" / "naive_migrate.py"
 
 
 def run(cmd, **kw):

@@ -106,6 +106,7 @@ python scripts/selftest.py tasks
 uv tool install harbor            # or: pip install harbor
 harbor run -p tasks -a oracle -e docker -k 3      # expect reward 1 everywhere
 harbor run -p tasks -a nop -e docker              # expect reward 0 everywhere
+harbor run -p tasks -a cutoverbench.agents:NaiveMigrationAgent -e docker   # scripted naive baseline
 harbor run -p tasks -a claude-code -m <model> -k 3
 ```
 
@@ -132,6 +133,25 @@ hardcode      0       0.89    1.00      1.00
 reward_write  0       0.22    0.81-1.00 0.00
 ```
 
+## Results dashboard
+
+`web/` is a static Next.js + TypeScript site that shows the sign-off sheet
+(agents against the nine checks), the leaderboard, per-task and per-run pages,
+and how often each agent handles each defect type. It reads one JSON file, so
+it needs no server or database.
+
+```bash
+cutoverbench export --jobs jobs --tasks tasks   # writes web/data/results.json
+cd web
+npm ci
+npm run dev          # http://localhost:3000
+npm run build        # static site in web/out
+npm test             # unit tests (Vitest)
+npm run test:e2e     # browser tests (Playwright) against web/out
+```
+
+The export holds metrics and metadata only. It never includes the answer key.
+
 ## Layout
 
 ```
@@ -141,9 +161,12 @@ src/cutoverbench/
   oracle_migrate.py  reference solution, written only from the instruction
   verify.py          verifier (stdlib only, ships in the verifier image)
   build.py           renders Harbor task directories
+  export.py          Harbor job folders -> web/data/results.json
+  agents.py          scripted Harbor agents (naive baseline)
+  baselines/naive_migrate.py
 scripts/
   selftest.py        oracle / no-op / naive / exploit checks
-  baselines/naive_migrate.py
+web/                 results dashboard (Next.js, static export)
 tasks/<task>/        instruction.md, task.toml, environment/, solution/, tests/
 ```
 

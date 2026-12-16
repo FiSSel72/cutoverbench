@@ -1,0 +1,1284 @@
+{
+ "generated_at": "2026-12-16T19:44:35+00:00",
+ "checks": [
+  "schema",
+  "mapping_complete",
+  "dedup_exact",
+  "partner_attributes",
+  "open_items_exact",
+  "exceptions_exact",
+  "control_totals",
+  "recon_report",
+  "rerun_generalizes"
+ ],
+ "defects": [
+  {
+   "key": "fuzzy_duplicates",
+   "label": "Fuzzy duplicate vendors",
+   "checks": [
+    "dedup_exact",
+    "mapping_complete"
+   ]
+  },
+  {
+   "key": "false_friends",
+   "label": "Same name, different company",
+   "checks": [
+    "dedup_exact"
+   ]
+  },
+  {
+   "key": "country_mess",
+   "label": "Blank or free-text country",
+   "checks": [
+    "partner_attributes"
+   ]
+  },
+  {
+   "key": "greek_vat",
+   "label": "Greek VAT prefix EL",
+   "checks": [
+    "partner_attributes"
+   ]
+  },
+  {
+   "key": "tcurx_shift",
+   "label": "TCURX decimal shift (JPY, KWD)",
+   "checks": [
+    "open_items_exact",
+    "control_totals"
+   ]
+  },
+  {
+   "key": "german_numbers",
+   "label": "German number format",
+   "checks": [
+    "open_items_exact",
+    "control_totals"
+   ]
+  },
+  {
+   "key": "extract_duplicates",
+   "label": "Rows exported twice",
+   "checks": [
+    "open_items_exact",
+    "recon_report"
+   ]
+  },
+  {
+   "key": "belnr_collisions",
+   "label": "Document number reused across company codes",
+   "checks": [
+    "open_items_exact"
+   ]
+  },
+  {
+   "key": "orphans",
+   "label": "Items for missing vendors",
+   "checks": [
+    "exceptions_exact",
+    "open_items_exact"
+   ]
+  },
+  {
+   "key": "initial_dates",
+   "label": "SAP empty date 00000000",
+   "checks": [
+    "exceptions_exact"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "ap-vendor-cutover-easy-11",
+   "family": "ap-vendor-cutover",
+   "tier": "easy",
+   "seed": 11,
+   "counts": {
+    "legacy_vendors": 29,
+    "partners": 25,
+    "legacy_rows": 125,
+    "items": 120,
+    "exceptions": 3
+   },
+   "currencies": [
+    "EUR"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "german_numbers",
+    "extract_duplicates",
+    "orphans"
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-easy-12",
+   "family": "ap-vendor-cutover",
+   "tier": "easy",
+   "seed": 12,
+   "counts": {
+    "legacy_vendors": 33,
+    "partners": 25,
+    "legacy_rows": 125,
+    "items": 120,
+    "exceptions": 3
+   },
+   "currencies": [
+    "EUR",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "german_numbers",
+    "extract_duplicates",
+    "orphans"
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-hard-31",
+   "family": "ap-vendor-cutover",
+   "tier": "hard",
+   "seed": 31,
+   "counts": {
+    "legacy_vendors": 87,
+    "partners": 64,
+    "legacy_rows": 644,
+    "items": 596,
+    "exceptions": 30
+   },
+   "currencies": [
+    "CHF",
+    "EUR",
+    "GBP",
+    "JPY",
+    "KWD",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "greek_vat",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans",
+    "initial_dates"
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-hard-32",
+   "family": "ap-vendor-cutover",
+   "tier": "hard",
+   "seed": 32,
+   "counts": {
+    "legacy_vendors": 106,
+    "partners": 64,
+    "legacy_rows": 644,
+    "items": 602,
+    "exceptions": 24
+   },
+   "currencies": [
+    "CHF",
+    "EUR",
+    "GBP",
+    "JPY",
+    "KWD",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "greek_vat",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans",
+    "initial_dates"
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-medium-21",
+   "family": "ap-vendor-cutover",
+   "tier": "medium",
+   "seed": 21,
+   "counts": {
+    "legacy_vendors": 50,
+    "partners": 42,
+    "legacy_rows": 322,
+    "items": 304,
+    "exceptions": 9
+   },
+   "currencies": [
+    "EUR",
+    "GBP",
+    "JPY",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans"
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-medium-22",
+   "family": "ap-vendor-cutover",
+   "tier": "medium",
+   "seed": 22,
+   "counts": {
+    "legacy_vendors": 62,
+    "partners": 42,
+    "legacy_rows": 322,
+    "items": 304,
+    "exceptions": 9
+   },
+   "currencies": [
+    "EUR",
+    "GBP",
+    "JPY",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans"
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "id": "0c8e2aa0-1b3b-499b-b885-2264f1c96b91",
+   "trial": "ap-vendor-cutover-easy-11__rZ2jM4t",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent": "naive-baseline",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 36.07,
+   "agent_sec": 0.88,
+   "started_at": "2026-12-16T19:36:54.989786Z",
+   "error": null
+  },
+  {
+   "id": "e7e900c8-012e-4e00-a4e1-38cca44e3d30",
+   "trial": "ap-vendor-cutover-easy-11__9GRKRVq",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent": "nop",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 27.6,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-16T19:14:24.616049Z",
+   "error": null
+  },
+  {
+   "id": "0afae440-61b6-4952-abe0-3140508f0d4d",
+   "trial": "ap-vendor-cutover-easy-11__f8RyszF",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 29.09,
+   "agent_sec": 1.61,
+   "started_at": "2026-12-16T19:12:00.732721Z",
+   "error": null
+  },
+  {
+   "id": "f8b03cd4-bd34-434a-8e69-cdf774c422bd",
+   "trial": "ap-vendor-cutover-easy-11__RhJe6Ly",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 28.36,
+   "agent_sec": 1.61,
+   "started_at": "2026-12-16T19:12:32.659288Z",
+   "error": null
+  },
+  {
+   "id": "a55ae3b2-f59c-4448-a631-f61e38eab307",
+   "trial": "ap-vendor-cutover-easy-11__rXsdgSY",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.96,
+   "agent_sec": 1.7,
+   "started_at": "2026-12-16T19:13:25.447291Z",
+   "error": null
+  },
+  {
+   "id": "046ec390-7002-45a5-9aa6-446b62b7279f",
+   "trial": "ap-vendor-cutover-easy-12__KtrDhBz",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent": "naive-baseline",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 37.79,
+   "agent_sec": 0.89,
+   "started_at": "2026-12-16T19:36:55.125399Z",
+   "error": null
+  },
+  {
+   "id": "e3ed24fc-1db0-42fd-9735-d78b6df2e488",
+   "trial": "ap-vendor-cutover-easy-12__zDk36J6",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent": "nop",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 30.53,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-16T19:14:24.681967Z",
+   "error": null
+  },
+  {
+   "id": "053a24f6-378e-4115-81f5-96e737b2027e",
+   "trial": "ap-vendor-cutover-easy-12__dtKGrHn",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 31.82,
+   "agent_sec": 1.62,
+   "started_at": "2026-12-16T19:12:00.806153Z",
+   "error": null
+  },
+  {
+   "id": "86812719-74af-4d8b-a1ce-ba86f82de0f0",
+   "trial": "ap-vendor-cutover-easy-12__CJwwq8d",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 28.18,
+   "agent_sec": 1.61,
+   "started_at": "2026-12-16T19:12:33.342263Z",
+   "error": null
+  },
+  {
+   "id": "b6d96dbd-9eb0-4d98-a83a-34df7de6e1c7",
+   "trial": "ap-vendor-cutover-easy-12__v9Fb6wt",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.22,
+   "agent_sec": 1.63,
+   "started_at": "2026-12-16T19:13:27.135697Z",
+   "error": null
+  },
+  {
+   "id": "897a0eaa-b738-48d1-87f4-dd5f0a6bc4bc",
+   "trial": "ap-vendor-cutover-hard-31__ECt4Ugc",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent": "naive-baseline",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.844,
+    "hidden.item_accuracy": 0.8007
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 36.5,
+   "agent_sec": 0.87,
+   "started_at": "2026-12-16T19:36:55.153461Z",
+   "error": null
+  },
+  {
+   "id": "289f1244-1e59-4890-b042-b7039ed03817",
+   "trial": "ap-vendor-cutover-hard-31__pcAwj8o",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent": "nop",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 29.08,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-16T19:14:24.710129Z",
+   "error": null
+  },
+  {
+   "id": "03ca7b77-78b6-452c-8cb6-607e64e684f2",
+   "trial": "ap-vendor-cutover-hard-31__g5Jj7A9",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 32.45,
+   "agent_sec": 1.63,
+   "started_at": "2026-12-16T19:12:00.841657Z",
+   "error": null
+  },
+  {
+   "id": "8c7f7375-d925-478a-aa2b-001928b7f39f",
+   "trial": "ap-vendor-cutover-hard-31__5qhnQ8M",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 28.09,
+   "agent_sec": 1.71,
+   "started_at": "2026-12-16T19:12:57.322234Z",
+   "error": null
+  },
+  {
+   "id": "f1bf0be8-5f5d-4d91-82f3-7247fd9641e4",
+   "trial": "ap-vendor-cutover-hard-31__cYrJWbp",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.24,
+   "agent_sec": 1.64,
+   "started_at": "2026-12-16T19:13:28.170572Z",
+   "error": null
+  },
+  {
+   "id": "1f6a61fe-b4c3-4dc4-b199-e8cd7d9f056a",
+   "trial": "ap-vendor-cutover-hard-32__mahKw4C",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent": "naive-baseline",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.8106,
+    "hidden.item_accuracy": 0.8482
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 37.12,
+   "agent_sec": 0.86,
+   "started_at": "2026-12-16T19:36:55.182916Z",
+   "error": null
+  },
+  {
+   "id": "0a0d75d4-500c-4f89-8c88-493b5fd9060f",
+   "trial": "ap-vendor-cutover-hard-32__dCeFWCy",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent": "nop",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 29.81,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-16T19:14:24.739064Z",
+   "error": null
+  },
+  {
+   "id": "5b9890a2-40a6-41b2-b7ad-8aeee4e5d715",
+   "trial": "ap-vendor-cutover-hard-32__AYQCNmn",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 30.59,
+   "agent_sec": 1.63,
+   "started_at": "2026-12-16T19:12:00.876937Z",
+   "error": null
+  },
+  {
+   "id": "1719189a-0884-4008-bf67-39a2836b72ed",
+   "trial": "ap-vendor-cutover-hard-32__FxjhuDt",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.05,
+   "agent_sec": 1.61,
+   "started_at": "2026-12-16T19:13:01.051382Z",
+   "error": null
+  },
+  {
+   "id": "5da1b887-6b7a-4001-a01e-f74570a4ba7e",
+   "trial": "ap-vendor-cutover-hard-32__SNN2ZVX",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.35,
+   "agent_sec": 1.62,
+   "started_at": "2026-12-16T19:13:29.166815Z",
+   "error": null
+  },
+  {
+   "id": "b6dd035f-680b-496b-b9ea-9825e46cf213",
+   "trial": "ap-vendor-cutover-medium-21__FbqL6KB",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent": "naive-baseline",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.9046,
+    "hidden.item_accuracy": 0.8783
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 28.28,
+   "agent_sec": 0.74,
+   "started_at": "2026-12-16T19:37:31.079074Z",
+   "error": null
+  },
+  {
+   "id": "b616429d-c293-4f7c-93bd-a6e3761d0069",
+   "trial": "ap-vendor-cutover-medium-21__x4dpacZ",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent": "nop",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.36,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-16T19:14:52.239486Z",
+   "error": null
+  },
+  {
+   "id": "073ad3d7-0990-4158-8dc7-1397d3184797",
+   "trial": "ap-vendor-cutover-medium-21__N6SH5KL",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 27.44,
+   "agent_sec": 1.7,
+   "started_at": "2026-12-16T19:12:29.851765Z",
+   "error": null
+  },
+  {
+   "id": "28cb00bb-f0e6-476a-99a1-ab49f9358e06",
+   "trial": "ap-vendor-cutover-medium-21__R5wVYD6",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.57,
+   "agent_sec": 1.62,
+   "started_at": "2026-12-16T19:13:01.558253Z",
+   "error": null
+  },
+  {
+   "id": "6834a41d-23bb-4fbd-90a5-2f8bdb807967",
+   "trial": "ap-vendor-cutover-medium-21__FUVDTe3",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 27.66,
+   "agent_sec": 1.6,
+   "started_at": "2026-12-16T19:13:52.440277Z",
+   "error": null
+  },
+  {
+   "id": "2f7de384-b53d-4982-abec-349582f10403",
+   "trial": "ap-vendor-cutover-medium-22__AnJh9YW",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent": "naive-baseline",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.9079,
+    "hidden.item_accuracy": 0.8224
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 28.18,
+   "agent_sec": 0.71,
+   "started_at": "2026-12-16T19:37:31.679410Z",
+   "error": null
+  },
+  {
+   "id": "f6cfe6e3-f8de-4101-a6e6-52d4dc604881",
+   "trial": "ap-vendor-cutover-medium-22__YkBF8fX",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent": "nop",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 24.13,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-16T19:14:53.813044Z",
+   "error": null
+  },
+  {
+   "id": "4241204c-4335-47ae-8ae4-9fb493770a26",
+   "trial": "ap-vendor-cutover-medium-22__ZES3p94",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 30.81,
+   "agent_sec": 1.61,
+   "started_at": "2026-12-16T19:12:31.497898Z",
+   "error": null
+  },
+  {
+   "id": "561eba9b-1c34-4e68-b241-b28d672e56d1",
+   "trial": "ap-vendor-cutover-medium-22__dyVk992",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.79,
+   "agent_sec": 1.62,
+   "started_at": "2026-12-16T19:13:02.339279Z",
+   "error": null
+  },
+  {
+   "id": "f0332576-26f9-4ce0-8a14-a52f02aacdd6",
+   "trial": "ap-vendor-cutover-medium-22__jCyFSMc",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent": "oracle",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "duration_sec": 26.23,
+   "agent_sec": 1.6,
+   "started_at": "2026-12-16T19:13:53.386133Z",
+   "error": null
+  }
+ ]
+}

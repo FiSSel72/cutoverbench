@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from .build import build_all
+from .export import export
 
 
 def main() -> None:
@@ -15,10 +16,17 @@ def main() -> None:
         default="no-network",
         help="use 'public' only on engines that cannot enforce no-network (Docker Desktop)",
     )
+    e = sub.add_parser("export", help="export Harbor results to JSON for the dashboard")
+    e.add_argument("--jobs", default="jobs")
+    e.add_argument("--tasks", default="tasks")
+    e.add_argument("--out", default="web/data/results.json")
     a = ap.parse_args()
     if a.cmd == "build":
         for d in build_all(Path(a.out), a.verifier_network):
             print(f"built {d}")
+    elif a.cmd == "export":
+        data = export(Path(a.jobs), Path(a.tasks), Path(a.out))
+        print(f"exported {len(data['tasks'])} tasks, {len(data['runs'])} runs -> {a.out}")
 
 
 if __name__ == "__main__":
