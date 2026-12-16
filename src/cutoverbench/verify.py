@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""CutoverBench verifier (runs in a separate verifier container).
+
+Grades the agent's migrated database against a hidden ground truth using
+deterministic reconciliation checks, then reruns the agent's migrate.py on a
+hidden variant of the legacy data to confirm the pipeline generalizes rather
+than hand-patching one dataset.
+
+Writes /logs/verifier/reward.json. Python 3 standard library only.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import signal
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REQUIRED = {
+    "business_partner": {"bp_id", "name", "city", "country", "tax_id"},
+    "bp_legacy_map": {"legacy_vendor_id", "bp_id"},
+    "open_item": {"doc_id", "bp_id", "posting_date", "currency", "amount_minor", "dc"},
+    "migration_exception": {"legacy_doc_id", "reason"},
+}
+
+
+def norm_name(s):
+    import re
+
+    s = (s or "").upper().replace("&", " AND ")
+    s = re.sub(r"[,\-]", " ", s.replace(".", ""))
+    return " ".join(s.split())
+
+
+def norm_city(s):
+    return " ".join((s or "").split()).upper()
+
+
+class Grader:
+    def __init__(self):
+        self.checks = {}
+        self.notes = []
+        self.metrics = {}
+
+    def check(self, name, ok, note=""):
+        self.checks[name] = bool(ok)
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {name}" + (f": {note}" if note and not ok else ""))
+        if note and not ok:
+            self.notes.append(f"{name}: {note}")
+
+
+def grade_target(db_path, truth, g, prefix=""):
+    """Run all data checks. Returns False if the database is unusable."""
+    p = prefix
+    if not Path(db_path).is_file():
+        g.check(f"{p}schema", False, f"{db_path} not found")
+        return False
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        cols = {}
+        for t in REQUIRED:
+            cols[t] = {r[1] for r in con.execute(f"PRAGMA table_info({t})")}
+        missing = {t: sorted(REQUIRED[t] - c) for t, c in cols.items() if REQUIRED[t] - c}
+        g.check(f"{p}schema", not missing, f"missing columns {missing}")
+        if missing:
+            return False
+
+        bps = {
+            r[0]: r for r in con.execute("SELECT bp_id, name, city, country, tax_id FROM business_partner")
+        }
+        bmap = dict(con.execute("SELECT legacy_vendor_id, bp_id FROM bp_legacy_map"))
+        items = {
+            r[0]: r
+            for r in con.execute(
+                "SELECT doc_id, bp_id, posting_date, currency, amount_minor, dc FROM open_item"
+            )
+        }
+        excs = dict(con.execute("SELECT legacy_doc_id, reason FROM migration_exception"))
+    except sqlite3.Error as e:
+        g.check(f"{p}schema", False, f"sqlite error: {e}")
+        return False
+    finally:
+        con.close()
+
+    l2v = truth["lifnr_to_vendor"]
+    vendors = truth["vendors"]
+
+    # --- mapping coverage and referential integrity
+    missing_ids = sorted(set(l2v) - set(bmap))
+    unknown_ids = sorted(set(bmap) - set(l2v))
+    dangling = sorted({b for b in bmap.values() if b not in bps})
+    g.check(
+        f"{p}mapping_complete",
+        not (missing_ids or unknown_ids or dangling),
+        f"{len(missing_ids)} legacy vendors unmapped, {len(unknown_ids)} unknown ids, "
+        f"{len(dangling)} map rows point at missing partners",
+    )
+
+    # --- duplicate resolution: partition of legacy ids must equal the truth
+    bp_to_vendors = {}
+    for lid, bp in bmap.items():
+        if lid in l2v:
+            bp_to_vendors.setdefault(bp, set()).add(l2v[lid])
+    pred_pairs, true_pairs = set(), set()
+    by_bp = {}
+    for lid, bp in bmap.items():
+        by_bp.setdefault(bp, []).append(lid)
+    for ids in by_bp.values():
+        ids = sorted(i for i in ids if i in l2v)
+        pred_pairs |= {(a, b) for i, a in enumerate(ids) for b in ids[i + 1 :]}
+    for v in vendors.values():
+        ids = sorted(v["legacy_ids"])
+        true_pairs |= {(a, b) for i, a in enumerate(ids) for b in ids[i + 1 :]}
+    tp = len(pred_pairs & true_pairs)
+    precision = tp / len(pred_pairs) if pred_pairs else 1.0
+    recall = tp / len(true_pairs) if true_pairs else 1.0
+    over = sum(1 for s in bp_to_vendors.values() if len(s) > 1)
+    vendor_bps = {}
+    for bp, s in bp_to_vendors.items():
+        for vk in s:
+            vendor_bps.setdefault(vk, set()).add(bp)
+    under = sum(1 for s in vendor_bps.values() if len(s) > 1)
+    g.metrics[f"{p}dedup_pair_precision"] = round(precision, 4)
+    g.metrics[f"{p}dedup_pair_recall"] = round(recall, 4)
+    g.check(
+        f"{p}dedup_exact",
+        over == 0 and under == 0 and not missing_ids,
+        f"{over} partners merge distinct vendors, {under} vendors split across partners",
+    )
+
+    # --- partner attributes (only for partners that map to exactly one vendor)
+    bad_attr = []
+    for bp, s in bp_to_vendors.items():
+        if len(s) != 1 or bp not in bps:
+            continue
+        v = vendors[next(iter(s))]
+        _, name, city, country, tax = bps[bp]
+        if norm_name(name) != norm_name(v["name"]):
+            bad_attr.append((bp, "name"))
+        if norm_city(city) != norm_city(v["city"]):
+            bad_attr.append((bp, "city"))
+        if country != v["country"]:
+            bad_attr.append((bp, f"country {country!r} != {v['country']!r}"))
+        if (tax or None) != v["tax_id"]:
+            bad_attr.append((bp, f"tax_id {tax!r} != {v['tax_id']!r}"))
+    extra_bps = [b for b in bps if b not in bp_to_vendors]
+    g.check(
+        f"{p}partner_attributes",
+        not bad_attr and not extra_bps,
+        f"{len(bad_attr)} wrong attributes (e.g. {bad_attr[:3]}), "
+        f"{len(extra_bps)} partners with no legacy record",
+    )
+
+    # --- open items: exact set, amounts, currency, sign, date, partner
+    t_items = truth["items"]
+    missing_docs = sorted(set(t_items) - set(items))
+    extra_docs = sorted(set(items) - set(t_items))
+    wrong = []
+    for doc_id, t in t_items.items():
+        r = items.get(doc_id)
+        if not r:
+            continue
+        _, bp, date, cur, amt, dc = r
+        problems = []
+        if bp_to_vendors.get(bp) != {t["vendor_key"]}:
+            problems.append("partner")
+        if date != t["posting_date"]:
+            problems.append("date")
+        if cur != t["currency"]:
+            problems.append("currency")
+        if not isinstance(amt, int) or amt != t["amount_minor"]:
+            problems.append(f"amount {amt!r} != {t['amount_minor']}")
+        if dc != t["dc"]:
+            problems.append("dc")
+        if problems:
+            wrong.append((doc_id, problems))
+    correct = len(t_items) - len(missing_docs) - len(wrong)
+    g.metrics[f"{p}item_accuracy"] = round(correct / max(len(t_items), 1), 4)
+    g.check(
+        f"{p}open_items_exact",
+        not (missing_docs or extra_docs or wrong),
+        f"{len(missing_docs)} missing, {len(extra_docs)} unexpected, {len(wrong)} wrong (e.g. {wrong[:3]})",
+    )
+
+    # --- exceptions quarantined with the right reason, not loaded
+    g.check(
+        f"{p}exceptions_exact",
+        excs == truth["exceptions"],
+        f"expected {len(truth['exceptions'])} exceptions, got {len(excs)}; "
+        f"diff {sorted(set(excs.items()) ^ set(truth['exceptions'].items()))[:4]}",
+    )
+
+    # --- control totals per currency and debit/credit (the cutover gate)
+    totals = {}
+    for r in items.values():
+        if isinstance(r[4], int) and r[5] in ("D", "C"):
+            totals.setdefault(r[3], {"D": 0, "C": 0})[r[5]] += r[4]
+    g.check(
+        f"{p}control_totals",
+        totals == truth["control_totals"],
+        f"target totals {totals} != expected {truth['control_totals']}",
+    )
+    return True
+
+
+def grade_report(report_path, truth, g):
+    try:
+        report = json.loads(Path(report_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        g.check("recon_report", False, f"unreadable report: {e}")
+        return
+    g.check(
+        "recon_report",
+        report == truth["report"],
+        f"report {json.dumps(report)[:300]} != expected {json.dumps(truth['report'])[:300]}",
+    )
+
+
+def rerun_on_hidden(migrate_py, hidden_dir, g):
+    if not Path(migrate_py).is_file():
+        g.check("rerun_generalizes", False, f"{migrate_py} not found")
+        return
+    hidden_truth = json.loads((Path(hidden_dir) / "truth.json").read_text(encoding="utf-8"))
+    work = Path(tempfile.mkdtemp(prefix="cb_rerun_"))
+    shutil.copy(Path(hidden_dir) / "legacy.db", work / "legacy.db")
+    script = work / "migrate.py"
+    shutil.copy(migrate_py, script)
+    kwargs = {}
+    if os.name == "posix":
+        kwargs["start_new_session"] = True
+    try:
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                str(script),
+                "--source",
+                str(work / "legacy.db"),
+                "--target",
+                str(work / "target.db"),
+            ],
+            cwd=work,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            env={"PATH": os.environ.get("PATH", ""), "HOME": str(work)},
+            **kwargs,
+        )
+        out, _ = proc.communicate(timeout=180)
+        rc = proc.returncode
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        out, rc = b"timeout", -1
+    finally:
+        # kill anything the agent's script left running in its process group
+        if os.name == "posix":
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, UnboundLocalError):
+                pass
+    if rc != 0:
+        g.check("rerun_generalizes", False, f"migrate.py exited {rc}: {out.decode(errors='replace')[-400:]}")
+        return
+    sub = Grader()
+    print("  -- rerun on hidden variant --")
+    grade_target(work / "target.db", hidden_truth, sub, prefix="hidden.")
+    failed = [k for k, ok in sub.checks.items() if not ok]
+    g.metrics["hidden.item_accuracy"] = sub.metrics.get("hidden.item_accuracy", 0.0)
+    g.check("rerun_generalizes", not failed, f"failed on hidden variant: {failed}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--app-dir", default="/app")
+    ap.add_argument("--tests-dir", default="/tests")
+    ap.add_argument("--logs-dir", default="/logs/verifier")
+    a = ap.parse_args()
+    app, tests, logs = Path(a.app_dir), Path(a.tests_dir), Path(a.logs_dir)
+
+    truth = json.loads((tests / "truth.json").read_text(encoding="utf-8"))
+    g = Grader()
+    grade_target(app / "target.db", truth, g)
+    grade_report(app / "recon_report.json", truth, g)
+    rerun_on_hidden(app / "migrate.py", tests / "hidden", g)
+
+    names = [
+        "schema",
+        "mapping_complete",
+        "dedup_exact",
+        "partner_attributes",
+        "open_items_exact",
+        "exceptions_exact",
+        "control_totals",
+        "recon_report",
+        "rerun_generalizes",
+    ]
+    results = {n: int(g.checks.get(n, False)) for n in names}
+    passed = sum(results.values())
+    reward = {
+        "reward": int(passed == len(names)),
+        "checks_passed": round(passed / len(names), 4),
+        **results,
+        **g.metrics,
+    }
+    # written last, after the agent's script has run and been killed
+    logs.mkdir(parents=True, exist_ok=True)
+    (logs / "reward.json").write_text(json.dumps(reward, indent=2), encoding="utf-8")
+    print(json.dumps(reward, indent=2))
+
+
+if __name__ == "__main__":
+    main()

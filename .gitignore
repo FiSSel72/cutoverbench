@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+# Harbor run output
+jobs/
+# Generated task directories (contain the answer key; rebuild with `cutoverbench build`)
+tasks/

@@ -1,0 +1,29 @@
+[project]
+name = "cutoverbench"
+version = "0.1.0"
+description = "ERP data-migration tasks for AI agents, graded by reconciliation (Harbor format)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+cutoverbench = "cutoverbench.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.8"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["tasks", "jobs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
