@@ -1,25 +1,34 @@
-"""Export Harbor job results and task metadata to results.json (schema v1) for the dashboard.
+"""Export Harbor job results and task metadata to results.json (schema v2) for the dashboard.
 
     cutoverbench export --jobs jobs --tasks tasks --out web/data/results.json [--selftest selftest.json]
+                        [--preview]
 
-Every output field is named here (an allowlist): Harbor's ``config`` and paths
-are never copied. Per graded task only the aggregate counts allowed by
-ADR-0003 are published; example rows come from the showcase seed.
+Every output field is named here (an allowlist): Harbor's ``config``, URLs,
+hosts and paths are never copied. Per graded task only the aggregate counts
+allowed by ADR-0003 are published; example rows come from the showcase seed.
+
+A run of a compared agent is written only if it meets the publication
+conditions of ADR-0011 §4 (held-out task, no-network verifier, model-only
+agent egress, a run manifest). ``--preview`` lifts that for practice runs and
+refuses to write inside ``web/``.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+import tomllib
+from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from . import catalog
-from .build import task_fingerprint
+from . import runs as manifests
+from .build import task_digest, task_fingerprint
 from .showcase import SHOWCASE, build_showcase
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+WEB = Path(__file__).resolve().parents[2] / "web"
 METRIC_KEYS = [m["key"] for m in catalog.METRICS]
 DEFECT_KEYS = [d["key"] for d in catalog.DEFECTS]
 CALIBRATION_ORDER = {"ceiling": 0, "partial": 1, "floor": 2}
@@ -29,17 +38,37 @@ class ExportError(ValueError):
     pass
 
 
+def _task_toml(task_dir: Path) -> dict:
+    return tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))
+
+
+def _conditions_of_task(toml: dict) -> dict:
+    """What the task build enforces: the verifier's network and the agent phase's own allowlist."""
+    agent = toml.get("agent") or {}
+    model_only = agent.get("network_mode") == "allowlist" and agent.get("allowed_hosts") == []
+    return {
+        "verifier_network": ((toml.get("verifier") or {}).get("environment") or {}).get("network_mode"),
+        "agent_model_only": model_only,
+    }
+
+
 def _task_record(task_dir: Path) -> dict:
     truth = json.loads((task_dir / "tests" / "truth.json").read_text(encoding="utf-8"))
     injected = truth.get("injected")
     if injected is None:
         raise ExportError(f"{task_dir.name}: truth has no 'injected' counts; rebuild the tasks")
+    meta = _task_toml(task_dir).get("metadata") or {}
+    heldout = meta.get("split") == "heldout"
+    if heldout and not re.fullmatch(r"[0-9a-f]{64}", str(meta.get("seed_sha256"))):
+        raise ExportError(f"{task_dir.name}: held-out task without a seed hash; rebuild it with --heldout")
     return {
         "id": task_dir.name,
-        "short": f"{truth['tier']}-{truth['seed']}",
+        "short": f"{truth['tier']}-{task_dir.name.rsplit('-', 1)[-1]}",
         "family": catalog.FAMILY,
         "tier": truth["tier"],
-        "seed": truth["seed"],
+        "split": "heldout" if heldout else "public",
+        "seed": None if heldout else truth["seed"],
+        "seed_sha256": meta["seed_sha256"] if heldout else None,
         "currencies": sorted(truth["control_totals"]),
         "defects": [k for k in DEFECT_KEYS if injected.get(k, 0) > 0],
         "footings": catalog.footings(truth["report"]),
@@ -95,35 +124,86 @@ def _share(v) -> float | None:
     return None if v is None else float(v)
 
 
-def _run_record(result_path: Path) -> dict:
+def _run_record(result_path: Path, snapshot: dict | None) -> dict:
+    """One trial. With a run-manifest snapshot, the agent's identity comes from the manifest."""
     r = json.loads(result_path.read_text(encoding="utf-8"))
     rewards = (r.get("verifier_result") or {}).get("rewards") or {}
     info = r.get("agent_info") or {}
     cfg_agent = (r.get("config") or {}).get("agent") or {}
     agent = info.get("name") or cfg_agent.get("name")
     model = (info.get("model_info") or {}).get("name") or cfg_agent.get("model_name")
+    agent_version = info.get("version")
     ar = r.get("agent_result") or {}
+    key = catalog.agent_key(agent, model)
+    cost = _cost(ar)
+    if snapshot is not None:
+        m = snapshot["manifest"]
+        where = f"{result_path.parent.name}"
+        if cfg_agent.get("model_name") != snapshot["harbor_model_name"] or agent != m["agent"]["name"]:
+            raise ExportError(f"{where}: agent or model differ from the job's run manifest {m['key']}")
+        if agent_version != m["agent"]["version"]:
+            raise ExportError(
+                f"{where}: agent version {agent_version}, manifest {m['key']} pins {m['agent']['version']}"
+            )
+        key, model = m["key"], m["model"]["id"]
+        if m["model"]["access"] == "self-hosted":
+            cost = None
     return {
         "id": r["id"],
         "trial": r["trial_name"],
         "job": result_path.parent.parent.name,
         "task": r["task_name"].split("/")[-1],
-        "agent_key": catalog.agent_key(agent, model),
+        "agent_key": key,
         "agent": agent,
+        "agent_version": agent_version,
         "model": model,
         "reward": _binary(rewards.get("reward")) if rewards else None,
         "checks": {c: _binary(rewards.get(c)) for c in catalog.CHECK_ORDER},
         "metrics": {m: _share(rewards.get(m)) for m in METRIC_KEYS},
-        "cost_usd": _cost(ar),
+        "cost_usd": cost,
         "tokens_in": ar.get("n_input_tokens"),
         "tokens_out": ar.get("n_output_tokens"),
+        "tokens_cached": ar.get("n_cache_tokens"),
         "duration_sec": _seconds(r),
         "agent_sec": _seconds(r.get("agent_execution")),
         "started_at": r.get("started_at"),
         "task_checksum": r.get("task_checksum"),
         "error": _error(r.get("exception_info"))
         or (None if rewards else {"type": "NoVerifierResult", "message": None}),
+        # filled in by _conditions once the task build is known
+        "conditions": {"agent_egress": None, "verifier_network": None},
+        "_extra_hosts": sorted(cfg_agent.get("extra_allowed_hosts") or []),
+        "_manifest_hosts": sorted(snapshot["agent_hosts"]) if snapshot else None,
+        "_digest": _lock_digest(result_path.parent / "lock.json"),
     }
+
+
+def _lock_digest(lock: Path) -> str | None:
+    """The digest of the task build the trial ran on, from Harbor's trial lock."""
+    if not lock.is_file():
+        return None
+    return ((json.loads(lock.read_text(encoding="utf-8")).get("task") or {}).get("digest")) or None
+
+
+def _conditions(run: dict, task: dict) -> dict:
+    """Agent egress is model-only when the task gives the agent phase nothing and the
+    run adds at most its manifest's model host; a scripted agent adds nothing.
+    Read from the task build, so only for a run proven to have used that build."""
+    extra, allowed, digest = run.pop("_extra_hosts"), run.pop("_manifest_hosts"), run.pop("_digest")
+    if digest is None:
+        return {"agent_egress": None, "verifier_network": None}  # unknown build: never publishable
+    if digest != task["digest"]:
+        raise ExportError(
+            f"run {run['id']} was made on another build of {run['task']}; pass the --tasks folder the runs used"
+        )
+    if not task["agent_model_only"]:
+        egress = "open"
+    elif extra == [] or (allowed is not None and extra == allowed):
+        egress = "model-only"
+    else:
+        egress = None
+    net = task["verifier_network"]
+    return {"agent_egress": egress, "verifier_network": net if net in ("no-network", "public") else None}
 
 
 def _harness_version(jobs_dir: Path) -> str | None:
@@ -137,10 +217,25 @@ def _harness_version(jobs_dir: Path) -> str | None:
     return next(iter(seen), None)
 
 
-def _agents(runs: list[dict]) -> list[dict]:
-    seen = {(r["agent"], r["model"]) for r in runs}
-    seen |= {(name, None) for name in catalog.CALIBRATION}
-    agents = [catalog.agent_record(a, m) for a, m in seen]
+def _agents(runs: list[dict], snapshots: dict[str, dict]) -> list[dict]:
+    by_key: dict[str, dict] = {}
+    for name in catalog.CALIBRATION:
+        by_key[catalog.agent_key(name, None)] = {**catalog.agent_record(name, None), "serving": None}
+    for r in runs:
+        if r["agent_key"] in by_key:
+            continue
+        snap = snapshots.get(r["job"])
+        if snap is not None:
+            m = snap["manifest"]
+            by_key[r["agent_key"]] = {
+                **catalog.agent_record(r["agent"], r["model"]),
+                "key": m["key"],
+                "display_name": m["display_name"],
+                "serving": manifests.serving_record(m),
+            }
+        else:
+            by_key[r["agent_key"]] = {**catalog.agent_record(r["agent"], r["model"]), "serving": None}
+    agents = list(by_key.values())
     return sorted(
         agents,
         key=lambda a: (
@@ -186,23 +281,69 @@ def _selftest(path: Path | None, task_dirs: list[Path]) -> dict | None:
     return summary
 
 
-def export(jobs_dir: Path, tasks_dir: Path, out: Path, selftest: Path | None = None) -> dict:
+def unpublishable(run: dict, task: dict, agent: dict) -> list[str]:
+    """ADR-0011 §4: why a compared agent's run may not be published (empty when it may)."""
+    if agent["role"] != "compared":
+        return []
+    reasons = []
+    if task["split"] != "heldout":
+        reasons.append("public task")
+    if run["conditions"]["verifier_network"] != "no-network":
+        reasons.append("verifier not isolated")
+    if run["conditions"]["agent_egress"] != "model-only":
+        reasons.append("agent egress not limited to the model host")
+    if agent["serving"] is None:
+        reasons.append("no run manifest")
+    return reasons
+
+
+def export(
+    jobs_dir: Path, tasks_dir: Path, out: Path, selftest: Path | None = None, *, preview: bool = False
+) -> dict:
+    if preview and out.resolve().is_relative_to(WEB):
+        raise ExportError("--preview output is practice data; write it outside web/ (e.g. _workspace/)")
     task_dirs = [d for d in sorted(tasks_dir.iterdir()) if (d / "tests" / "truth.json").is_file()]
     tasks = [_task_record(d) for d in task_dirs]
+    built = {d.name: {**_conditions_of_task(_task_toml(d)), "digest": task_digest(d)} for d in task_dirs}
+    snapshots = {
+        j.name: s
+        for j in jobs_dir.iterdir()
+        if j.is_dir() and (s := manifests.snapshot_for(jobs_dir, j.name))
+    }
     runs = sorted(
-        (_run_record(p) for p in jobs_dir.glob("*/*/result.json")),
+        (_run_record(p, snapshots.get(p.parent.parent.name)) for p in jobs_dir.glob("*/*/result.json")),
         key=lambda x: (x["task"], x["agent_key"], x["started_at"] or "", x["id"]),
     )
     _check_runs(runs, {t["id"] for t in tasks})
-    if SHOWCASE.seed in {t["seed"] for t in tasks}:
+    for r in runs:
+        r["conditions"] = _conditions(r, built[r["task"]])
+    task_seeds = {
+        json.loads((d / "tests" / "truth.json").read_text(encoding="utf-8"))["seed"] for d in task_dirs
+    }
+    if SHOWCASE.seed in task_seeds:
         raise ExportError(f"showcase seed {SHOWCASE.seed} is a task seed")
+    agents = _agents(runs, snapshots)
+    if not preview:
+        task_by_id, agent_by_key = {t["id"]: t for t in tasks}, {a["key"]: a for a in agents}
+        refused = sorted(
+            {
+                f"{r['agent_key']} on {r['task']}: {', '.join(why)}"
+                for r in runs
+                if (why := unpublishable(r, task_by_id[r["task"]], agent_by_key[r["agent_key"]]))
+            }
+        )
+        if refused:
+            raise ExportError(
+                "runs that may not be published (ADR-0011 §4); use --preview for practice data:\n  "
+                + "\n  ".join(refused)
+            )
     data = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "benchmark": {"name": "cutoverbench", "version": _version()},
         "harness": {"name": "harbor", "version": _harness_version(jobs_dir)},
         "catalog": catalog.catalog(),
-        "agents": _agents(runs),
+        "agents": agents,
         "tasks": tasks,
         "runs": runs,
         "showcase": build_showcase(SHOWCASE),

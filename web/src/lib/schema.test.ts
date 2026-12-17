@@ -22,11 +22,11 @@ function rejects(mutate: (d: Doc) => void, path: string) {
 describe("parseResults", () => {
   it("accepts the committed export", () => {
     const r = parseResults(fresh());
-    expect(r.schema_version).toBe(1);
+    expect(r.schema_version).toBe(2);
     expect(r.runs.length).toBeGreaterThan(0);
   });
 
-  it("rejects another schema version", () => rejects((d) => (d.schema_version = 2), "$.schema_version"));
+  it("rejects another schema version", () => rejects((d) => (d.schema_version = 1), "$.schema_version"));
 
   it("rejects a footing that does not tie out", () =>
     rejects((d) => (d.tasks[0].footings[0].lines[0].value += 1), "$.tasks[0].footings[0].total"));
@@ -72,4 +72,86 @@ describe("parseResults, stricter checks", () => {
 
   it("rejects a self-test range outside 0..1", () =>
     rejects((d) => (d.selftest.rows[0].checks_passed.max = 2), "$.selftest.rows[0].checks_passed"));
+});
+
+/** A compared, self-hosted agent with one run on a held-out task that meets ADR-0011 §4. */
+function withModelRun(d: Doc): Doc {
+  const task = { ...structuredClone(d.tasks[0]), id: "ap-vendor-cutover-hard-h1", short: "hard-h1", split: "heldout", seed: null, seed_sha256: "a".repeat(64) };
+  d.tasks.push(task);
+  d.agents.push({
+    key: "mini-swe-agent--qwen3-8b-awq--vllm-rtx5080",
+    agent: "mini-swe-agent",
+    model: "Qwen/Qwen3-8B-AWQ",
+    display_name: "mini-swe-agent, Qwen3-8B (AWQ 4-bit, self-hosted)",
+    role: "compared",
+    calibration_role: null,
+    note: null,
+    serving: {
+      access: "self-hosted",
+      provider: "vllm",
+      model_id: "Qwen/Qwen3-8B-AWQ",
+      revision: "4".repeat(40),
+      engine: "vllm",
+      engine_version: "0.35.0",
+      quantization: "awq-4bit",
+      max_model_len: 32768,
+      hardware: { gpu: "RTX 5080", count: 1, vram_gb: 16 },
+      sampling: { temperature: 0.6, top_p: 0.95, top_k: 20, max_tokens: 8192, reasoning: false },
+      manifest: "runs/mini-swe-agent--qwen3-8b-awq--vllm-rtx5080.toml",
+      manifest_sha256: "b".repeat(64),
+    },
+  });
+  d.runs.push({
+    ...structuredClone(d.runs[0]),
+    id: "model-run-1",
+    task: task.id,
+    agent_key: "mini-swe-agent--qwen3-8b-awq--vllm-rtx5080",
+    agent: "mini-swe-agent",
+    agent_version: "2.4.6",
+    model: "Qwen/Qwen3-8B-AWQ",
+    cost_usd: null,
+    conditions: { agent_egress: "model-only", verifier_network: "no-network" },
+  });
+  return d;
+}
+
+function rejectsModel(mutate: (d: Doc) => void, path: string) {
+  rejects((d) => mutate(withModelRun(d)), path);
+}
+
+describe("parseResults, schema v2", () => {
+  it("accepts a compared run that meets the publication conditions", () => {
+    const r = parseResults(withModelRun(fresh()));
+    expect(r.agents.at(-1)?.serving?.quantization).toBe("awq-4bit");
+    expect(r.tasks.at(-1)?.seed).toBeNull();
+  });
+
+  it("rejects a held-out task that publishes its seed", () =>
+    rejectsModel((d) => (d.tasks.at(-1).seed = 123), `$.tasks[${fresh().tasks.length}].seed`));
+
+  it("rejects a public task without a seed", () => rejects((d) => (d.tasks[0].seed = null), "$.tasks[0].seed"));
+
+  it("rejects a compared run on a public task", () =>
+    rejectsModel((d) => (d.runs.at(-1).task = d.tasks[0].id), `$.runs[${fresh().runs.length}].task`));
+
+  it("rejects a compared run whose verifier was not isolated", () =>
+    rejectsModel(
+      (d) => (d.runs.at(-1).conditions.verifier_network = "public"),
+      `$.runs[${fresh().runs.length}].conditions.verifier_network`,
+    ));
+
+  it("rejects a compared run whose agent could reach more than the model", () =>
+    rejectsModel((d) => (d.runs.at(-1).conditions.agent_egress = "open"), `$.runs[${fresh().runs.length}].conditions.agent_egress`));
+
+  it("rejects a compared agent with no run manifest", () =>
+    rejectsModel((d) => (d.agents.at(-1).serving = null), `$.runs[${fresh().runs.length}].agent_key`));
+
+  it("rejects a self-hosted model that does not say how it was served", () =>
+    rejectsModel((d) => (d.agents.at(-1).serving.quantization = null), `$.agents[${fresh().agents.length}].serving.quantization`));
+
+  it("rejects a price on a self-hosted run", () =>
+    rejectsModel((d) => (d.runs.at(-1).cost_usd = 0), `$.runs[${fresh().runs.length}].cost_usd`));
+
+  it("rejects serving on a scripted calibration agent", () =>
+    rejects((d) => (d.agents[0].serving = withModelRun(fresh()).agents.at(-1).serving), "$.agents[0].serving"));
 });

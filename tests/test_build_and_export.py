@@ -87,9 +87,9 @@ def test_errored_run_is_exported_as_a_failure_not_dropped(task_dir, tmp_path):
     assert bad["error"] == {"type": "AgentTimeoutError", "message": "Agent timed out after 900s in [path]"}
 
 
-def test_export_v1_shape_and_footings_tie(task_dir, tmp_path):
+def test_export_v2_shape_and_footings_tie(task_dir, tmp_path):
     data = export(_jobs(tmp_path, TRIAL), task_dir.parent, tmp_path / "r.json")
-    assert data["schema_version"] == 1
+    assert data["schema_version"] == 2
     assert [a["key"] for a in data["agents"]][:3] == ["oracle", "naive-baseline", "nop"]
     (task,) = data["tasks"]
     for f in task["footings"]:
@@ -182,7 +182,7 @@ MODEL_TRIAL = {
 
 
 def test_a_model_run_is_a_compared_agent_and_unpriced_cost_is_not_zero(task_dir, tmp_path):
-    data = export(_jobs(tmp_path, TRIAL, MODEL_TRIAL), task_dir.parent, tmp_path / "r.json")
+    data = export(_jobs(tmp_path, TRIAL, MODEL_TRIAL), task_dir.parent, tmp_path / "r.json", preview=True)
     run = next(r for r in data["runs"] if r["agent"] == "mini-swe-agent")
     assert run["agent_key"] == "mini-swe-agent--qwen3-8b-awq"
     assert run["cost_usd"] is None  # Harbor's 0.0 means "no price known", not free
@@ -200,7 +200,7 @@ def test_a_priced_run_keeps_its_cost(task_dir, tmp_path):
             "model_usage": {"m": {"cost_usd": 0.42}},
         },
     }
-    data = export(_jobs(tmp_path, priced), task_dir.parent, tmp_path / "r.json")
+    data = export(_jobs(tmp_path, priced), task_dir.parent, tmp_path / "r.json", preview=True)
     assert data["runs"][0]["cost_usd"] == 0.42
 
 
@@ -239,9 +239,11 @@ def test_selftest_summary_must_come_from_the_same_task_build(task_dir, tmp_path)
         export(_jobs(tmp_path / "b", TRIAL), task_dir.parent, tmp_path / "r.json", stale)
 
 
-def _planted(task_dir: Path, tmp_path: Path, mutate) -> subprocess.CompletedProcess:
+def _planted(
+    task_dir: Path, tmp_path: Path, mutate, trials=(TRIAL, {**TRIAL, "id": "x2"})
+) -> subprocess.CompletedProcess:
     out = tmp_path / "r.json"
-    data = export(_jobs(tmp_path, TRIAL, MODEL_TRIAL), task_dir.parent, out)
+    data = export(_jobs(tmp_path, *trials), task_dir.parent, out)
     mutate(data)
     out.write_text(json.dumps(data), encoding="utf-8")
     return _check_export(out, task_dir.parent)

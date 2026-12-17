@@ -13,6 +13,7 @@ function run(over: Partial<Run>): Run {
     task: "t1",
     agent_key: "x",
     agent: "x",
+    agent_version: null,
     model: null,
     reward: 0,
     checks: { a: 0, b: 0, c: 0 },
@@ -20,11 +21,13 @@ function run(over: Partial<Run>): Run {
     cost_usd: null,
     tokens_in: null,
     tokens_out: null,
+    tokens_cached: null,
     duration_sec: 1,
     agent_sec: 1,
     started_at: null,
     task_checksum: null,
     error: null,
+    conditions: { agent_egress: null, verifier_network: null },
     ...over,
   };
 }

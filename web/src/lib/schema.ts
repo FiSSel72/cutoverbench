@@ -3,9 +3,9 @@
  * first imported, so a malformed or inconsistent export fails `next build`
  * with the JSON path of the first problem.
  */
-import type { Footing, Results, SelfTest } from "./types";
+import type { Agent, Footing, Results, Sampling, SelfTest, Serving } from "./types";
 
-export const SUPPORTED_SCHEMA = 1;
+export const SUPPORTED_SCHEMA = 2;
 
 export class ResultsError extends Error {
   constructor(
@@ -100,6 +100,45 @@ function footing(v: unknown, path: string): Footing {
   return { key: str(f.key, `${path}.key`), label: str(f.label, `${path}.label`), lines, total };
 }
 
+function parseServing(v: unknown, role: Agent["role"], model: string | null, p: string): Serving | null {
+  if (v === null) return null;
+  if (role === "calibration") fail(p, "calibration agents are scripted and have no serving");
+  const o = obj(v, p);
+  const access = oneOf(o.access, ["api", "self-hosted"] as const, `${p}.access`);
+  const model_id = str(o.model_id, `${p}.model_id`);
+  if (model_id !== model) fail(`${p}.model_id`, "differs from the agent's model");
+  const so = obj(o.sampling, `${p}.sampling`);
+  const sampling: Sampling = {
+    temperature: numOrNull(so.temperature, `${p}.sampling.temperature`),
+    top_p: numOrNull(so.top_p, `${p}.sampling.top_p`),
+    top_k: numOrNull(so.top_k, `${p}.sampling.top_k`),
+    max_tokens: numOrNull(so.max_tokens, `${p}.sampling.max_tokens`),
+    reasoning: so.reasoning === null || typeof so.reasoning === "boolean" ? (so.reasoning as boolean | null) : fail(`${p}.sampling.reasoning`, "expected true, false or null"),
+  };
+  const ho = o.hardware === null ? null : obj(o.hardware, `${p}.hardware`);
+  const serving: Serving = {
+    access,
+    provider: str(o.provider, `${p}.provider`),
+    model_id,
+    revision: strOrNull(o.revision, `${p}.revision`),
+    engine: strOrNull(o.engine, `${p}.engine`),
+    engine_version: strOrNull(o.engine_version, `${p}.engine_version`),
+    quantization: strOrNull(o.quantization, `${p}.quantization`),
+    max_model_len: numOrNull(o.max_model_len, `${p}.max_model_len`),
+    hardware: ho && { gpu: str(ho.gpu, `${p}.hardware.gpu`), count: num(ho.count, `${p}.hardware.count`), vram_gb: num(ho.vram_gb, `${p}.hardware.vram_gb`) },
+    sampling,
+    manifest: str(o.manifest, `${p}.manifest`),
+    manifest_sha256: str(o.manifest_sha256, `${p}.manifest_sha256`),
+  };
+  if (!/^runs\/[a-z0-9-]+\.toml$/.test(serving.manifest)) fail(`${p}.manifest`, "expected runs/<key>.toml");
+  if (access === "self-hosted") {
+    for (const k of ["revision", "engine_version", "quantization", "hardware"] as const) {
+      if (serving[k] === null) fail(`${p}.${k}`, "a self-hosted model must say how it was served");
+    }
+  }
+  return serving;
+}
+
 function parseSelfTest(v: unknown): SelfTest {
   const st = obj(v, "$.selftest");
   const repeats = num(st.repeats, "$.selftest.repeats");
@@ -183,7 +222,7 @@ export function parseResults(raw: unknown): Results {
   const defectKeys = unique(defects.map((d) => d.key), "$.catalog.defects");
 
   // agents
-  const agents = arr(root.agents, "$.agents").map((a, i) => {
+  const agents: Agent[] = arr(root.agents, "$.agents").map((a, i) => {
     const p = `$.agents[${i}]`;
     const o = obj(a, p);
     const key = str(o.key, `${p}.key`);
@@ -202,6 +241,7 @@ export function parseResults(raw: unknown): Results {
       role,
       calibration_role,
       note: strOrNull(o.note, `${p}.note`),
+      serving: parseServing(o.serving, role, strOrNull(o.model, `${p}.model`), `${p}.serving`),
     };
   });
   unique(agents.map((a) => a.key), "$.agents");
@@ -216,12 +256,24 @@ export function parseResults(raw: unknown): Results {
     if (!familyByKey.has(family)) fail(`${p}.family`, `unknown family "${family}"`);
     const ds = strings(o.defects, `${p}.defects`);
     refs(ds, defectKeys, `${p}.defects`);
+    const split = oneOf(o.split, ["public", "heldout"] as const, `${p}.split`);
+    const seed = split === "public" ? num(o.seed, `${p}.seed`) : o.seed === null ? null : fail(`${p}.seed`, "a held-out seed is never published");
+    const seed_sha256 =
+      split === "heldout"
+        ? /^[0-9a-f]{64}$/.test(String(o.seed_sha256))
+          ? (o.seed_sha256 as string)
+          : fail(`${p}.seed_sha256`, "expected a sha256 hex digest")
+        : o.seed_sha256 === null
+          ? null
+          : fail(`${p}.seed_sha256`, "only held-out tasks carry a seed hash");
     return {
       id: str(o.id, `${p}.id`),
       short: str(o.short, `${p}.short`),
       family,
       tier: str(o.tier, `${p}.tier`),
-      seed: num(o.seed, `${p}.seed`),
+      split,
+      seed,
+      seed_sha256,
       currencies: strings(o.currencies, `${p}.currencies`),
       defects: ds,
       footings: arr(o.footings, `${p}.footings`).map((f, j) => footing(f, `${p}.footings[${j}]`)),
@@ -257,6 +309,21 @@ export function parseResults(raw: unknown): Results {
       }),
     );
     const eo = o.error === null ? null : obj(o.error, `${p}.error`);
+    const cd = obj(o.conditions, `${p}.conditions`);
+    const conditions = {
+      agent_egress: cd.agent_egress === null ? null : oneOf(cd.agent_egress, ["model-only", "open"] as const, `${p}.conditions.agent_egress`),
+      verifier_network:
+        cd.verifier_network === null ? null : oneOf(cd.verifier_network, ["no-network", "public"] as const, `${p}.conditions.verifier_network`),
+    };
+    if (agentRecord.role === "compared") {
+      // ADR-0011 §4: a compared agent's run is published only under these conditions
+      if (task.split !== "heldout") fail(`${p}.task`, "a compared agent's run must be on a held-out task");
+      if (conditions.verifier_network !== "no-network") fail(`${p}.conditions.verifier_network`, "must be no-network");
+      if (conditions.agent_egress !== "model-only") fail(`${p}.conditions.agent_egress`, "must be model-only");
+      if (agentRecord.serving === null) fail(`${p}.agent_key`, "a compared agent needs a run manifest");
+    }
+    const cost_usd = numOrNull(o.cost_usd, `${p}.cost_usd`);
+    if (agentRecord.serving?.access === "self-hosted" && cost_usd !== null) fail(`${p}.cost_usd`, "self-hosted runs are not priced");
     return {
       id: str(o.id, `${p}.id`),
       trial: str(o.trial, `${p}.trial`),
@@ -264,18 +331,21 @@ export function parseResults(raw: unknown): Results {
       task: task.id,
       agent_key,
       agent: str(o.agent, `${p}.agent`),
+      agent_version: strOrNull(o.agent_version, `${p}.agent_version`),
       model: strOrNull(o.model, `${p}.model`),
       reward,
       checks: runChecks,
       metrics: runMetrics,
-      cost_usd: numOrNull(o.cost_usd, `${p}.cost_usd`),
+      cost_usd,
       tokens_in: numOrNull(o.tokens_in, `${p}.tokens_in`),
       tokens_out: numOrNull(o.tokens_out, `${p}.tokens_out`),
+      tokens_cached: numOrNull(o.tokens_cached, `${p}.tokens_cached`),
       duration_sec: numOrNull(o.duration_sec, `${p}.duration_sec`),
       agent_sec: numOrNull(o.agent_sec, `${p}.agent_sec`),
       started_at: strOrNull(o.started_at, `${p}.started_at`),
       task_checksum: strOrNull(o.task_checksum, `${p}.task_checksum`),
       error: eo && { type: str(eo.type, `${p}.error.type`), message: strOrNull(eo.message, `${p}.error.message`) },
+      conditions,
     };
   });
   unique(runs.map((r) => r.id), "$.runs");
@@ -292,7 +362,7 @@ export function parseResults(raw: unknown): Results {
   const selftest = root.selftest === null ? null : parseSelfTest(root.selftest);
 
   return {
-    schema_version: 1,
+    schema_version: 2,
     generated_at,
     benchmark: { name: str(bench.name, "$.benchmark.name"), version: str(bench.version, "$.benchmark.version") },
     harness: { name: str(harness.name, "$.harness.name"), version: strOrNull(harness.version, "$.harness.version") },

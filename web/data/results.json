@@ -1,6 +1,6 @@
 {
- "schema_version": 1,
- "generated_at": "2026-12-17T12:19:45+00:00",
+ "schema_version": 2,
+ "generated_at": "2026-12-17T14:50:03+00:00",
  "benchmark": {
   "name": "cutoverbench",
   "version": "0.1.0"
@@ -255,7 +255,8 @@
    "display_name": "oracle",
    "role": "calibration",
    "calibration_role": "ceiling",
-   "note": "Reference solution written from the instructions. Sets the ceiling."
+   "note": "Reference solution written from the instructions. Sets the ceiling.",
+   "serving": null
   },
   {
    "key": "naive-baseline",
@@ -264,7 +265,8 @@
    "display_name": "naive baseline",
    "role": "calibration",
    "calibration_role": "partial",
-   "note": "A plausible script with no domain care: no dedup, no currency decimals, orphans loaded."
+   "note": "A plausible script with no domain care: no dedup, no currency decimals, orphans loaded.",
+   "serving": null
   },
   {
    "key": "nop",
@@ -273,7 +275,8 @@
    "display_name": "no-op",
    "role": "calibration",
    "calibration_role": "floor",
-   "note": "Does nothing. Sets the floor."
+   "note": "Does nothing. Sets the floor.",
+   "serving": null
   }
  ],
  "tasks": [
@@ -282,7 +285,9 @@
    "short": "easy-11",
    "family": "ap-vendor-cutover",
    "tier": "easy",
+   "split": "public",
    "seed": 11,
+   "seed_sha256": null,
    "currencies": [
     "EUR"
    ],
@@ -357,7 +362,9 @@
    "short": "easy-12",
    "family": "ap-vendor-cutover",
    "tier": "easy",
+   "split": "public",
    "seed": 12,
+   "seed_sha256": null,
    "currencies": [
     "EUR",
     "USD"
@@ -433,7 +440,9 @@
    "short": "hard-31",
    "family": "ap-vendor-cutover",
    "tier": "hard",
+   "split": "public",
    "seed": 31,
+   "seed_sha256": null,
    "currencies": [
     "CHF",
     "EUR",
@@ -519,7 +528,9 @@
    "short": "hard-32",
    "family": "ap-vendor-cutover",
    "tier": "hard",
+   "split": "public",
    "seed": 32,
+   "seed_sha256": null,
    "currencies": [
     "CHF",
     "EUR",
@@ -605,7 +616,9 @@
    "short": "medium-21",
    "family": "ap-vendor-cutover",
    "tier": "medium",
+   "split": "public",
    "seed": 21,
+   "seed_sha256": null,
    "currencies": [
     "EUR",
     "GBP",
@@ -687,7 +700,9 @@
    "short": "medium-22",
    "family": "ap-vendor-cutover",
    "tier": "medium",
+   "split": "public",
    "seed": 22,
+   "seed_sha256": null,
    "currencies": [
     "EUR",
     "GBP",
@@ -767,12 +782,13 @@
  ],
  "runs": [
   {
-   "id": "c57e5df0-f156-490b-9d07-3437ef1b7db2",
-   "trial": "ap-vendor-cutover-easy-11__Vyt8stn",
+   "id": "9a2040bb-5816-4175-b4c6-b8aab99fdbc2",
+   "trial": "ap-vendor-cutover-easy-11__LgsJZPJ",
    "job": "naive-all",
    "task": "ap-vendor-cutover-easy-11",
    "agent_key": "naive-baseline",
    "agent": "naive-baseline",
+   "agent_version": "0.1.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -796,19 +812,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 30.67,
-   "agent_sec": 0.77,
-   "started_at": "2026-12-17T12:18:24.228619Z",
-   "task_checksum": "d65a9eac7692ac403e410f8502719f43f2c217bc1816524e4d2167dcc76026ad",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 31.63,
+   "agent_sec": 0.75,
+   "started_at": "2026-12-17T14:48:45.247444Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "cf239272-5f96-4936-acb1-d939fbd05840",
-   "trial": "ap-vendor-cutover-easy-11__ecgFyjU",
+   "id": "6aaac618-536e-48c9-b9ad-48936259aed1",
+   "trial": "ap-vendor-cutover-easy-11__f5afvnp",
    "job": "nop-all",
    "task": "ap-vendor-cutover-easy-11",
    "agent_key": "nop",
    "agent": "nop",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -832,19 +854,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 29.34,
+   "tokens_cached": null,
+   "duration_sec": 30.42,
    "agent_sec": 0.0,
-   "started_at": "2026-12-17T12:17:28.145639Z",
-   "task_checksum": "d65a9eac7692ac403e410f8502719f43f2c217bc1816524e4d2167dcc76026ad",
-   "error": null
+   "started_at": "2026-12-17T14:47:44.316092Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "04376e6a-ee90-442f-98f6-86bed2f12eba",
-   "trial": "ap-vendor-cutover-easy-11__VRtHPJU",
+   "id": "04df1824-2c42-4783-be4d-5e7ae13b1393",
+   "trial": "ap-vendor-cutover-easy-11__5YEAMzV",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-easy-11",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -868,19 +896,67 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 34.85,
+   "tokens_cached": null,
+   "duration_sec": 32.46,
+   "agent_sec": 1.72,
+   "started_at": "2026-12-17T14:45:14.496358Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "5f0c236a-fff1-4024-a3ac-3425171b6876",
+   "trial": "ap-vendor-cutover-easy-11__UWoA8d5",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.77,
    "agent_sec": 1.69,
-   "started_at": "2026-12-17T12:14:59.985716Z",
-   "task_checksum": "d65a9eac7692ac403e410f8502719f43f2c217bc1816524e4d2167dcc76026ad",
-   "error": null
+   "started_at": "2026-12-17T14:45:49.361450Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "927c4c3a-022b-4a3c-8c91-5e08dfdc63ca",
-   "trial": "ap-vendor-cutover-easy-11__7ydiqhp",
+   "id": "72472978-e58d-4bcc-92e8-01fdc84104ec",
+   "trial": "ap-vendor-cutover-easy-11__9or3zUH",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-easy-11",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -904,55 +980,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 28.31,
-   "agent_sec": 1.65,
-   "started_at": "2026-12-17T12:15:34.866667Z",
-   "task_checksum": "d65a9eac7692ac403e410f8502719f43f2c217bc1816524e4d2167dcc76026ad",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.06,
+   "agent_sec": 1.78,
+   "started_at": "2026-12-17T14:46:44.392892Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "eec65a99-fd28-422c-8eb7-d0f6f0a7ebb8",
-   "trial": "ap-vendor-cutover-easy-11__ytuCK8F",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-11",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "duration_sec": 26.66,
-   "agent_sec": 1.71,
-   "started_at": "2026-12-17T12:16:28.327052Z",
-   "task_checksum": "d65a9eac7692ac403e410f8502719f43f2c217bc1816524e4d2167dcc76026ad",
-   "error": null
-  },
-  {
-   "id": "3fbcb3a0-42a6-4299-9346-762b986249e0",
-   "trial": "ap-vendor-cutover-easy-12__3rm28Nw",
+   "id": "6eecaf33-2185-4965-9c18-2f1311836531",
+   "trial": "ap-vendor-cutover-easy-12__RkCFPVt",
    "job": "naive-all",
    "task": "ap-vendor-cutover-easy-12",
    "agent_key": "naive-baseline",
    "agent": "naive-baseline",
+   "agent_version": "0.1.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -976,19 +1022,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 29.97,
+   "tokens_cached": null,
+   "duration_sec": 30.79,
    "agent_sec": 0.74,
-   "started_at": "2026-12-17T12:18:24.351783Z",
-   "task_checksum": "781cef3a732299a26e25c7bb768fd1f0f95a7aa5d5f84d43c10cefc068157d65",
-   "error": null
+   "started_at": "2026-12-17T14:48:45.373471Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "80b16202-e2cd-459c-a59f-95c911ec0df6",
-   "trial": "ap-vendor-cutover-easy-12__yjV5iXs",
+   "id": "14add6f0-b4a0-401f-85e9-a5deb8a767c6",
+   "trial": "ap-vendor-cutover-easy-12__KPDGvaW",
    "job": "nop-all",
    "task": "ap-vendor-cutover-easy-12",
    "agent_key": "nop",
    "agent": "nop",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1012,19 +1064,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.96,
+   "tokens_cached": null,
+   "duration_sec": 31.6,
    "agent_sec": 0.0,
-   "started_at": "2026-12-17T12:17:28.268240Z",
-   "task_checksum": "781cef3a732299a26e25c7bb768fd1f0f95a7aa5d5f84d43c10cefc068157d65",
-   "error": null
+   "started_at": "2026-12-17T14:47:44.439414Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "a75ef1c6-e958-4798-b478-0eab1efa8e28",
-   "trial": "ap-vendor-cutover-easy-12__NcKGoGp",
+   "id": "9c0eedc0-1b6f-4883-a4d1-ab5ce31b7147",
+   "trial": "ap-vendor-cutover-easy-12__sJcPfFX",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-easy-12",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1048,19 +1106,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 35.35,
-   "agent_sec": 1.68,
-   "started_at": "2026-12-17T12:15:00.150514Z",
-   "task_checksum": "781cef3a732299a26e25c7bb768fd1f0f95a7aa5d5f84d43c10cefc068157d65",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 33.92,
+   "agent_sec": 1.77,
+   "started_at": "2026-12-17T14:45:14.627525Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "6d2cb540-15e9-4170-b751-5ee0c6d8f9fd",
-   "trial": "ap-vendor-cutover-easy-12__7rpURda",
+   "id": "1bb78a19-1e13-4f57-874c-8a3735922545",
+   "trial": "ap-vendor-cutover-easy-12__wSdcFst",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-easy-12",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1084,19 +1148,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 29.11,
-   "agent_sec": 1.64,
-   "started_at": "2026-12-17T12:15:35.530504Z",
-   "task_checksum": "781cef3a732299a26e25c7bb768fd1f0f95a7aa5d5f84d43c10cefc068157d65",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 28.82,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:45:50.037269Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "bd988192-976e-411c-b742-29ea321b9f35",
-   "trial": "ap-vendor-cutover-easy-12__nMsq8Kv",
+   "id": "30968376-d8f9-457b-a6b1-70b21dc3d2e3",
+   "trial": "ap-vendor-cutover-easy-12__xczP2pf",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-easy-12",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1120,19 +1190,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.4,
-   "agent_sec": 1.71,
-   "started_at": "2026-12-17T12:16:29.596805Z",
-   "task_checksum": "781cef3a732299a26e25c7bb768fd1f0f95a7aa5d5f84d43c10cefc068157d65",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.19,
+   "agent_sec": 1.63,
+   "started_at": "2026-12-17T14:46:45.512927Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "6876fd51-ea2d-4000-9ea8-957919a99eae",
-   "trial": "ap-vendor-cutover-hard-31__wL49PNh",
+   "id": "1fe79728-bc37-470e-a4cf-791d85244779",
+   "trial": "ap-vendor-cutover-hard-31__Thap3ks",
    "job": "naive-all",
    "task": "ap-vendor-cutover-hard-31",
    "agent_key": "naive-baseline",
    "agent": "naive-baseline",
+   "agent_version": "0.1.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1156,19 +1232,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 31.98,
+   "tokens_cached": null,
+   "duration_sec": 32.35,
    "agent_sec": 0.76,
-   "started_at": "2026-12-17T12:18:24.372308Z",
-   "task_checksum": "f9bd509f6520b1d873fc0d2afea04c5233bc3bbc27a5abfae548f0021c6ec2c4",
-   "error": null
+   "started_at": "2026-12-17T14:48:45.394821Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "876a9cf4-41a8-443c-9c6d-6108c8764fdd",
-   "trial": "ap-vendor-cutover-hard-31__qqEPijj",
+   "id": "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec",
+   "trial": "ap-vendor-cutover-hard-31__NZPqBYM",
    "job": "nop-all",
    "task": "ap-vendor-cutover-hard-31",
    "agent_key": "nop",
    "agent": "nop",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1192,19 +1274,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 29.97,
+   "tokens_cached": null,
+   "duration_sec": 32.27,
    "agent_sec": 0.0,
-   "started_at": "2026-12-17T12:17:28.288815Z",
-   "task_checksum": "f9bd509f6520b1d873fc0d2afea04c5233bc3bbc27a5abfae548f0021c6ec2c4",
-   "error": null
+   "started_at": "2026-12-17T14:47:44.461535Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "228bd10f-517e-4c5a-8b89-779002d8d271",
-   "trial": "ap-vendor-cutover-hard-31__NNxpPjj",
+   "id": "02b3dd20-ade4-4cbb-b701-1dfce0ea86f0",
+   "trial": "ap-vendor-cutover-hard-31__y32wDMS",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-hard-31",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1228,19 +1316,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 33.99,
-   "agent_sec": 1.63,
-   "started_at": "2026-12-17T12:15:00.177077Z",
-   "task_checksum": "f9bd509f6520b1d873fc0d2afea04c5233bc3bbc27a5abfae548f0021c6ec2c4",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 34.68,
+   "agent_sec": 1.77,
+   "started_at": "2026-12-17T14:45:14.654366Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "eac570e4-6df9-476a-8133-ac266e44e23f",
-   "trial": "ap-vendor-cutover-hard-31__AeQ74oJ",
+   "id": "4b729fcd-e32f-4cb1-bdef-e07d712b29be",
+   "trial": "ap-vendor-cutover-hard-31__x85D3pi",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-hard-31",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1264,19 +1358,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 27.16,
-   "agent_sec": 1.7,
-   "started_at": "2026-12-17T12:16:01.139340Z",
-   "task_checksum": "f9bd509f6520b1d873fc0d2afea04c5233bc3bbc27a5abfae548f0021c6ec2c4",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 28.64,
+   "agent_sec": 1.75,
+   "started_at": "2026-12-17T14:46:15.724841Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "457c4728-0c2d-4c9d-a91d-07bb57063565",
-   "trial": "ap-vendor-cutover-hard-31__EP4JC8j",
+   "id": "1915eca5-4117-485d-b1a3-f81333d482e7",
+   "trial": "ap-vendor-cutover-hard-31__c3AFtkb",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-hard-31",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1300,19 +1400,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.66,
-   "agent_sec": 1.66,
-   "started_at": "2026-12-17T12:16:30.796859Z",
-   "task_checksum": "f9bd509f6520b1d873fc0d2afea04c5233bc3bbc27a5abfae548f0021c6ec2c4",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.09,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:46:46.773152Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "4b5aecab-a291-425f-a1d9-8bb8ecf696e6",
-   "trial": "ap-vendor-cutover-hard-32__TURquFo",
+   "id": "33cdadaa-1289-4eb6-b828-5f4e329472ff",
+   "trial": "ap-vendor-cutover-hard-32__Y77jUbL",
    "job": "naive-all",
    "task": "ap-vendor-cutover-hard-32",
    "agent_key": "naive-baseline",
    "agent": "naive-baseline",
+   "agent_version": "0.1.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1336,19 +1442,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 31.28,
-   "agent_sec": 0.77,
-   "started_at": "2026-12-17T12:18:24.392574Z",
-   "task_checksum": "97b39add3dfc8c4c573848c34c083efa087d4576eb0826b32a5d0631a133c823",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 30.2,
+   "agent_sec": 0.75,
+   "started_at": "2026-12-17T14:48:45.416509Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "20a4f839-7dc5-4a41-a271-f872e69831c2",
-   "trial": "ap-vendor-cutover-hard-32__QvdgkZZ",
+   "id": "4e9002dd-8aef-44ef-8c47-465e84323272",
+   "trial": "ap-vendor-cutover-hard-32__2k9czEC",
    "job": "nop-all",
    "task": "ap-vendor-cutover-hard-32",
    "agent_key": "nop",
    "agent": "nop",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1372,19 +1484,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 28.58,
+   "tokens_cached": null,
+   "duration_sec": 30.9,
    "agent_sec": 0.0,
-   "started_at": "2026-12-17T12:17:28.310197Z",
-   "task_checksum": "97b39add3dfc8c4c573848c34c083efa087d4576eb0826b32a5d0631a133c823",
-   "error": null
+   "started_at": "2026-12-17T14:47:44.484084Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "32ac1710-73ab-45a0-a0fa-13ec3fcf3742",
-   "trial": "ap-vendor-cutover-hard-32__ABZqGRi",
+   "id": "84a57dfb-1214-4cc5-9b26-9aa84e159f6c",
+   "trial": "ap-vendor-cutover-hard-32__tFt98vH",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-hard-32",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1408,19 +1526,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 32.19,
-   "agent_sec": 1.67,
-   "started_at": "2026-12-17T12:15:00.203899Z",
-   "task_checksum": "97b39add3dfc8c4c573848c34c083efa087d4576eb0826b32a5d0631a133c823",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 35.33,
+   "agent_sec": 1.78,
+   "started_at": "2026-12-17T14:45:14.682562Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "eb50e172-3d45-4410-892d-42040c0b81fb",
-   "trial": "ap-vendor-cutover-hard-32__8msdn67",
+   "id": "d330d744-acac-4238-81c9-bbc874508bce",
+   "trial": "ap-vendor-cutover-hard-32__btJvXwu",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-hard-32",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1444,19 +1568,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.37,
-   "agent_sec": 1.63,
-   "started_at": "2026-12-17T12:16:03.204163Z",
-   "task_checksum": "97b39add3dfc8c4c573848c34c083efa087d4576eb0826b32a5d0631a133c823",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 28.78,
+   "agent_sec": 1.68,
+   "started_at": "2026-12-17T14:46:16.699506Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "19345894-7d05-4ab3-be54-15205966c1cb",
-   "trial": "ap-vendor-cutover-hard-32__ui6LPQ5",
+   "id": "63510335-a050-474b-9365-384346dad1d2",
+   "trial": "ap-vendor-cutover-hard-32__CwHHVQa",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-hard-32",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1480,19 +1610,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.67,
-   "agent_sec": 1.62,
-   "started_at": "2026-12-17T12:16:31.868715Z",
-   "task_checksum": "97b39add3dfc8c4c573848c34c083efa087d4576eb0826b32a5d0631a133c823",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.56,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:46:47.490518Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "21d408ee-047b-4222-8ff9-74f43d7d3b48",
-   "trial": "ap-vendor-cutover-medium-21__rrqxz5c",
+   "id": "5df46b22-f6e6-4d4a-a67c-a016d375a8b8",
+   "trial": "ap-vendor-cutover-medium-21__6XRv85R",
    "job": "naive-all",
    "task": "ap-vendor-cutover-medium-21",
    "agent_key": "naive-baseline",
    "agent": "naive-baseline",
+   "agent_version": "0.1.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1516,19 +1652,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 28.16,
-   "agent_sec": 0.71,
-   "started_at": "2026-12-17T12:18:54.336825Z",
-   "task_checksum": "d3b02b98d03787a00ca46be5cd0bebb1afcaae8921c3728e5743737ec8f540a6",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.56,
+   "agent_sec": 0.73,
+   "started_at": "2026-12-17T14:49:15.639541Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "3d64efe3-60bd-4f31-97b8-e97517b336f8",
-   "trial": "ap-vendor-cutover-medium-21__nqpcSQV",
+   "id": "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5",
+   "trial": "ap-vendor-cutover-medium-21__9morLyN",
    "job": "nop-all",
    "task": "ap-vendor-cutover-medium-21",
    "agent_key": "nop",
    "agent": "nop",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1552,19 +1694,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 24.0,
+   "tokens_cached": null,
+   "duration_sec": 26.38,
    "agent_sec": 0.0,
-   "started_at": "2026-12-17T12:17:55.250248Z",
-   "task_checksum": "d3b02b98d03787a00ca46be5cd0bebb1afcaae8921c3728e5743737ec8f540a6",
-   "error": null
+   "started_at": "2026-12-17T14:48:14.767268Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "641657ab-c4a5-4b3e-a8d9-4f5c879c541c",
-   "trial": "ap-vendor-cutover-medium-21__SNFLrNi",
+   "id": "7b79470b-6aa7-4185-aacc-6ad03515fb5d",
+   "trial": "ap-vendor-cutover-medium-21__DdHAMww",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-21",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1588,19 +1736,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 28.7,
-   "agent_sec": 1.74,
-   "started_at": "2026-12-17T12:15:32.416404Z",
-   "task_checksum": "d3b02b98d03787a00ca46be5cd0bebb1afcaae8921c3728e5743737ec8f540a6",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 28.72,
+   "agent_sec": 1.7,
+   "started_at": "2026-12-17T14:45:46.984956Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "eeaff1c8-1bbc-47ea-8985-0c36bde89697",
-   "trial": "ap-vendor-cutover-medium-21__8AukBVj",
+   "id": "ce122a98-f304-4eac-a6ca-820a0df5bf97",
+   "trial": "ap-vendor-cutover-medium-21__3nuMLq7",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-21",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1624,55 +1778,67 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.79,
-   "agent_sec": 1.64,
-   "started_at": "2026-12-17T12:16:03.970272Z",
-   "task_checksum": "d3b02b98d03787a00ca46be5cd0bebb1afcaae8921c3728e5743737ec8f540a6",
-   "error": null
-  },
-  {
-   "id": "8c35bc73-983a-4af8-baf7-cc177ac687c1",
-   "trial": "ap-vendor-cutover-medium-21__cV7zyT5",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-medium-21",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "duration_sec": 28.41,
+   "tokens_cached": null,
+   "duration_sec": 28.59,
    "agent_sec": 1.66,
-   "started_at": "2026-12-17T12:16:55.015265Z",
-   "task_checksum": "d3b02b98d03787a00ca46be5cd0bebb1afcaae8921c3728e5743737ec8f540a6",
-   "error": null
+   "started_at": "2026-12-17T14:46:18.156375Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "b267f1ba-7886-4ee2-9704-802c85c1eba7",
-   "trial": "ap-vendor-cutover-medium-22__msXyG9Y",
+   "id": "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2",
+   "trial": "ap-vendor-cutover-medium-21__we3ah9Q",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.12,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:47:11.476360Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "0f51bc4d-5e6c-483b-847f-4d8f4553ad39",
+   "trial": "ap-vendor-cutover-medium-22__5qmgVy4",
    "job": "naive-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "naive-baseline",
    "agent": "naive-baseline",
+   "agent_version": "0.1.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1696,19 +1862,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.98,
-   "agent_sec": 0.73,
-   "started_at": "2026-12-17T12:18:54.920981Z",
-   "task_checksum": "d40a661bcf97b8620b6462c8c352ee11f693ea142cbea6587792798ee64094b6",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.54,
+   "agent_sec": 0.74,
+   "started_at": "2026-12-17T14:49:16.186712Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "ff72ab7a-7d65-45f7-839a-c7a52a1536f6",
-   "trial": "ap-vendor-cutover-medium-22__NYGZ4Cg",
+   "id": "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478",
+   "trial": "ap-vendor-cutover-medium-22__yXs9bJy",
    "job": "nop-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "nop",
    "agent": "nop",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 0,
    "checks": {
@@ -1732,19 +1904,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 23.33,
+   "tokens_cached": null,
+   "duration_sec": 25.13,
    "agent_sec": 0.0,
-   "started_at": "2026-12-17T12:17:56.910231Z",
-   "task_checksum": "d40a661bcf97b8620b6462c8c352ee11f693ea142cbea6587792798ee64094b6",
-   "error": null
+   "started_at": "2026-12-17T14:48:15.398958Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "4b64281a-286a-438c-b6b7-dfe17366498e",
-   "trial": "ap-vendor-cutover-medium-22__6Nodo5y",
+   "id": "8a465119-b458-4e46-9022-07ba5bb2f0c2",
+   "trial": "ap-vendor-cutover-medium-22__C7eQhny",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1768,19 +1946,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 29.75,
-   "agent_sec": 1.65,
-   "started_at": "2026-12-17T12:15:34.195440Z",
-   "task_checksum": "d40a661bcf97b8620b6462c8c352ee11f693ea142cbea6587792798ee64094b6",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 28.1,
+   "agent_sec": 1.74,
+   "started_at": "2026-12-17T14:45:48.574324Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "e983e343-df4b-4fe8-89a4-bd6064324818",
-   "trial": "ap-vendor-cutover-medium-22__wNUbLmq",
+   "id": "5113a0e1-a524-4b98-adaa-8dc66e1fcd5d",
+   "trial": "ap-vendor-cutover-medium-22__HjbwhmD",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1804,19 +1988,25 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 27.17,
-   "agent_sec": 1.63,
-   "started_at": "2026-12-17T12:16:04.666581Z",
-   "task_checksum": "d40a661bcf97b8620b6462c8c352ee11f693ea142cbea6587792798ee64094b6",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 28.57,
+   "agent_sec": 1.67,
+   "started_at": "2026-12-17T14:46:18.893988Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   },
   {
-   "id": "3a6b6a87-893e-4790-b0ca-cd8e88a0e476",
-   "trial": "ap-vendor-cutover-medium-22__qzdUMum",
+   "id": "8e40ab9e-9b91-4ff8-87b7-1c508f0c93a8",
+   "trial": "ap-vendor-cutover-medium-22__Bzh2PVj",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "oracle",
    "agent": "oracle",
+   "agent_version": "1.0.0",
    "model": null,
    "reward": 1,
    "checks": {
@@ -1840,11 +2030,16 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "duration_sec": 26.94,
-   "agent_sec": 1.63,
-   "started_at": "2026-12-17T12:16:56.026935Z",
-   "task_checksum": "d40a661bcf97b8620b6462c8c352ee11f693ea142cbea6587792798ee64094b6",
-   "error": null
+   "tokens_cached": null,
+   "duration_sec": 27.35,
+   "agent_sec": 1.64,
+   "started_at": "2026-12-17T14:47:12.729370Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
   }
  ],
  "showcase": {

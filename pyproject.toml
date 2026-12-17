@@ -3,7 +3,7 @@ name = "cutoverbench"
 version = "0.1.0"
 description = "ERP data-migration tasks for AI agents, graded by reconciliation (Harbor format)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
@@ -21,7 +21,7 @@ dev = ["ruff>=0.8", "pytest>=8"]
 
 [tool.ruff]
 line-length = 110
-target-version = "py310"
+target-version = "py312"
 extend-exclude = ["tasks", "jobs", "web"]
 
 [tool.ruff.lint]

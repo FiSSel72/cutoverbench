@@ -26,11 +26,12 @@ Python 3.12 package `src/cutoverbench/` (stdlib only at runtime; ruff) · Harbor
 
 ## Repository hygiene
 
-This repo is the showcase: source, tests, config and concise reviewer-facing docs only. Explorations, mockups, screenshots, plans, working notes, reviews and scratch scripts go in `_workspace/` — a separate, git-ignored repo. Generated `tasks/` and Harbor `jobs/` are never committed (they hold the answer key and local paths). Never commit or push: stage changes and propose a one-line Conventional Commits message.
+This repo is the showcase: source, tests, config and concise reviewer-facing docs only. Explorations, mockups, screenshots, plans, working notes, reviews and scratch scripts go in `_workspace/` — a separate, git-ignored repo. Generated `tasks/` and Harbor `jobs/` are never committed (they hold the answer key and local paths). The held-out seed file lives outside both repositories (`cutoverbench heldout-new` refuses a path inside them); never copy it in. Never commit or push: stage changes and propose a one-line Conventional Commits message.
 
 ## Layout
 
-- `src/cutoverbench/` — `generate.py` (truth + defects), `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (Harbor tasks), `catalog.py` (vocabulary), `showcase.py` (public example rows, seed 907), `export.py` (results.json schema v1), `agents.py` (scripted Harbor agents), `baselines/`
+- `src/cutoverbench/` — `generate.py` (truth + defects), `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (Harbor tasks), `catalog.py` (vocabulary), `showcase.py` (public example rows, seed 907), `export.py` (results.json schema v2), `runs.py` (run manifests, `plan`), `agents.py` (scripted Harbor agents), `baselines/`
 - `scripts/selftest.py` — Docker-free calibration (`--json` feeds the export); `scripts/check_export.py` — answer-key leak check (CI)
+- `runs/` — committed run manifests, one per compared agent configuration (no secrets)
 - `web/` — dashboard: `src/lib/` (types, data, pure stats + tests), `src/components/`, `src/app/` (routes), `tests/e2e/`
 - `docs/` — design, architecture, ADRs (created by the agents)

@@ -6,7 +6,7 @@ import { Tag, Tick } from "@/components/wp/Marks";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
 import { agentByKey, CHECKS, results, runById, taskById } from "@/lib/data";
-import { pct, secs, usd } from "@/lib/format";
+import { costText, pct, secs } from "@/lib/format";
 import { agentName, checkDetail, checkName } from "@/lib/labels";
 
 export const dynamicParams = false;
@@ -125,7 +125,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
               rows={[
                 ["Total time", secs(run.duration_sec)],
                 ["Agent working time", secs(run.agent_sec)],
-                ["Model cost", usd(run.cost_usd)],
+                ["Model cost", agent ? costText(run.cost_usd, agent) : "n/a"],
                 ["Tokens in / out", run.tokens_in == null ? "none" : `${run.tokens_in} / ${run.tokens_out ?? 0}`],
               ]}
             />

@@ -1,6 +1,6 @@
 # ADR-0011: Self-hosted models through vLLM, run manifests and publication conditions
 
-Status: proposed · 2026-12-17
+Status: accepted · 2026-12-17 (open questions answered in architecture §15a)
 
 ## Context
 
@@ -83,7 +83,7 @@ The export joins each job to its snapshot. A model run without a snapshot is exp
 
 `seed` becoming nullable is a type change, so this is **schema v2**: the parser, types and fixture change in the same commit (architecture §4.3). Everything else is additive.
 
-Cost: for `access: "self-hosted"` the export writes `cost_usd: null` whatever Harbor reports, and the site shows "self-hosted, not priced" with tokens and agent time. A paid run whose Harbor total is `0.0` while every per-model cost is `null` is also exported as `null` (unknown price, not free). Rented-GPU cost is not apportioned to runs (open question).
+Cost: for `access: "self-hosted"` the export writes `cost_usd: null` whatever Harbor reports, and the site shows "self-hosted, not priced" with tokens and agent time. A paid run whose Harbor total is `0.0` while every per-model cost is `null` is also exported as `null` (unknown price, not free). Rented-GPU cost is not apportioned to runs (§15a.9).
 
 ### 4. Publication conditions, the same for paid and self-hosted runs
 

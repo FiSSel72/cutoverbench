@@ -45,6 +45,31 @@ export interface Catalog {
   defects: Defect[];
 }
 
+export interface Sampling {
+  temperature: number | null;
+  top_p: number | null;
+  top_k: number | null;
+  max_tokens: number | null;
+  reasoning: boolean | null;
+}
+
+/** How a compared model was reached and served, from its committed run manifest (ADR-0011). */
+export interface Serving {
+  access: "api" | "self-hosted";
+  provider: string;
+  model_id: string;
+  revision: string | null;
+  engine: string | null;
+  engine_version: string | null;
+  quantization: string | null;
+  max_model_len: number | null;
+  hardware: { gpu: string; count: number; vram_gb: number } | null;
+  sampling: Sampling;
+  /** Repository path of the manifest, e.g. runs/<key>.toml. */
+  manifest: string;
+  manifest_sha256: string;
+}
+
 export interface Agent {
   key: string;
   agent: string;
@@ -53,6 +78,8 @@ export interface Agent {
   role: "calibration" | "compared";
   calibration_role: "ceiling" | "partial" | "floor" | null;
   note: string | null;
+  /** null for scripted calibration agents. */
+  serving: Serving | null;
 }
 
 export interface FootingLine {
@@ -75,7 +102,11 @@ export interface Task {
   short: string;
   family: string;
   tier: string;
-  seed: number;
+  /** public: seed in the repository, calibration only. heldout: seed kept private, graded for the leaderboard. */
+  split: "public" | "heldout";
+  /** null for held-out tasks, which publish only seed_sha256. */
+  seed: number | null;
+  seed_sha256: string | null;
   currencies: string[];
   /** Defects the generator actually injected into this extract. */
   defects: string[];
@@ -94,6 +125,7 @@ export interface Run {
   task: string;
   agent_key: string;
   agent: string;
+  agent_version: string | null;
   model: string | null;
   /** null: the verifier produced no result. Counted as a failure, never dropped. */
   reward: Binary | null;
@@ -102,11 +134,17 @@ export interface Run {
   cost_usd: number | null;
   tokens_in: number | null;
   tokens_out: number | null;
+  tokens_cached: number | null;
   duration_sec: number | null;
   agent_sec: number | null;
   started_at: string | null;
   task_checksum: string | null;
   error: RunError | null;
+  /** What the run was allowed to reach, as recorded from the task build and the trial. */
+  conditions: {
+    agent_egress: "model-only" | "open" | null;
+    verifier_network: "no-network" | "public" | null;
+  };
 }
 
 export type LegacyRow = Record<string, string>;
@@ -163,7 +201,7 @@ export interface SelfTest {
 }
 
 export interface Results {
-  schema_version: 1;
+  schema_version: 2;
   generated_at: string;
   benchmark: { name: string; version: string };
   harness: { name: string; version: string | null };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Leak and contract check for the committed dashboard data (ADR-0003).
 
-    python -I scripts/check_export.py web/data/results.json tasks
+    python -I scripts/check_export.py web/data/results.json tasks [--runs runs]
 
 Reads the answer keys of the task directories given (graded and hidden) and
 fails if results.json, outside the showcase block:
@@ -10,16 +10,22 @@ fails if results.json, outside the showcase block:
 - holds a row-level answer-key value (tax id, document id, document number,
   partner name and city, amount) in any string;
 - holds a local path, URL, host name, private IP address, API-key variable
-  name or token-like string anywhere.
+  name or token-like string anywhere;
+- holds the seed of a held-out task anywhere;
+- has a compared agent's run that breaks the publication conditions of
+  ADR-0011 §4, or a serving record whose manifest hash differs from the
+  committed ``runs/<key>.toml``.
 
 Numbers are not compared with answer-key amounts: token counts, durations and
 costs collide with real amounts by chance. Task-level numbers are covered by
 the key allowlist instead (only the aggregate counts of ADR-0003 may appear).
 """
 
+import hashlib
 import json
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 ALLOWED = {
@@ -37,8 +43,35 @@ ALLOWED = {
     },
     "benchmark": {"name", "version"},
     "harness": {"name", "version"},
-    "agent": {"key", "agent", "model", "display_name", "role", "calibration_role", "note"},
-    "task": {"id", "short", "family", "tier", "seed", "currencies", "defects", "footings"},
+    "agent": {"key", "agent", "model", "display_name", "role", "calibration_role", "note", "serving"},
+    "serving": {
+        "access",
+        "provider",
+        "model_id",
+        "revision",
+        "engine",
+        "engine_version",
+        "quantization",
+        "max_model_len",
+        "hardware",
+        "sampling",
+        "manifest",
+        "manifest_sha256",
+    },
+    "hardware": {"gpu", "count", "vram_gb"},
+    "sampling": {"temperature", "top_p", "top_k", "max_tokens", "reasoning"},
+    "task": {
+        "id",
+        "short",
+        "family",
+        "tier",
+        "split",
+        "seed",
+        "seed_sha256",
+        "currencies",
+        "defects",
+        "footings",
+    },
     "footing": {"key", "label", "lines", "total"},
     "line": {"key", "label", "value", "sign", "source"},
     "total": {"key", "label", "value"},
@@ -49,6 +82,7 @@ ALLOWED = {
         "task",
         "agent_key",
         "agent",
+        "agent_version",
         "model",
         "reward",
         "checks",
@@ -56,12 +90,15 @@ ALLOWED = {
         "cost_usd",
         "tokens_in",
         "tokens_out",
+        "tokens_cached",
         "duration_sec",
         "agent_sec",
         "started_at",
         "task_checksum",
         "error",
+        "conditions",
     },
+    "conditions": {"agent_egress", "verifier_network"},
     "error": {"type", "message"},
     "selftest": {"repeats", "rows"},
     "selftest_row": {"strategy", "expected", "rewards", "tasks", "passed", "checks_passed"},
@@ -149,6 +186,11 @@ def check_keys(data: dict) -> list[str]:
     allow(data.get("harness"), "harness", "$.harness")
     for i, a in enumerate(data.get("agents", [])):
         allow(a, "agent", f"$.agents[{i}]")
+        if a.get("serving") is not None:
+            allow(a["serving"], "serving", f"$.agents[{i}].serving")
+            for kind in ("hardware", "sampling"):
+                if a["serving"].get(kind) is not None:
+                    allow(a["serving"][kind], kind, f"$.agents[{i}].serving.{kind}")
     for i, t in enumerate(data.get("tasks", [])):
         allow(t, "task", f"$.tasks[{i}]")
         for j, f in enumerate(t.get("footings", [])):
@@ -164,6 +206,7 @@ def check_keys(data: dict) -> list[str]:
                 )
     for i, r in enumerate(data.get("runs", [])):
         allow(r, "run", f"$.runs[{i}]")
+        allow(r.get("conditions"), "conditions", f"$.runs[{i}].conditions")
         if r.get("error") is not None:
             allow(r["error"], "error", f"$.runs[{i}].error")
     if data.get("selftest") is not None:
@@ -173,9 +216,70 @@ def check_keys(data: dict) -> list[str]:
     return problems
 
 
-def check(results_path: Path, tasks_dir: Path) -> tuple[list[str], int]:
+def check_publication(data: dict, runs_dir: Path) -> list[str]:
+    """ADR-0011 §4 as recorded in the file, and every serving record tied to a committed manifest."""
+    problems = []
+    tasks = {t.get("id"): t for t in data.get("tasks", [])}
+    agents = {a.get("key"): a for a in data.get("agents", [])}
+    for r in data.get("runs", []):
+        a, t, c = (
+            agents.get(r.get("agent_key")) or {},
+            tasks.get(r.get("task")) or {},
+            r.get("conditions") or {},
+        )
+        if a.get("role") != "compared":
+            continue
+        why = [
+            w
+            for w, bad in (
+                ("public task", t.get("split") != "heldout"),
+                ("verifier not isolated", c.get("verifier_network") != "no-network"),
+                ("agent egress not model-only", c.get("agent_egress") != "model-only"),
+                ("no run manifest", a.get("serving") is None),
+            )
+            if bad
+        ]
+        if why:
+            problems.append(
+                f"run {r.get('id')} of {r.get('agent_key')} may not be published: {', '.join(why)}"
+            )
+    for a in data.get("agents", []):
+        s = a.get("serving")
+        if s is None:
+            continue
+        path = runs_dir / f"{a['key']}.toml"
+        if not path.is_file():
+            problems.append(f"agent {a['key']}: no committed manifest {path.name}")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != s.get("manifest_sha256"):
+            problems.append(f"agent {a['key']}: manifest_sha256 differs from {path.name}")
+    return problems
+
+
+def heldout_seeds(tasks_dir: Path) -> set[str]:
+    out = set()
+    for toml in tasks_dir.glob("*/task.toml"):
+        if (tomllib.loads(toml.read_text(encoding="utf-8")).get("metadata") or {}).get("split") == "heldout":
+            for rel in ("tests/truth.json", "tests/hidden/truth.json"):
+                out.add(str(json.loads((toml.parent / rel).read_text(encoding="utf-8"))["seed"]))
+    return out
+
+
+def numbers(node, out: set[str]) -> set[str]:
+    if isinstance(node, dict):
+        for v in node.values():
+            numbers(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            numbers(v, out)
+    elif isinstance(node, int | float) and not isinstance(node, bool):
+        out.add(str(node))
+    return out
+
+
+def check(results_path: Path, tasks_dir: Path, runs_dir: Path | None = None) -> tuple[list[str], int]:
     data = json.loads(results_path.read_text(encoding="utf-8"))
     problems = check_keys(data)
+    problems += check_publication(data, runs_dir or Path(__file__).resolve().parent.parent / "runs")
 
     everything = strings(data, [])
     for label, pattern in FORBIDDEN:
@@ -184,6 +288,9 @@ def check(results_path: Path, tasks_dir: Path) -> tuple[list[str], int]:
             problems.append(f"{label}: {pattern.search(hit).group(0)!r}")
 
     public = tokens(strings({k: v for k, v in data.items() if k != "showcase"}, []))
+    seeds = heldout_seeds(tasks_dir) & (public | numbers(data, set()))
+    if seeds:
+        problems.append(f"{len(seeds)} held-out seeds appear in the file")
     truths = sorted(tasks_dir.glob("*/tests/truth.json")) + sorted(
         tasks_dir.glob("*/tests/hidden/truth.json")
     )
@@ -204,7 +311,13 @@ def check(results_path: Path, tasks_dir: Path) -> tuple[list[str], int]:
 
 
 def main() -> int:
-    problems, n = check(Path(sys.argv[1]), Path(sys.argv[2]))
+    args = sys.argv[1:]
+    runs_dir = None
+    if "--runs" in args:
+        i = args.index("--runs")
+        runs_dir = Path(args[i + 1])
+        del args[i : i + 2]
+    problems, n = check(Path(args[0]), Path(args[1]), runs_dir)
     for p in problems:
         print(f"FAIL {p}")
     print(f"checked {n} answer keys: {'no leaks' if not problems else f'{len(problems)} problems'}")

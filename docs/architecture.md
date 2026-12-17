@@ -96,7 +96,9 @@ All pages are **server components** rendered at build time. The only client code
 | `components/` | See §6.2 | |
 | `app/` | Routes, see §6.1 | |
 
-## 4. Export contract: `results.json` v1
+## 4. Export contract: `results.json` v1, now v2
+
+**Step 4c:** the export writes `schema_version: 2` (§4.1a); §4.1 and §4.2 show the v1 fields, which v2 keeps. Two additions beyond ADR-0011: `Task.split` and `Task.seed_sha256`, and a run's `conditions` are read from the task build only when the trial's Harbor lock digest equals that build's digest (`build.task_digest`); otherwise they are `null` (unknown, never publishable), and a run made on a different build of a task is refused.
 
 ### 4.1 Shape
 
@@ -239,7 +241,7 @@ interface Run {
 
 (The showcase's vendor footing, duplicate cluster, false friends and country rows are omitted here; they follow the shapes above.)
 
-### 4.1a Proposed for Phase 2: schema v2 (ADR-0011, status proposed)
+### 4.1a Schema v2 (ADR-0011; built in step 4c)
 
 **Amended 2026-12-17.** Model runs, paid or self-hosted, need fields v1 does not have. One field changes type (`Task.seed` becomes nullable for held-out tasks), so this is a **v2** bump; the rest is additive. Land it in one commit with the parser, types and fixture (§4.3).
 
@@ -496,13 +498,13 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 
 ### 15a. New open questions (review and ADR-0011, 2026-12-17)
 
-Recommended answers are in `_workspace/docs/architecture-review-2026-12-17.md`.
+**Decided by the user (2026-12-17), taking the review's recommendations:**
 
-6. Where publishable trials run, given Docker Desktop cannot enforce egress: a rented Linux GPU box, or a native Linux install on the workstation.
-7. Where the held-out seed file lives and how it is backed up (it must not be in this repository or in `_workspace/` if that is ever pushed).
-8. Whether the committed `results.json` keeps public-split tasks next to held-out ones once model results are published.
-9. Whether rented-GPU cost is shown at all (per job, as a note) or self-hosted runs say only "not priced".
-10. Whether step 4c (model-run readiness) goes before the postponed step 5.
+6. **Publishable trials run on a Linux Docker engine** whose kernel passes Harbor's egress probe. First try the free option, Docker Engine inside the workstation's WSL2 Ubuntu (not Docker Desktop); if the probe fails there, a rented Linux GPU machine, rented only with the user's approval and a stated budget.
+7. **The held-out seed file lives outside both repositories** (never in `_workspace/`), with a private backup the user keeps; one set of seeds per publication, revealed when the set is retired.
+8. **Public tasks stay** in `results.json` with calibration runs only. The leaderboard ranks compared agents over held-out tasks only.
+9. **No GPU cost per run.** Self-hosted runs show "self-hosted, not priced" with tokens and agent time.
+10. **4b and 4c go before step 5** (with the user's earlier call: fundamentals and fixes before steps 5–10).
 
 ## ADR index
 

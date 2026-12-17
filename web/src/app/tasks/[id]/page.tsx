@@ -37,7 +37,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         sub={task.short}
         fields={[
           ["Tier", task.tier],
-          ["Seed", String(task.seed)],
+          ["Split", task.split === "heldout" ? "Held-out" : "Public"],
+          ["Seed", task.seed === null ? "Not published" : String(task.seed)],
           ["Currencies", task.currencies.join(" ")],
           ["Runs", String(runs.length)],
         ]}
