@@ -38,9 +38,10 @@ One command per stage:
 
 | Stage | Command | Output |
 |---|---|---|
-| Build tasks | `cutoverbench build --out tasks` | `tasks/` (git-ignored, holds the answer key) |
+| Build tasks | `cutoverbench build --out tasks` (held-out: `--heldout FILE --out tasks-heldout`, ADR-0011) | `tasks/` (git-ignored, holds the answer key) |
 | Calibrate | `python scripts/selftest.py tasks --json jobs/selftest.json` | exit code, summary |
-| Run | `harbor run -p tasks -a <agent> [-m <model>] -e docker -k 3` | `jobs/` (git-ignored) |
+| Plan a model run (ADR-0011) | `cutoverbench plan runs/<key>.toml --tasks tasks-heldout --job <name>` | `jobs/<name>.harbor.json`, `jobs/<name>.cutoverbench.json`, the `harbor run -c` command |
+| Run | scripted: `harbor run -p tasks -a <agent> -e docker -k 3`; models: `harbor run -c jobs/<name>.harbor.json` | `jobs/` (git-ignored) |
 | Export | `cutoverbench export --jobs jobs --tasks tasks --selftest jobs/selftest.json` | `web/data/results.json` (committed) |
 | Site | `cd web && npm run build` | `web/out/` |
 
@@ -67,9 +68,10 @@ One command per stage:
 | `oracle_migrate.py` | Reference solution written only from `instruction.md` | CLI `--source --target --report` |
 | `verify.py` | Verifier, shipped alone into the verifier image. It cannot import the package, so it keeps its own check list; a test pins it to the catalog. | CLI; writes `reward.json` last |
 | `build.py` | Renders Harbor task dirs | `RELEASE`, `HIDDEN_SEED_OFFSET`, `build_task`, `build_all`, `graded_seeds() -> set[int]` (new: release + hidden seeds) |
-| `catalog.py` (new) | The domain vocabulary, once: families (ordered checks, tiers with notes, footing line labels), checks (label, short, detail, passes-when, related metrics), defects (label, targeting checks, looks-like, naive-does), metrics (label, unit), calibration agents (role, note), agent display names | constants + `agent_key(agent, model) -> str`, `display_name(agent, model) -> str` |
+| `catalog.py` (new) | The domain vocabulary, once: families (ordered checks, tiers with notes, footing line labels), checks (label, short, detail, passes-when, related metrics), defects (label, targeting checks, looks-like, naive-does), metrics (label, unit), calibration agents (role, note). **Amended (ADR-0011):** model agents' keys and display names come from run manifests, not from a `catalog.AGENT_DISPLAY` table (never built). | constants + `agent_key(agent, model) -> str`, `display_name(agent, model) -> str` |
+| `runs.py` (new, ADR-0011) | Loads and validates `runs/<key>.toml` run manifests (`tomllib`); probes a self-hosted server (`/version`, `/v1/models`, stdlib `urllib`); writes the Harbor JobConfig and the manifest snapshot; never starts Docker, vLLM or Harbor | `load_manifest(path) -> Manifest`, `plan(manifest, tasks_dir, job) -> PlanResult`, `ManifestError` |
 | `showcase.py` (new) | Builds the public showcase block from a non-graded seed; refuses graded seeds | `SHOWCASE = ShowcaseSpec("medium", 907)`, `build_showcase(spec) -> dict`, `ShowcaseSeedError` |
-| `export.py` | Harbor jobs + task counts + catalog + showcase + self-test → schema v1 | `SCHEMA_VERSION = 1`, `export(jobs_dir, tasks_dir, out, selftest=None) -> dict`, `ExportError` |
+| `export.py` | Harbor jobs + task counts + catalog + showcase + self-test → schema v1 (v2 with ADR-0011: joins `jobs/<job>.cutoverbench.json` snapshots, reads each task's network policy, enforces the publication conditions unless `--preview`) | `SCHEMA_VERSION = 1`, `export(jobs_dir, tasks_dir, out, selftest=None) -> dict`, `ExportError` |
 | `agents.py`, `baselines/` | Scripted Harbor agents | `NaiveMigrationAgent` |
 | `scripts/selftest.py` | Docker-free calibration gate. **Change:** `--json PATH` writes the summary that page G-2 shows (today those numbers are hand-copied). | CLI, exit code |
 | `scripts/crosscheck.py` (new) | Independent recomputation of every derived figure, from the definitions in §5, sharing no code with `web/src/lib` | `python -I scripts/crosscheck.py [--check]` |
@@ -237,6 +239,43 @@ interface Run {
 
 (The showcase's vendor footing, duplicate cluster, false friends and country rows are omitted here; they follow the shapes above.)
 
+### 4.1a Proposed for Phase 2: schema v2 (ADR-0011, status proposed)
+
+**Amended 2026-12-17.** Model runs, paid or self-hosted, need fields v1 does not have. One field changes type (`Task.seed` becomes nullable for held-out tasks), so this is a **v2** bump; the rest is additive. Land it in one commit with the parser, types and fixture (§4.3).
+
+```ts
+interface Agent {                 // v1 fields unchanged, plus:
+  serving: Serving | null;        // null for scripted agents
+}
+interface Serving {
+  access: "api" | "self-hosted";
+  provider: string;               // "anthropic", "openai", "vllm"
+  model_id: string;               // canonical, e.g. "Qwen/Qwen3-14B-AWQ"; never the served alias
+  revision: string | null;        // model repo commit (self-hosted: required)
+  engine: string | null; engine_version: string | null;       // "vllm", "0.35.0"
+  quantization: string | null;    // "awq-4bit"
+  max_model_len: number | null;
+  hardware: { gpu: string; count: number; vram_gb: number } | null;
+  sampling: { temperature: number | null; top_p: number | null; top_k: number | null;
+              max_tokens: number | null; reasoning: boolean | null } | null;
+  manifest: string;               // repo-relative, "runs/<key>.toml"
+  manifest_sha256: string;
+}
+interface Task {                  // v1 fields, with:
+  split: "public" | "heldout";
+  seed: number | null;            // null when split is "heldout"
+  seed_sha256: string | null;     // sha256("tier:seed:salt") for held-out tasks
+}
+interface Run {                   // v1 fields, plus:
+  agent_version: string | null;   // Harbor agent_info.version
+  tokens_cached: number | null;
+  conditions: { agent_egress: "model-only" | "open" | null;
+                verifier_network: "no-network" | "public" | null };
+}
+```
+
+Never exported: base URLs, host names, API key names, allowlists themselves, the served alias, Harbor's `config`. New parser invariants: a `compared` agent has `serving !== null`; every run of a compared agent is on a `heldout` task with `agent_egress === "model-only"` and `verifier_network === "no-network"`; `self-hosted` serving has `revision`, `engine_version`, `quantization` and `hardware`; `cost_usd === null` for self-hosted runs; `seed === null` iff `split === "heldout"`.
+
 ### 4.3 Versioning and invariants
 
 - **Additive change** (new optional field, new catalog entry): no version bump. The parser ignores unknown keys.
@@ -256,7 +295,8 @@ Computed in `web/src/lib` as pure functions of `Results`. Python's `scripts/cros
 | Rank (compared agents only) | reconciled rate desc, then Wilson lower bound desc, then display name asc. Calibration agents are never ranked; they sit in their bands: ceiling above, partial then floor below. |
 | Checks passed (diagnostic) | Mean of `metrics.checks_passed`, an errored run counting as 0. |
 | Accuracy diagnostics | Mean over runs where the metric is not null; all null → "n/a". The cell's `title` says "over m of n runs" when m < n. |
-| Cost (diagnostic) | Scripted agent (`model === null`): "scripted, no cost". Otherwise sum and per-run mean of non-null `cost_usd`; all null: "not reported". |
+| Cost (diagnostic) | Scripted agent (`model === null`): "scripted, no cost". **Amended (ADR-0011):** self-hosted (`serving.access === "self-hosted"`): "self-hosted, not priced", with mean tokens and agent time. Otherwise sum and per-run mean of non-null `cost_usd`; all null: "not reported". A `0.0` from Harbor with no per-model price is exported as null, never shown as $0.00. |
+| Leaderboard scope (ADR-0011) | Once any `heldout` task exists, A-3 ranks over held-out tasks only; calibration rows are computed over the same tasks. Public-split tasks keep their pages with calibration runs. |
 | Check × agent cell | k = runs with `checks[c] === 1`; n = the agent's runs on tasks whose family contains c. |
 | Defect × agent cell | Over the agent's runs on tasks whose `defects` contain d: k = runs where every check in `d.checks` is 1. |
 | Agent × task cell | k/n reconciled on that task; gate strip: check passed on **every** run of that cell. |
@@ -332,6 +372,9 @@ On Windows, Next 16.5's export writes some prefetch payloads under the wrong fil
 | export | Metric missing from `reward.json` | `null`. |
 | export | Unparseable `result.json`, run for a task not in `tasks/`, duplicate run id, mixed `task_checksum` for one task, unknown check key, showcase seed graded | `ExportError` naming the file; non-zero exit; nothing written. |
 | export | Agent not in the calibration registry | `role: "compared"`. |
+| export (ADR-0011) | Model run whose job has no manifest snapshot; compared run on a public task, with open agent egress or a public verifier; incomplete serving facts | `ExportError` naming the run and the failed condition, unless `--preview` (which refuses to write under `web/`). |
+| export (ADR-0011) | Two snapshots claim one agent key with different manifest hashes | `ExportError`: one key, one configuration. |
+| plan (ADR-0011) | Server's `/version` or `/v1/models` disagree with the manifest; sampling missing | `ManifestError`; nothing written. |
 | site build | `parseResults` fails | `next build` fails with `ResultsError: runs[12].checks.dedup_exact: expected 0, 1 or null`. |
 | site render | null value | "n/a" with a `title` saying why; never 0, never blank. |
 | site render | No compared agents | Empty state with both commands, in the place their rows will land. |
@@ -343,7 +386,7 @@ What a change touches ([ADR-0008](adr/0008-extensibility-data-config-code.md)):
 
 | Change | Data (`catalog.py`, export) | Config | Code | Site |
 |---|---|---|---|---|
-| Another model agent | appears from runs | optional display name in `catalog.AGENT_DISPLAY` | none | none |
+| Another model agent (paid or self-hosted) | appears from runs, joined to its manifest snapshot | a `runs/<key>.toml` manifest (ADR-0011) | none | none |
 | Another calibration agent | `catalog.CALIBRATION` entry (role, note) | | the agent (`agents.py`) | none |
 | Another defect in a family | catalog entry (label, checks, text) | tier rates in `TIERS` | injection in the generator, `injected` count; selftest rerun | none |
 | Another check | catalog entry; append to the family's check list | | the check in `verify.py` (+ its pinned name list) | none; gate strip and "N checks" follow the family |
@@ -414,6 +457,7 @@ Measured on the current draft build: 180 KB gzip of first-load JS on `/` (Next a
 - **No secrets or local paths in exports.** Harbor's `result.json` carries `trial_uri` (`file:///C:/Users/...`), Windows task paths and agent config (API key names, base URLs). Export copies only allowlisted fields and never the `config` object; `check_export.py` rejects absolute paths, `file://` and token-like strings.
 - **The public site.** No user input, no fetch, no cookies, no third-party requests (fonts self-hosted). Headers recommended at the host: `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'` (`'unsafe-inline'` is needed for Next's inline RSC payload scripts; acceptable with no user content), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
 - **Open risk, outside this document's authority.** The agent container has public network access (it needs the model API), and the generator, `RELEASE` seeds and `HIDDEN_SEED_OFFSET` are public. An agent could rebuild the graded answer keys from the repository. See open question 2.
+- **Amended 2026-12-17 (ADR-0011): how §15.2 is met.** Published tasks are held-out (random seeds kept outside both repositories, opaque ids, seed published only as a salted hash). Tasks are built with `[agent] network_mode = "allowlist"` and an empty list; each run adds only the model host. Agent install hosts are allowed only during setup, or not at all with a pre-baked agent image (preferred, because the uv installer reaches GitHub, which serves this repository). A self-hosted model is reached on a dedicated Docker network address, not the host gateway. Paid agents run with provider-side web tools disabled, which egress control cannot see. Docker Desktop's kernel cannot enforce `no-network` or `allowlist` (Harbor refuses the trial), so publishable trials run on a Linux engine that passes Harbor's egress probe.
 
 ## 13. Hosting (recommendation; deploy is postponed)
 
@@ -423,12 +467,16 @@ Vercel, project root `web/`, framework preset Next.js, which builds on Linux and
 
 Each step keeps CI green and is one reviewable commit (the user commits).
 
+**Amended 2026-12-17 (review):** steps 1–4 are done (`89ec185`, `1ca695e`, `555f3f4`, `af3fcb8`). Steps 4b and 4c are added. **Order decided by the user (2026-12-17): fundamentals and fixes first, so 4b and 4c come before steps 5–10.** Step 5 is not needed to *run* models, only to *show* them: no compared run is committed before step 5 lands, because today's `stats.leaderboard` ranks calibration agents with compared ones.
+
 | # | Commit (proposed message) | Contents |
 |---|---|---|
 | 1 | `docs: architecture and ADRs` | this document, `docs/adr/` |
 | 2 | `test: pytest suite for rules, generator, verifier and export` | pytest dev dependency; tests for current behaviour; CI step. No behaviour change. |
 | 3 | `feat(export): results.json schema v1 with catalog, agents and showcase` | `catalog.py`, `showcase.py`, `generate.py` `injected`, export v1, `selftest --json`, `check_export.py`, regenerated `web/data/results.json`; **plus** `web/src/lib/schema.ts`, `types.ts`, `data.ts`, and mechanical updates to the draft pages so the build stays green. |
 | 4 | `feat(web): workpaper styles, Public Sans, layout and primitives` | `globals.css` per ADR-0007, font, layout, `WpNav`, `WpHead`, `Section`, `Tick`/`Kn`/`LetterMark`, `Tag`, `Gates`, `ScrollRegion`, `Legend`, `WpFoot`; drafts' `Marks`/`SignOffSheet` deleted; `lint:tokens`. |
+| 4b | `fix(export): leak-check precision, missing verifier result, unpriced cost` | `check_export.py` scans strings and task/footing values only (not run ids, checksums or token counts, which collide with amounts) and allowlists keys of every object plus a URL/host pattern; `NoVerifierResult` error for runs with neither a verifier result nor an exception; Harbor `0.0` cost with no per-model price → null; tests for a model run, mixed Harbor versions and a planted URL. |
+| 4c | `feat(runs): run manifests, held-out builds and schema v2` | ADR-0011: `runs.py` + `cutoverbench plan`, `runs/*.toml` (no secrets), `build --heldout`, `[agent]` allowlist in `task.toml`, export snapshot join and publication conditions, `--preview`, schema v2 in export, parser, types and fixture, `check_export.py` conditions; `requires-python >= 3.12`. Then, outside git: Linux egress probe, held-out build, first self-hosted and paid trials. |
 | 5 | `feat(web): derivations with independent cross-check` | `stats`, `matrices`, `footing`, `notes`, `marks`, `format`, `copy`; `scripts/crosscheck.py`, `results.synthetic.json`, `expected.json`; coverage gate. |
 | 6 | `feat(web): results page` | `/`: A-1 to A-6, empty state, "Show all" path tested with the synthetic fixture. |
 | 7 | `feat(web): task and run pages` | `/tasks/`, `/tasks/[id]/`, `/runs/[id]/`. |
@@ -446,6 +494,16 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 4. **Fixed counts in copy: accepted.** "Nine checks" and "six tasks" are computed from the data ("all N checks" per family).
 5. **Means with missing values: visible text.** "over m of n runs" is shown as text next to the value, not in a `title` tooltip (tooltips clip on touch screens).
 
+### 15a. New open questions (review and ADR-0011, 2026-12-17)
+
+Recommended answers are in `_workspace/docs/architecture-review-2026-12-17.md`.
+
+6. Where publishable trials run, given Docker Desktop cannot enforce egress: a rented Linux GPU box, or a native Linux install on the workstation.
+7. Where the held-out seed file lives and how it is backed up (it must not be in this repository or in `_workspace/` if that is ever pushed).
+8. Whether the committed `results.json` keeps public-split tasks next to held-out ones once model results are published.
+9. Whether rented-GPU cost is shown at all (per job, as a note) or self-hosted runs say only "not priced".
+10. Whether step 4c (model-run readiness) goes before the postponed step 5.
+
 ## ADR index
 
 | ADR | Decision |
@@ -460,3 +518,4 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 | [0008](adr/0008-extensibility-data-config-code.md) | Families, checks, defects, agents are data; family package deferred |
 | [0009](adr/0009-quality-gates-and-ci.md) | pytest, leak check, cross-check, coverage, axe, 375 px, budgets, Prettier, Lighthouse |
 | [0010](adr/0010-hosting-recommendation.md) | Vercel with root `web/` (recommendation; deploy postponed) |
+| [0011](adr/0011-self-hosted-models-and-run-manifests.md) | Proposed: run manifests, self-hosted serving facts, schema v2, publication conditions for paid and self-hosted runs |
