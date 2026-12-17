@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Tag } from "@/components/wp/Marks";
+import { Section } from "@/components/wp/Section";
+import { WpHead } from "@/components/wp/WpHead";
 import { footingValue, results, runsOf } from "@/lib/data";
 import { tierNote } from "@/lib/labels";
 
@@ -9,30 +12,32 @@ export default function TasksPage() {
   const tiers = results.catalog.families[0].tiers.map((t) => t.key);
   return (
     <>
-      <h1 className="text-3xl font-bold">Tasks</h1>
-      <p className="mt-3 max-w-[40rem] text-muted">
-        {results.tasks.length} accounts-payable cutovers at {tiers.length} difficulty tiers. Each is generated from a seed, so the same
-        task always has the same data and the same answer key.
+      <WpHead
+        code="B"
+        sub="Tasks"
+        fields={[
+          ["Family", results.catalog.families[0].label],
+          ["Tasks", String(results.tasks.length)],
+          ["Tiers", tiers.join(", ")],
+          ["Generated", "From a seed: same seed, same data and answer key"],
+        ]}
+      />
+      <h1 className="wp-title">Tasks</h1>
+      <p className="wp-lede">
+        {results.tasks.length} accounts-payable cutovers at {tiers.length} difficulty tiers. Each extract is
+        generated from a seed, so a task always has the same data and the same answer key.
       </p>
-      <div className="-mx-5 mt-8 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-        <table className="ledger min-w-[44rem]">
+      <Section id="b-list" title="Schedule of tasks">
+        <table className="sched stack">
           <thead>
             <tr>
               <th scope="col">Task</th>
               <th scope="col">Tier</th>
-              <th scope="col" className="num">
-                Vendor records
-              </th>
-              <th scope="col" className="num">
-                Open items
-              </th>
+              <th scope="col" className="num">Vendor records</th>
+              <th scope="col" className="num">Open-item rows</th>
               <th scope="col">Currencies</th>
-              <th scope="col" className="num">
-                Defect types
-              </th>
-              <th scope="col" className="num">
-                Runs
-              </th>
+              <th scope="col" className="num">Defect types</th>
+              <th scope="col" className="num">Runs</th>
             </tr>
           </thead>
           <tbody>
@@ -41,32 +46,30 @@ export default function TasksPage() {
                 .filter((t) => t.tier === tier)
                 .map((t) => (
                   <tr key={t.id}>
-                    <td>
-                      <Link href={`/tasks/${t.id}/`} className="figure font-semibold">
-                        {t.short}
-                      </Link>
+                    <th scope="row">
+                      <Link href={`/tasks/${t.id}/`}>{t.short}</Link>
+                    </th>
+                    <td data-label="Tier" className="span-all">
+                      <Tag>{t.tier}</Tag>
+                      <span className="sub">{tierNote(t.tier)}</span>
                     </td>
-                    <td>
-                      {t.tier}
-                      <span className="block max-w-[16rem] text-sm text-muted">{tierNote(t.tier)}</span>
-                    </td>
-                    <td className="num figure">
+                    <td className="num" data-label="Vendor records">
                       {footingValue(t, "legacy_records")}
-                      <span className="block text-sm text-muted">{footingValue(t, "business_partners")} after dedup</span>
+                      <span className="sub">{footingValue(t, "business_partners")} after dedup</span>
                     </td>
-                    <td className="num figure">
+                    <td className="num" data-label="Open-item rows">
                       {footingValue(t, "legacy_rows")}
-                      <span className="block text-sm text-muted">{footingValue(t, "loaded")} valid</span>
+                      <span className="sub">{footingValue(t, "loaded")} to load</span>
                     </td>
-                    <td className="figure">{t.currencies.join(" ")}</td>
-                    <td className="num figure">{t.defects.length}</td>
-                    <td className="num figure">{runsOf({ task: t.id }).length}</td>
+                    <td data-label="Currencies">{t.currencies.join(" ")}</td>
+                    <td className="num" data-label="Defect types">{t.defects.length}</td>
+                    <td className="num" data-label="Runs">{runsOf({ task: t.id }).length}</td>
                   </tr>
                 )),
             )}
           </tbody>
         </table>
-      </div>
+      </Section>
     </>
   );
 }

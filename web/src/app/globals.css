@@ -1,128 +1,38 @@
-@import "tailwindcss";
+/*
+ * Styling entry point (ADR-0007). No preflight: base.css is the reset, so pages
+ * render as the approved mockups did. tokens.css holds every value; base.css holds
+ * the workpaper primitives; Tailwind adds layout utilities only, with its default
+ * palette removed so a raw colour cannot be used.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../styles/tokens.css";
+@import "../styles/base.css" layer(components);
 
-/* Ledger palette: green-bar computer paper, blue-black ink, red only for corrections. */
 @theme {
-  --color-paper: #f6f8f3;
-  --color-band: #e4efe1;
-  --color-rule: #a9c2a6;
-  --color-ink: #172433;
-  --color-muted: #4b5d6b;
-  --color-pass: #2e6a3a;
-  --color-fail: #a8322a;
-  --font-sans: var(--font-recursive), ui-sans-serif, system-ui, sans-serif;
+  --color-*: initial;
 }
 
-:root {
-  color-scheme: light;
+@theme inline {
+  --color-surface: var(--cb-surface);
+  --color-paper: var(--cb-paper);
+  --color-band: var(--cb-band);
+  --color-highlight: var(--cb-highlight);
+  --color-text: var(--cb-text);
+  --color-muted: var(--cb-muted);
+  --color-rule: var(--cb-rule);
+  --color-rule-strong: var(--cb-rule-strong);
+  --color-pass: var(--cb-pass);
+  --color-fail: var(--cb-fail);
+  --color-partial: var(--cb-partial);
+  --color-focus: var(--cb-focus);
+  --font-sans: var(--cb-font-sans);
+  --radius-sm: var(--cb-radius-sm);
+  --radius-md: var(--cb-radius-md);
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.55;
-  font-variation-settings: "MONO" 0, "CASL" 0;
-}
-
-/* Figures and identifiers use Recursive's monospace axis so columns line up. */
-.figure {
-  font-variation-settings: "MONO" 1, "CASL" 0;
-  font-feature-settings: "tnum";
-}
-
-/* Margin notes read like an accountant's pen annotations. */
-.pen {
-  font-variation-settings: "MONO" 0, "CASL" 1;
-  font-style: italic;
-}
-
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-  letter-spacing: -0.015em;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-@layer base {
-  a {
-    text-decoration-line: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-  a:hover {
-    text-decoration-thickness: 2px;
-  }
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-/* Green-bar table: banded every row, sage rules, double rule under totals. */
-.ledger {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-.ledger th {
-  text-align: left;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--color-rule);
-  vertical-align: bottom;
-}
-.ledger td {
-  padding: 0.55rem 0.75rem;
-  vertical-align: top;
-}
-.ledger tbody tr:nth-child(odd) {
-  background: var(--color-band);
-}
-.ledger tfoot td {
-  border-top: 3px double var(--color-rule);
-  font-weight: 600;
-}
-.ledger .num {
-  text-align: right;
-}
-
-.skip {
-  position: absolute;
-  left: -9999px;
-}
-.skip:focus {
-  left: 1rem;
-  top: 1rem;
-  background: var(--color-paper);
-  padding: 0.5rem 0.75rem;
-  z-index: 10;
-}
-
-/* The one orchestrated moment: sign-off marks are stamped column by column. */
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: scale(1.35) rotate(-6deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.stamp {
-  animation: stamp 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  animation-delay: calc(var(--col, 0) * 70ms + var(--row, 0) * 25ms + 150ms);
-}
-@media (prefers-reduced-motion: reduce) {
-  .stamp {
-    animation: none;
-  }
+/* next/font renames the family, so point the token at its variable. */
+html {
+  --cb-font-sans: var(--font-public-sans), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 }

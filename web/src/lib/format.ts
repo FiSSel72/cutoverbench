@@ -12,7 +12,3 @@ export function usd(x: number | null | undefined): string {
   if (x === null || x === undefined) return "none";
   return `$${x.toFixed(2)}`;
 }
-
-export function shortTask(id: string): string {
-  return id.replace("ap-vendor-cutover-", "");
-}

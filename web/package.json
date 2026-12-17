@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "lint": "eslint",
+    "lint": "eslint && node scripts/lint-tokens.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "serve": "serve out -l 3200"
+    "serve": "serve out -l 3200",
+    "lint:tokens": "node scripts/lint-tokens.mjs"
   },
   "dependencies": {
     "next": "16.5.2",
