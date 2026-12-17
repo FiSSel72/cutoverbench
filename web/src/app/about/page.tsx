@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Section } from "@/components/wp/Section";
 import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { WpHead } from "@/components/wp/WpHead";
-import { CHECKS, REPO_URL } from "@/lib/data";
+import { CHECKS_TEXT, REPO_URL } from "@/lib/data";
 
 export const metadata: Metadata = { title: "How grading works" };
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
         sub="Method"
         fields={[
           ["Grader", "Deterministic, no model judge"],
-          ["Reward", `All or nothing over ${CHECKS.length} checks`],
+          ["Reward", `All or nothing over ${CHECKS_TEXT}`],
           ["Answer key", "Generated first, kept in the verifier"],
           ["Format", "Harbor tasks on Docker"],
         ]}

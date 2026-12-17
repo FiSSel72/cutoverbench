@@ -1,107 +1,88 @@
 import { describe, expect, it } from "vitest";
-import { CHECKS as FAMILY_CHECKS, results } from "./data";
-import { defectCatch, leaderboard, passedChecks } from "./stats";
-import type { Defect, Run, Task } from "./types";
-
-const CHECKS = ["a", "b", "c"];
+import { results } from "./data";
+import { costCell, diagnosticCell } from "./format";
+import { runVerdict, checkNote } from "./notes";
+import { allTrialsPass, isErrored, leaderboard, wilson } from "./stats";
+import type { Run } from "./types";
 
 function run(over: Partial<Run>): Run {
-  return {
-    id: Math.random().toString(36),
-    trial: "t",
-    job: "j",
-    task: "t1",
-    agent_key: "x",
-    agent: "x",
-    agent_version: null,
-    model: null,
-    reward: 0,
-    checks: { a: 0, b: 0, c: 0 },
-    metrics: { checks_passed: 0 },
-    cost_usd: null,
-    tokens_in: null,
-    tokens_out: null,
-    tokens_cached: null,
-    duration_sec: 1,
-    agent_sec: 1,
-    started_at: null,
-    task_checksum: null,
-    error: null,
-    conditions: { agent_egress: null, verifier_network: null },
-    ...over,
-  };
+  return { ...results.runs[0], id: Math.random().toString(36), ...over };
 }
 
-describe("leaderboard", () => {
-  it("ranks by solve rate, then by checks passed", () => {
-    const rows = leaderboard(
-      [
-        run({ agent_key: "low", metrics: { checks_passed: 1 / 3 } }),
-        run({ agent_key: "mid", metrics: { checks_passed: 2 / 3 } }),
-        run({ agent_key: "top", reward: 1, checks: { a: 1, b: 1, c: 1 }, metrics: { checks_passed: 1 } }),
-      ],
-      CHECKS,
-    );
-    expect(rows.map((r) => r.key)).toEqual(["top", "mid", "low"]);
+describe("wilson", () => {
+  it("matches a textbook value", () => {
+    const [lo, hi] = wilson(5, 10)!;
+    expect(lo).toBeCloseTo(0.2366, 4);
+    expect(hi).toBeCloseTo(0.7634, 4);
   });
-
-  it("counts errored runs as failures, not as missing", () => {
-    const [row] = leaderboard(
-      [run({ reward: 1, checks: { a: 1, b: 1, c: 1 } }), run({ reward: null, error: { type: "AgentTimeoutError", message: null } })],
-      CHECKS,
-    );
-    expect(row.runs).toBe(2);
-    expect(row.solveRate).toBe(0.5);
-    expect(row.errors).toBe(1);
-    expect(row.checkRates.a).toBe(0.5);
+  it("stays inside [0, 1] at the edges", () => {
+    expect(wilson(0, 3)![0]).toBe(0);
+    expect(wilson(3, 3)![1]).toBe(1);
   });
+  it("has no interval without runs", () => expect(wilson(0, 0)).toBeNull());
+});
 
-  it("keeps the same agent with different models apart and sums cost", () => {
-    const rows = leaderboard(
-      [
-        run({ agent_key: "claude-code--m1", model: "m1", cost_usd: 0.5 }),
-        run({ agent_key: "claude-code--m1", model: "m1", cost_usd: 0.25 }),
-        run({ agent_key: "claude-code--m2", model: "m2" }),
-      ],
-      CHECKS,
-    );
-    expect(rows).toHaveLength(2);
-    expect(rows.find((r) => r.model === "m1")?.costUsd).toBe(0.75);
-    expect(rows.find((r) => r.model === "m2")?.costUsd).toBeNull();
+describe("errored runs", () => {
+  it("a run with an error, or no reward, is errored and counts as a failure", () => {
+    expect(isErrored(run({ error: { type: "X", message: null } }))).toBe(true);
+    expect(isErrored(run({ reward: null, error: null }))).toBe(true);
+    expect(isErrored(run({ reward: 0, error: null }))).toBe(false);
   });
 });
 
-describe("defectCatch", () => {
-  const tasks = [{ id: "t1", defects: ["d"] }, { id: "t2", defects: [] }] as unknown as Task[];
-  const defect: Defect = { key: "d", label: "D", checks: ["a", "b"], looks_like: "", naive_does: "" };
-
-  it("only counts runs on tasks that contain the defect, and needs every targeting check", () => {
-    const runs = [
-      run({ task: "t1", checks: { a: 1, b: 1, c: 0 } }),
-      run({ task: "t1", checks: { a: 1, b: 0, c: 1 } }),
-      run({ task: "t2", checks: { a: 1, b: 1, c: 1 } }),
-    ];
-    expect(defectCatch(defect, tasks, runs)).toEqual({ caught: 1, total: 2 });
-  });
+describe("all trials pass", () => {
+  it("says 1 trial per task rather than a number", () =>
+    expect(allTrialsPass([run({ task: "a" }), run({ task: "b" })])).toEqual({ kind: "single" }));
+  it("refuses uneven trial counts", () =>
+    expect(allTrialsPass([run({ task: "a" }), run({ task: "a" }), run({ task: "b" })])).toEqual({ kind: "uneven" }));
 });
 
-describe("exported results", () => {
-  it("are internally consistent", () => {
-    const taskIds = new Set(results.tasks.map((t) => t.id));
-    const defectKeys = new Set(results.catalog.defects.map((d) => d.key));
-    expect(FAMILY_CHECKS).toHaveLength(9);
-    for (const t of results.tasks) for (const d of t.defects) expect(defectKeys.has(d)).toBe(true);
-    for (const r of results.runs) {
-      expect(taskIds.has(r.task)).toBe(true);
-      if (r.reward === 1) expect(passedChecks(r, FAMILY_CHECKS)).toBe(9);
-    }
+describe("the committed results", () => {
+  const board = leaderboard(results);
+  it("rank no calibration agent and keep the ceiling above the floor", () => {
+    expect(board.ranked).toHaveLength(0);
+    expect(board.ceiling.map((r) => r.agent.key)).toEqual(["oracle"]);
+    expect(board.below.map((r) => r.agent.calibration_role)).toEqual(["partial", "floor"]);
   });
+  it("never shows a scripted agent's cost as money", () =>
+    expect(costCell(board.ceiling[0].cost)).toBe("scripted, no cost"));
+});
 
-  it("calibrate the grader: oracle always reconciles, nop never does", () => {
-    const rows = leaderboard(results.runs, FAMILY_CHECKS);
-    const oracle = rows.find((r) => r.key === "oracle");
-    const nop = rows.find((r) => r.key === "nop");
-    if (oracle) expect(oracle.solveRate).toBe(1);
-    if (nop) expect(nop.solveRate).toBe(0);
+describe("copy", () => {
+  it("cost cells", () => {
+    expect(costCell({ kind: "self-hosted", tokensIn: null, agentSec: null })).toBe("self-hosted, not priced");
+    expect(costCell({ kind: "self-hosted", tokensIn: 152_400, agentSec: 141 })).toBe(
+      "self-hosted, not priced (152k tokens in and 2 min 21 s agent time a run)",
+    );
+    expect(costCell({ kind: "not-reported" })).toBe("not reported");
+    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 3 })).toBe("$1.23 ($0.41 a run)");
+    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 4 })).toBe(
+      "$1.23 ($0.41 a run, 3 of 4 runs priced)",
+    );
+  });
+  it("diagnostic cells say n/a, and how many runs they cover", () => {
+    expect(diagnosticCell({ mean: null, m: 0, n: 3 })).toEqual({ text: "n/a" });
+    expect(diagnosticCell({ mean: 0.8444, m: 2, n: 3 })).toEqual({ text: "84.4%", note: "over 2 of 3 runs" });
+    expect(diagnosticCell({ mean: 1, m: 3, n: 3 })).toEqual({ text: "100.0%", note: undefined });
+  });
+  it("verdicts", () => {
+    const pass = results.runs.find((r) => r.reward === 1)!;
+    const fail = results.runs.find((r) => r.reward === 0)!;
+    expect(runVerdict(results, pass).text).toBe("All 9 checks passed.");
+    expect(runVerdict(results, fail).text).toMatch(/^\d of 9 checks failed\.$/);
+    expect(runVerdict(results, { ...fail, reward: null, error: { type: "AgentTimeoutError", message: null } }).text).toBe(
+      "The run errored (AgentTimeoutError). It counts as a failure.",
+    );
+    expect(runVerdict(results, { ...fail, reward: null, error: { type: "NoVerifierResult", message: null } }).text).toBe(
+      "The verifier produced no result. It counts as a failure.",
+    );
+    expect(runVerdict(results, { ...pass, error: { type: "AgentTimeoutError", message: null } }).kind).toBe("errored");
+  });
+  it("a failed check names the defects it targets in this task and its metric", () => {
+    const fail = results.runs.find((r) => r.reward === 0 && r.checks.dedup_exact === 0)!;
+    const note = checkNote(results, { ...fail, metrics: { ...fail.metrics, dedup_pair_recall: 0 } }, "dedup_exact")!;
+    expect(note.targets).toContain("fuzzy_duplicates");
+    expect(note.metric).toMatch(/^No duplicate pairs merged/);
+    expect(checkNote(results, results.runs.find((r) => r.reward === 1)!, "dedup_exact")).toBeNull();
   });
 });

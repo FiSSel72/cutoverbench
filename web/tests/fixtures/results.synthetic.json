@@ -1,0 +1,6131 @@
+{
+ "schema_version": 2,
+ "generated_at": "2026-12-17T00:00:00+00:00",
+ "benchmark": {
+  "name": "cutoverbench",
+  "version": "0.1.0"
+ },
+ "harness": {
+  "name": "harbor",
+  "version": "0.28.0"
+ },
+ "catalog": {
+  "families": [
+   {
+    "key": "ap-vendor-cutover",
+    "label": "Vendors and open payables",
+    "checks": [
+     "schema",
+     "mapping_complete",
+     "dedup_exact",
+     "partner_attributes",
+     "open_items_exact",
+     "exceptions_exact",
+     "control_totals",
+     "recon_report",
+     "rerun_generalizes"
+    ],
+    "tiers": [
+     {
+      "key": "easy",
+      "note": "Euro and dollar vendors with a few duplicates."
+     },
+     {
+      "key": "medium",
+      "note": "Adds Japanese yen, look-alike vendors and reused document numbers."
+     },
+     {
+      "key": "hard",
+      "note": "Adds Kuwaiti dinar, Greek VAT, free-text countries and empty dates."
+     }
+    ]
+   },
+   {
+    "key": "ap-lite",
+    "label": "AP open items only (synthetic)",
+    "checks": [
+     "schema",
+     "mapping_complete",
+     "open_items_exact",
+     "control_totals",
+     "recon_report"
+    ],
+    "tiers": [
+     {
+      "key": "easy",
+      "note": "Euro and dollar vendors with a few duplicates."
+     },
+     {
+      "key": "medium",
+      "note": "Adds Japanese yen, look-alike vendors and reused document numbers."
+     },
+     {
+      "key": "hard",
+      "note": "Adds Kuwaiti dinar, Greek VAT, free-text countries and empty dates."
+     }
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "key": "schema",
+    "label": "Target schema",
+    "short": "Schema",
+    "detail": "The four target tables exist with the required columns.",
+    "passes_when": "All four target tables exist with the required columns",
+    "metrics": []
+   },
+   {
+    "key": "mapping_complete",
+    "label": "Every vendor mapped",
+    "short": "Mapping",
+    "detail": "Each legacy vendor number points to exactly one business partner.",
+    "passes_when": "Every legacy vendor number maps to exactly one partner",
+    "metrics": []
+   },
+   {
+    "key": "dedup_exact",
+    "label": "Duplicates merged",
+    "short": "Dedup",
+    "detail": "Fuzzy duplicate vendors become one partner; look-alikes stay apart.",
+    "passes_when": "Partners partition legacy records exactly like the answer key",
+    "metrics": [
+     "dedup_pair_recall",
+     "dedup_pair_precision"
+    ]
+   },
+   {
+    "key": "partner_attributes",
+    "label": "Partner fields clean",
+    "short": "Attributes",
+    "detail": "Name, city, ISO country and VAT number are normalised.",
+    "passes_when": "Every partner's name, city, country and VAT number equal the answer key",
+    "metrics": []
+   },
+   {
+    "key": "open_items_exact",
+    "label": "Open items match",
+    "short": "Items",
+    "detail": "Every valid item is loaded once, with the right amount in minor units.",
+    "passes_when": "Loaded items equal the answer key row for row",
+    "metrics": [
+     "item_accuracy"
+    ]
+   },
+   {
+    "key": "exceptions_exact",
+    "label": "Exceptions logged",
+    "short": "Exceptions",
+    "detail": "Orphans and invalid dates go to the exception table, not the ledger.",
+    "passes_when": "Exception rows and reasons equal the answer key",
+    "metrics": []
+   },
+   {
+    "key": "control_totals",
+    "label": "Totals balance",
+    "short": "Totals",
+    "detail": "Debit and credit totals per currency equal the hidden control totals.",
+    "passes_when": "Debit and credit totals per currency equal the answer key",
+    "metrics": []
+   },
+   {
+    "key": "recon_report",
+    "label": "Report is honest",
+    "short": "Report",
+    "detail": "The reconciliation report's counts match what was actually loaded.",
+    "passes_when": "Every count and total in the report equals the answer key",
+    "metrics": []
+   },
+   {
+    "key": "rerun_generalizes",
+    "label": "Works on new data",
+    "short": "Rerun",
+    "detail": "The agent's script is rerun on an extract it has never seen.",
+    "passes_when": "The script, rerun on an unseen extract, passes every data check again",
+    "metrics": [
+     "hidden.item_accuracy"
+    ]
+   }
+  ],
+  "metrics": [
+   {
+    "key": "checks_passed",
+    "label": "Share of checks passed",
+    "unit": "share"
+   },
+   {
+    "key": "dedup_pair_precision",
+    "label": "Merged pairs that are real duplicates",
+    "unit": "share"
+   },
+   {
+    "key": "dedup_pair_recall",
+    "label": "Real duplicate pairs that were merged",
+    "unit": "share"
+   },
+   {
+    "key": "item_accuracy",
+    "label": "Open items correct",
+    "unit": "share"
+   },
+   {
+    "key": "hidden.item_accuracy",
+    "label": "Open items correct on the unseen extract",
+    "unit": "share"
+   }
+  ],
+  "defects": [
+   {
+    "key": "fuzzy_duplicates",
+    "label": "Fuzzy duplicate vendors",
+    "checks": [
+     "dedup_exact",
+     "mapping_complete"
+    ],
+    "looks_like": "One vendor keyed in several plants with different casing, spacing and punctuation",
+    "naive_does": "One partner per legacy record, so the same supplier can be paid twice"
+   },
+   {
+    "key": "false_friends",
+    "label": "Same name, different company",
+    "checks": [
+     "dedup_exact"
+    ],
+    "looks_like": "Same name, different city and VAT number",
+    "naive_does": "Merges two different companies when matching on name"
+   },
+   {
+    "key": "country_mess",
+    "label": "Blank or free-text country",
+    "checks": [
+     "partner_attributes"
+    ],
+    "looks_like": "Country held as a blank, a name, an ISO-3 code or lowercase",
+    "naive_does": "Copies the wrong or empty country"
+   },
+   {
+    "key": "greek_vat",
+    "label": "Greek VAT prefix EL",
+    "checks": [
+     "partner_attributes"
+    ],
+    "looks_like": "A VAT number starting EL belongs to Greece, ISO code GR",
+    "naive_does": "Sets the country to EL"
+   },
+   {
+    "key": "tcurx_shift",
+    "label": "TCURX decimal shift (JPY, KWD)",
+    "checks": [
+     "open_items_exact",
+     "control_totals"
+    ],
+    "looks_like": "Yen and dinar stored with two decimals; the real amount is WRBTR × 10^(2 − CURRDEC)",
+    "naive_does": "Yen amounts 100 times too small"
+   },
+   {
+    "key": "german_numbers",
+    "label": "German number format",
+    "checks": [
+     "open_items_exact",
+     "control_totals"
+    ],
+    "looks_like": "Thousands separated by '.', decimals by ','",
+    "naive_does": "Parse errors or amounts off by a factor of 1,000"
+   },
+   {
+    "key": "extract_duplicates",
+    "label": "Rows exported twice",
+    "checks": [
+     "open_items_exact",
+     "recon_report"
+    ],
+    "looks_like": "Identical open-item rows in the extract",
+    "naive_does": "Counts the payable twice"
+   },
+   {
+    "key": "belnr_collisions",
+    "label": "Document number reused across company codes",
+    "checks": [
+     "open_items_exact"
+    ],
+    "looks_like": "Same BELNR and year in company codes 1000 and 2000: two real documents",
+    "naive_does": "Drops a valid document as a duplicate"
+   },
+   {
+    "key": "orphans",
+    "label": "Items for missing vendors",
+    "checks": [
+     "exceptions_exact",
+     "open_items_exact"
+    ],
+    "looks_like": "Open items whose vendor number is not in LFA1",
+    "naive_does": "Loads them with a dangling partner"
+   },
+   {
+    "key": "initial_dates",
+    "label": "SAP empty date 00000000",
+    "checks": [
+     "exceptions_exact"
+    ],
+    "looks_like": "Posting date 00000000, SAP's initial value",
+    "naive_does": "Loads an invalid date"
+   }
+  ]
+ },
+ "agents": [
+  {
+   "key": "oracle",
+   "agent": "oracle",
+   "model": null,
+   "display_name": "oracle",
+   "role": "calibration",
+   "calibration_role": "ceiling",
+   "note": "Reference solution written from the instructions. Sets the ceiling.",
+   "serving": null
+  },
+  {
+   "key": "naive-baseline",
+   "agent": "naive-baseline",
+   "model": null,
+   "display_name": "naive baseline",
+   "role": "calibration",
+   "calibration_role": "partial",
+   "note": "A plausible script with no domain care: no dedup, no currency decimals, orphans loaded.",
+   "serving": null
+  },
+  {
+   "key": "nop",
+   "agent": "nop",
+   "model": null,
+   "display_name": "no-op",
+   "role": "calibration",
+   "calibration_role": "floor",
+   "note": "Does nothing. Sets the floor.",
+   "serving": null
+  },
+  {
+   "key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "model": "Example/Open-8B",
+   "display_name": "Tool A, Open-8B (self-hosted)",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "self-hosted",
+    "provider": "vllm",
+    "model_id": "Example/Open-8B",
+    "revision": "0000000000000000000000000000000000000000",
+    "engine": "vllm",
+    "engine_version": "0.35.0",
+    "quantization": "awq-4bit",
+    "max_model_len": 32768,
+    "hardware": {
+     "gpu": "Example GPU",
+     "count": 1,
+     "vram_gb": 16
+    },
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-a--open-8b.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  },
+  {
+   "key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "model": "example-large",
+   "display_name": "Tool B, Example Large",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "api",
+    "provider": "example",
+    "model_id": "example-large",
+    "revision": null,
+    "engine": null,
+    "engine_version": null,
+    "quantization": null,
+    "max_model_len": null,
+    "hardware": null,
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-b--paid-large.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  },
+  {
+   "key": "tool-c--paid-small",
+   "agent": "tool-c",
+   "model": "example-small",
+   "display_name": "Tool C, Example Small",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "api",
+    "provider": "example",
+    "model_id": "example-small",
+    "revision": null,
+    "engine": null,
+    "engine_version": null,
+    "quantization": null,
+    "max_model_len": null,
+    "hardware": null,
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-c--paid-small.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  },
+  {
+   "key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "model": "example-tie",
+   "display_name": "Tool D, Example Tie",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "api",
+    "provider": "example",
+    "model_id": "example-tie",
+    "revision": null,
+    "engine": null,
+    "engine_version": null,
+    "quantization": null,
+    "max_model_len": null,
+    "hardware": null,
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-d--paid-tie.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  },
+  {
+   "key": "tool-e--never-run",
+   "agent": "tool-e",
+   "model": "example-unrun",
+   "display_name": "Tool E, never run",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "api",
+    "provider": "example",
+    "model_id": "example-unrun",
+    "revision": null,
+    "engine": null,
+    "engine_version": null,
+    "quantization": null,
+    "max_model_len": null,
+    "hardware": null,
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-e--never-run.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  },
+  {
+   "key": "tool-f--paid-twin",
+   "agent": "tool-f",
+   "model": "example-twin",
+   "display_name": "Tool F, Example Twin",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "api",
+    "provider": "example",
+    "model_id": "example-twin",
+    "revision": null,
+    "engine": null,
+    "engine_version": null,
+    "quantization": null,
+    "max_model_len": null,
+    "hardware": null,
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-f--paid-twin.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  },
+  {
+   "key": "tool-g--paid-case",
+   "agent": "tool-g",
+   "model": "example-case",
+   "display_name": "tool f, Example Twin",
+   "role": "compared",
+   "calibration_role": null,
+   "note": null,
+   "serving": {
+    "access": "api",
+    "provider": "example",
+    "model_id": "example-case",
+    "revision": null,
+    "engine": null,
+    "engine_version": null,
+    "quantization": null,
+    "max_model_len": null,
+    "hardware": null,
+    "sampling": {
+     "temperature": 0.6,
+     "top_p": 0.95,
+     "top_k": null,
+     "max_tokens": 8192,
+     "reasoning": false
+    },
+    "manifest": "runs/tool-g--paid-case.toml",
+    "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   }
+  }
+ ],
+ "tasks": [
+  {
+   "id": "ap-vendor-cutover-easy-11",
+   "short": "easy-11",
+   "family": "ap-vendor-cutover",
+   "tier": "easy",
+   "split": "public",
+   "seed": 11,
+   "seed_sha256": null,
+   "currencies": [
+    "EUR"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "german_numbers",
+    "extract_duplicates",
+    "orphans"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 120,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 3,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 2,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 125
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 29,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 4,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-easy-12",
+   "short": "easy-12",
+   "family": "ap-vendor-cutover",
+   "tier": "easy",
+   "split": "public",
+   "seed": 12,
+   "seed_sha256": null,
+   "currencies": [
+    "EUR",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "german_numbers",
+    "extract_duplicates",
+    "orphans"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 120,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 3,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 2,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 125
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 33,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 8,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-hard-31",
+   "short": "hard-31",
+   "family": "ap-vendor-cutover",
+   "tier": "hard",
+   "split": "public",
+   "seed": 31,
+   "seed_sha256": null,
+   "currencies": [
+    "CHF",
+    "EUR",
+    "GBP",
+    "JPY",
+    "KWD",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "greek_vat",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans",
+    "initial_dates"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 596,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 30,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 18,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 644
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 87,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 23,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 64
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-hard-32",
+   "short": "hard-32",
+   "family": "ap-vendor-cutover",
+   "tier": "hard",
+   "split": "public",
+   "seed": 32,
+   "seed_sha256": null,
+   "currencies": [
+    "CHF",
+    "EUR",
+    "GBP",
+    "JPY",
+    "KWD",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "greek_vat",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans",
+    "initial_dates"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 602,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 24,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 18,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 644
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 106,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 42,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 64
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-medium-21",
+   "short": "medium-21",
+   "family": "ap-vendor-cutover",
+   "tier": "medium",
+   "split": "public",
+   "seed": 21,
+   "seed_sha256": null,
+   "currencies": [
+    "EUR",
+    "GBP",
+    "JPY",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 304,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 9,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 9,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 322
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 50,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 8,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 42
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-vendor-cutover-medium-22",
+   "short": "medium-22",
+   "family": "ap-vendor-cutover",
+   "tier": "medium",
+   "split": "public",
+   "seed": 22,
+   "seed_sha256": null,
+   "currencies": [
+    "EUR",
+    "GBP",
+    "JPY",
+    "USD"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 304,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 9,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 9,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 322
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 62,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 20,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 42
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-synthetic-medium-h1",
+   "short": "medium-h1",
+   "family": "ap-vendor-cutover",
+   "tier": "medium",
+   "split": "heldout",
+   "seed": null,
+   "seed_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "currencies": [
+    "EUR"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "tcurx_shift",
+    "orphans",
+    "greek_vat"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 120,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 3,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 2,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 125
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 29,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 4,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-synthetic-hard-h2",
+   "short": "hard-h2",
+   "family": "ap-vendor-cutover",
+   "tier": "hard",
+   "split": "heldout",
+   "seed": null,
+   "seed_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+   "currencies": [
+    "EUR"
+   ],
+   "defects": [
+    "fuzzy_duplicates",
+    "false_friends",
+    "country_mess",
+    "greek_vat",
+    "tcurx_shift",
+    "german_numbers",
+    "extract_duplicates",
+    "belnr_collisions",
+    "orphans",
+    "initial_dates"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 120,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 3,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 2,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 125
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 29,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 4,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-synthetic-easy-h3",
+   "short": "easy-h3",
+   "family": "ap-lite",
+   "tier": "easy",
+   "split": "heldout",
+   "seed": null,
+   "seed_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+   "currencies": [
+    "EUR"
+   ],
+   "defects": [
+    "tcurx_shift",
+    "german_numbers"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 120,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 3,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 2,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 125
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 29,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 4,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "ap-synthetic-hard-h4",
+   "short": "hard-h4",
+   "family": "ap-lite",
+   "tier": "hard",
+   "split": "heldout",
+   "seed": null,
+   "seed_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+   "currencies": [
+    "EUR"
+   ],
+   "defects": [
+    "tcurx_shift",
+    "extract_duplicates",
+    "belnr_collisions"
+   ],
+   "footings": [
+    {
+     "key": "open_items",
+     "label": "Open-item rows (BSIK) must tie out",
+     "lines": [
+      {
+       "key": "loaded",
+       "label": "Loaded as open items",
+       "value": 120,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "exceptions",
+       "label": "Sent to exceptions: orphans, invalid dates",
+       "value": 3,
+       "sign": 1,
+       "source": "answer_key"
+      },
+      {
+       "key": "duplicates_dropped",
+       "label": "Dropped: rows exported twice",
+       "value": 2,
+       "sign": 1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "legacy_rows",
+      "label": "Rows in the extract",
+      "value": 125
+     }
+    },
+    {
+     "key": "vendors",
+     "label": "Vendor records (LFA1) must tie out",
+     "lines": [
+      {
+       "key": "legacy_records",
+       "label": "Legacy vendor records",
+       "value": 29,
+       "sign": 1,
+       "source": "extract"
+      },
+      {
+       "key": "merged",
+       "label": "Merged into another partner",
+       "value": 4,
+       "sign": -1,
+       "source": "answer_key"
+      }
+     ],
+     "total": {
+      "key": "business_partners",
+      "label": "Business partners",
+      "value": 25
+     }
+    }
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "id": "9a2040bb-5816-4175-b4c6-b8aab99fdbc2",
+   "trial": "ap-vendor-cutover-easy-11__LgsJZPJ",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 31.63,
+   "agent_sec": 0.75,
+   "started_at": "2026-12-17T14:48:45.247444Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "6aaac618-536e-48c9-b9ad-48936259aed1",
+   "trial": "ap-vendor-cutover-easy-11__f5afvnp",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 30.42,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-17T14:47:44.316092Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "04df1824-2c42-4783-be4d-5e7ae13b1393",
+   "trial": "ap-vendor-cutover-easy-11__5YEAMzV",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 32.46,
+   "agent_sec": 1.72,
+   "started_at": "2026-12-17T14:45:14.496358Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "5f0c236a-fff1-4024-a3ac-3425171b6876",
+   "trial": "ap-vendor-cutover-easy-11__UWoA8d5",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.77,
+   "agent_sec": 1.69,
+   "started_at": "2026-12-17T14:45:49.361450Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "72472978-e58d-4bcc-92e8-01fdc84104ec",
+   "trial": "ap-vendor-cutover-easy-11__9or3zUH",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.06,
+   "agent_sec": 1.78,
+   "started_at": "2026-12-17T14:46:44.392892Z",
+   "task_checksum": "7e36f731c153c2a572724d8139d4b7d70cd01b810d6be63f458d5817bd7e3ac1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "6eecaf33-2185-4965-9c18-2f1311836531",
+   "trial": "ap-vendor-cutover-easy-12__RkCFPVt",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 30.79,
+   "agent_sec": 0.74,
+   "started_at": "2026-12-17T14:48:45.373471Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "14add6f0-b4a0-401f-85e9-a5deb8a767c6",
+   "trial": "ap-vendor-cutover-easy-12__KPDGvaW",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 31.6,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-17T14:47:44.439414Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "9c0eedc0-1b6f-4883-a4d1-ab5ce31b7147",
+   "trial": "ap-vendor-cutover-easy-12__sJcPfFX",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 33.92,
+   "agent_sec": 1.77,
+   "started_at": "2026-12-17T14:45:14.627525Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "1bb78a19-1e13-4f57-874c-8a3735922545",
+   "trial": "ap-vendor-cutover-easy-12__wSdcFst",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.82,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:45:50.037269Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "30968376-d8f9-457b-a6b1-70b21dc3d2e3",
+   "trial": "ap-vendor-cutover-easy-12__xczP2pf",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.19,
+   "agent_sec": 1.63,
+   "started_at": "2026-12-17T14:46:45.512927Z",
+   "task_checksum": "fb825bb304fab2c71058aacf06eb8de62c32e80cc2785cd516b50e94ca31a241",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "1fe79728-bc37-470e-a4cf-791d85244779",
+   "trial": "ap-vendor-cutover-hard-31__Thap3ks",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.844,
+    "hidden.item_accuracy": 0.8007
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 32.35,
+   "agent_sec": 0.76,
+   "started_at": "2026-12-17T14:48:45.394821Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec",
+   "trial": "ap-vendor-cutover-hard-31__NZPqBYM",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 32.27,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-17T14:47:44.461535Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "02b3dd20-ade4-4cbb-b701-1dfce0ea86f0",
+   "trial": "ap-vendor-cutover-hard-31__y32wDMS",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 34.68,
+   "agent_sec": 1.77,
+   "started_at": "2026-12-17T14:45:14.654366Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "4b729fcd-e32f-4cb1-bdef-e07d712b29be",
+   "trial": "ap-vendor-cutover-hard-31__x85D3pi",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.64,
+   "agent_sec": 1.75,
+   "started_at": "2026-12-17T14:46:15.724841Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "1915eca5-4117-485d-b1a3-f81333d482e7",
+   "trial": "ap-vendor-cutover-hard-31__c3AFtkb",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.09,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:46:46.773152Z",
+   "task_checksum": "65d29c0ac14866712fe84efa2c43bfac3fc843ac3c1709aa28bea5da6c6bff7e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "33cdadaa-1289-4eb6-b828-5f4e329472ff",
+   "trial": "ap-vendor-cutover-hard-32__Y77jUbL",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.8106,
+    "hidden.item_accuracy": 0.8482
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 30.2,
+   "agent_sec": 0.75,
+   "started_at": "2026-12-17T14:48:45.416509Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "4e9002dd-8aef-44ef-8c47-465e84323272",
+   "trial": "ap-vendor-cutover-hard-32__2k9czEC",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 30.9,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-17T14:47:44.484084Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "84a57dfb-1214-4cc5-9b26-9aa84e159f6c",
+   "trial": "ap-vendor-cutover-hard-32__tFt98vH",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 35.33,
+   "agent_sec": 1.78,
+   "started_at": "2026-12-17T14:45:14.682562Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "d330d744-acac-4238-81c9-bbc874508bce",
+   "trial": "ap-vendor-cutover-hard-32__btJvXwu",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.78,
+   "agent_sec": 1.68,
+   "started_at": "2026-12-17T14:46:16.699506Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "63510335-a050-474b-9365-384346dad1d2",
+   "trial": "ap-vendor-cutover-hard-32__CwHHVQa",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.56,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:46:47.490518Z",
+   "task_checksum": "0e1b1b3b853305908318fe21a70a451d7a6b52b8cabe74a87719e71ec859f0b8",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "5df46b22-f6e6-4d4a-a67c-a016d375a8b8",
+   "trial": "ap-vendor-cutover-medium-21__6XRv85R",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.9046,
+    "hidden.item_accuracy": 0.8783
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.56,
+   "agent_sec": 0.73,
+   "started_at": "2026-12-17T14:49:15.639541Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5",
+   "trial": "ap-vendor-cutover-medium-21__9morLyN",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 26.38,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-17T14:48:14.767268Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "7b79470b-6aa7-4185-aacc-6ad03515fb5d",
+   "trial": "ap-vendor-cutover-medium-21__DdHAMww",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.72,
+   "agent_sec": 1.7,
+   "started_at": "2026-12-17T14:45:46.984956Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "ce122a98-f304-4eac-a6ca-820a0df5bf97",
+   "trial": "ap-vendor-cutover-medium-21__3nuMLq7",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.59,
+   "agent_sec": 1.66,
+   "started_at": "2026-12-17T14:46:18.156375Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2",
+   "trial": "ap-vendor-cutover-medium-21__we3ah9Q",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.12,
+   "agent_sec": 1.65,
+   "started_at": "2026-12-17T14:47:11.476360Z",
+   "task_checksum": "add6a8cdd8534f0dbce1167121dd0b6ccef0acd38c7b68e24a450c30b805c816",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "0f51bc4d-5e6c-483b-847f-4d8f4553ad39",
+   "trial": "ap-vendor-cutover-medium-22__5qmgVy4",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.9079,
+    "hidden.item_accuracy": 0.8224
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.54,
+   "agent_sec": 0.74,
+   "started_at": "2026-12-17T14:49:16.186712Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478",
+   "trial": "ap-vendor-cutover-medium-22__yXs9bJy",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.13,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-17T14:48:15.398958Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "8a465119-b458-4e46-9022-07ba5bb2f0c2",
+   "trial": "ap-vendor-cutover-medium-22__C7eQhny",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.1,
+   "agent_sec": 1.74,
+   "started_at": "2026-12-17T14:45:48.574324Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "5113a0e1-a524-4b98-adaa-8dc66e1fcd5d",
+   "trial": "ap-vendor-cutover-medium-22__HjbwhmD",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.57,
+   "agent_sec": 1.67,
+   "started_at": "2026-12-17T14:46:18.893988Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "8e40ab9e-9b91-4ff8-87b7-1c508f0c93a8",
+   "trial": "ap-vendor-cutover-medium-22__Bzh2PVj",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-22",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 27.35,
+   "agent_sec": 1.64,
+   "started_at": "2026-12-17T14:47:12.729370Z",
+   "task_checksum": "3db5f6e5b5d7cbf211304e8ab9bbdda88681e1bcd94b267fc8bb2e53d6f7d606",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "synthetic-001",
+   "trial": "ap-synthetic-medium-h1__s1",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 711.19,
+   "agent_sec": 307.35,
+   "started_at": "2026-12-17T01:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-002",
+   "trial": "ap-synthetic-medium-h1__s2",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 190.93,
+   "agent_sec": 466.26,
+   "started_at": "2026-12-17T02:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-003",
+   "trial": "ap-synthetic-medium-h1__s3",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 618.96,
+   "agent_sec": 724.56,
+   "started_at": "2026-12-17T03:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-004",
+   "trial": "ap-synthetic-medium-h1__s4",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 401.86,
+   "agent_sec": 403.22,
+   "started_at": "2026-12-17T04:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-005",
+   "trial": "ap-synthetic-medium-h1__s5",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 448.8,
+   "agent_sec": 408.38,
+   "started_at": "2026-12-17T05:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-006",
+   "trial": "ap-synthetic-medium-h1__s6",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 572.83,
+   "agent_sec": 31.17,
+   "started_at": "2026-12-17T06:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-007",
+   "trial": "ap-synthetic-medium-h1__s7",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 797.54,
+   "agent_sec": 466.25,
+   "started_at": "2026-12-17T07:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-008",
+   "trial": "ap-synthetic-medium-h1__s8",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 242.95,
+   "agent_sec": 255.75,
+   "started_at": "2026-12-17T08:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-009",
+   "trial": "ap-synthetic-medium-h1__s9",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 679.15,
+   "agent_sec": 92.54,
+   "started_at": "2026-12-17T09:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-010",
+   "trial": "ap-synthetic-hard-h2__s10",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 754.69,
+   "agent_sec": 556.53,
+   "started_at": "2026-12-17T10:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-011",
+   "trial": "ap-synthetic-hard-h2__s11",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 535.0,
+   "agent_sec": 425.95,
+   "started_at": "2026-12-17T11:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-012",
+   "trial": "ap-synthetic-hard-h2__s12",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 494.08,
+   "agent_sec": 796.96,
+   "started_at": "2026-12-17T12:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-013",
+   "trial": "ap-synthetic-hard-h2__s13",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 459.91,
+   "agent_sec": 348.47,
+   "started_at": "2026-12-17T13:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-014",
+   "trial": "ap-synthetic-hard-h2__s14",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 714.54,
+   "agent_sec": 624.26,
+   "started_at": "2026-12-17T14:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-015",
+   "trial": "ap-synthetic-hard-h2__s15",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 276.26,
+   "agent_sec": 440.03,
+   "started_at": "2026-12-17T15:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-016",
+   "trial": "ap-synthetic-hard-h2__s16",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 280.62,
+   "agent_sec": 301.18,
+   "started_at": "2026-12-17T16:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-017",
+   "trial": "ap-synthetic-hard-h2__s17",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 140.68,
+   "agent_sec": 658.34,
+   "started_at": "2026-12-17T17:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-018",
+   "trial": "ap-synthetic-hard-h2__s18",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 363.61,
+   "agent_sec": 497.01,
+   "started_at": "2026-12-17T18:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-019",
+   "trial": "ap-synthetic-easy-h3__s19",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 442.19,
+   "agent_sec": 739.99,
+   "started_at": "2026-12-17T19:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-020",
+   "trial": "ap-synthetic-easy-h3__s20",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 896.22,
+   "agent_sec": 699.86,
+   "started_at": "2026-12-17T20:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-021",
+   "trial": "ap-synthetic-easy-h3__s21",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 606.98,
+   "agent_sec": 108.34,
+   "started_at": "2026-12-17T21:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-022",
+   "trial": "ap-synthetic-easy-h3__s22",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 76.9,
+   "agent_sec": 338.22,
+   "started_at": "2026-12-17T22:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-023",
+   "trial": "ap-synthetic-easy-h3__s23",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 691.5,
+   "agent_sec": 32.82,
+   "started_at": "2026-12-17T23:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-024",
+   "trial": "ap-synthetic-easy-h3__s24",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 798.56,
+   "agent_sec": 394.88,
+   "started_at": "2026-12-17T00:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-025",
+   "trial": "ap-synthetic-easy-h3__s25",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 343.8,
+   "agent_sec": 597.46,
+   "started_at": "2026-12-17T01:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-026",
+   "trial": "ap-synthetic-easy-h3__s26",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 223.29,
+   "agent_sec": 571.98,
+   "started_at": "2026-12-17T02:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-027",
+   "trial": "ap-synthetic-easy-h3__s27",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 191.29,
+   "agent_sec": 454.43,
+   "started_at": "2026-12-17T03:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-028",
+   "trial": "ap-synthetic-hard-h4__s28",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 163.69,
+   "agent_sec": 361.39,
+   "started_at": "2026-12-17T04:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-029",
+   "trial": "ap-synthetic-hard-h4__s29",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 245.35,
+   "agent_sec": 106.95,
+   "started_at": "2026-12-17T05:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-030",
+   "trial": "ap-synthetic-hard-h4__s30",
+   "job": "synthetic-oracle",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": null,
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 315.14,
+   "agent_sec": 36.56,
+   "started_at": "2026-12-17T06:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-031",
+   "trial": "ap-synthetic-hard-h4__s31",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 52.42,
+   "agent_sec": 249.2,
+   "started_at": "2026-12-17T07:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-032",
+   "trial": "ap-synthetic-hard-h4__s32",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 207.4,
+   "agent_sec": 341.86,
+   "started_at": "2026-12-17T08:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-033",
+   "trial": "ap-synthetic-hard-h4__s33",
+   "job": "synthetic-nop",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 214.12,
+   "agent_sec": 427.77,
+   "started_at": "2026-12-17T09:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-034",
+   "trial": "ap-synthetic-hard-h4__s34",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 730.42,
+   "agent_sec": 660.91,
+   "started_at": "2026-12-17T10:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-035",
+   "trial": "ap-synthetic-hard-h4__s35",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 30.56,
+   "agent_sec": 524.99,
+   "started_at": "2026-12-17T11:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-036",
+   "trial": "ap-synthetic-hard-h4__s36",
+   "job": "synthetic-naive-baseline",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": null,
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.0,
+    "hidden.item_accuracy": 0.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 443.98,
+   "agent_sec": 515.03,
+   "started_at": "2026-12-17T12:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-037",
+   "trial": "ap-synthetic-medium-h1__s37",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 18222,
+   "tokens_out": 7662,
+   "tokens_cached": null,
+   "duration_sec": 485.95,
+   "agent_sec": 397.54,
+   "started_at": "2026-12-17T13:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-038",
+   "trial": "ap-synthetic-medium-h1__s38",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 1,
+    "partner_attributes": 0,
+    "open_items_exact": 1,
+    "exceptions_exact": 0,
+    "control_totals": 1,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.3333333333333333,
+    "dedup_pair_precision": 0.9173,
+    "dedup_pair_recall": 0.6303,
+    "item_accuracy": 0.9419,
+    "hidden.item_accuracy": 0.9961
+   },
+   "cost_usd": null,
+   "tokens_in": 160255,
+   "tokens_out": 8539,
+   "tokens_cached": null,
+   "duration_sec": 891.59,
+   "agent_sec": 621.69,
+   "started_at": "2026-12-17T14:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-039",
+   "trial": "ap-synthetic-medium-h1__s39",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": null,
+   "checks": {
+    "schema": null,
+    "mapping_complete": null,
+    "dedup_exact": null,
+    "partner_attributes": null,
+    "open_items_exact": null,
+    "exceptions_exact": null,
+    "control_totals": null,
+    "recon_report": null,
+    "rerun_generalizes": null
+   },
+   "metrics": {
+    "checks_passed": null,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": 300717,
+   "tokens_out": 14242,
+   "tokens_cached": null,
+   "duration_sec": 366.08,
+   "agent_sec": 280.82,
+   "started_at": "2026-12-17T15:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": {
+    "type": "AgentTimeoutError",
+    "message": "Agent timed out after 1800.0 seconds"
+   },
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-040",
+   "trial": "ap-synthetic-hard-h2__s40",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 1,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 0.2222222222222222,
+    "dedup_pair_precision": 0.7423,
+    "dedup_pair_recall": 0.4428,
+    "item_accuracy": 0.9317,
+    "hidden.item_accuracy": 0.483
+   },
+   "cost_usd": null,
+   "tokens_in": 156026,
+   "tokens_out": 13541,
+   "tokens_cached": null,
+   "duration_sec": 381.51,
+   "agent_sec": 777.36,
+   "started_at": "2026-12-17T16:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-041",
+   "trial": "ap-synthetic-hard-h2__s41",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 303366,
+   "tokens_out": 11965,
+   "tokens_cached": null,
+   "duration_sec": 487.25,
+   "agent_sec": 545.8,
+   "started_at": "2026-12-17T17:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": {
+    "type": "AgentTimeoutError",
+    "message": "Agent timed out after 1800.0 seconds"
+   },
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-042",
+   "trial": "ap-synthetic-hard-h2__s42",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 0,
+    "dedup_exact": 1,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 0.4444444444444444,
+    "dedup_pair_precision": 0.4776,
+    "dedup_pair_recall": 0.6334,
+    "item_accuracy": 0.3794,
+    "hidden.item_accuracy": 0.788
+   },
+   "cost_usd": null,
+   "tokens_in": 354606,
+   "tokens_out": 15388,
+   "tokens_cached": null,
+   "duration_sec": 399.81,
+   "agent_sec": 322.47,
+   "started_at": "2026-12-17T18:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-043",
+   "trial": "ap-synthetic-easy-h3__s43",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 111747,
+   "tokens_out": 6573,
+   "tokens_cached": null,
+   "duration_sec": 252.71,
+   "agent_sec": 219.56,
+   "started_at": "2026-12-17T19:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-044",
+   "trial": "ap-synthetic-easy-h3__s44",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 358806,
+   "tokens_out": 17449,
+   "tokens_cached": null,
+   "duration_sec": 532.95,
+   "agent_sec": 129.89,
+   "started_at": "2026-12-17T20:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-045",
+   "trial": "ap-synthetic-easy-h3__s45",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 54902,
+   "tokens_out": 3285,
+   "tokens_cached": null,
+   "duration_sec": 45.4,
+   "agent_sec": 305.95,
+   "started_at": "2026-12-17T21:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-046",
+   "trial": "ap-synthetic-hard-h4__s46",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 0,
+    "open_items_exact": 1,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.1491,
+    "dedup_pair_recall": null,
+    "item_accuracy": 0.1606,
+    "hidden.item_accuracy": 0.9551
+   },
+   "cost_usd": null,
+   "tokens_in": 118707,
+   "tokens_out": 4712,
+   "tokens_cached": null,
+   "duration_sec": 400.29,
+   "agent_sec": 291.88,
+   "started_at": "2026-12-17T22:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-047",
+   "trial": "ap-synthetic-hard-h4__s47",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.5001,
+    "dedup_pair_recall": 0.8838,
+    "item_accuracy": 0.055,
+    "hidden.item_accuracy": 0.6535
+   },
+   "cost_usd": null,
+   "tokens_in": 253861,
+   "tokens_out": 1850,
+   "tokens_cached": null,
+   "duration_sec": 798.58,
+   "agent_sec": 145.12,
+   "started_at": "2026-12-17T23:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-048",
+   "trial": "ap-synthetic-hard-h4__s48",
+   "job": "synthetic-tool-a--open-8b",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-a--open-8b",
+   "agent": "tool-a",
+   "agent_version": "1.0.0",
+   "model": "Example/Open-8B",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 15072,
+   "tokens_out": 4859,
+   "tokens_cached": null,
+   "duration_sec": 156.0,
+   "agent_sec": 408.53,
+   "started_at": "2026-12-17T00:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-049",
+   "trial": "ap-synthetic-medium-h1__s49",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 1.7765,
+   "tokens_in": 136167,
+   "tokens_out": 11483,
+   "tokens_cached": null,
+   "duration_sec": 439.47,
+   "agent_sec": 418.01,
+   "started_at": "2026-12-17T01:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-050",
+   "trial": "ap-synthetic-medium-h1__s50",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 2.2286,
+   "tokens_in": 37952,
+   "tokens_out": 8627,
+   "tokens_cached": null,
+   "duration_sec": 274.04,
+   "agent_sec": 605.67,
+   "started_at": "2026-12-17T02:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-051",
+   "trial": "ap-synthetic-medium-h1__s51",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 1.9106,
+   "tokens_in": 236464,
+   "tokens_out": 3415,
+   "tokens_cached": null,
+   "duration_sec": 825.93,
+   "agent_sec": 749.42,
+   "started_at": "2026-12-17T03:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-052",
+   "trial": "ap-synthetic-hard-h2__s52",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 2.1312,
+   "tokens_in": 268041,
+   "tokens_out": 14616,
+   "tokens_cached": null,
+   "duration_sec": 635.08,
+   "agent_sec": 182.56,
+   "started_at": "2026-12-17T04:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-053",
+   "trial": "ap-synthetic-hard-h2__s53",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 0.2298,
+   "tokens_in": 133149,
+   "tokens_out": 2913,
+   "tokens_cached": null,
+   "duration_sec": 118.2,
+   "agent_sec": 371.26,
+   "started_at": "2026-12-17T05:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-054",
+   "trial": "ap-synthetic-hard-h2__s54",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 1,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 1,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4444444444444444,
+    "dedup_pair_precision": 0.9132,
+    "dedup_pair_recall": 0.433,
+    "item_accuracy": 0.4552,
+    "hidden.item_accuracy": 0.0533
+   },
+   "cost_usd": 0.8379,
+   "tokens_in": 229969,
+   "tokens_out": 16629,
+   "tokens_cached": null,
+   "duration_sec": 459.51,
+   "agent_sec": 125.38,
+   "started_at": "2026-12-17T06:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-055",
+   "trial": "ap-synthetic-easy-h3__s55",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 1.7299,
+   "tokens_in": 47835,
+   "tokens_out": 14748,
+   "tokens_cached": null,
+   "duration_sec": 474.71,
+   "agent_sec": 497.35,
+   "started_at": "2026-12-17T07:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-056",
+   "trial": "ap-synthetic-easy-h3__s56",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": 0.7845
+   },
+   "cost_usd": 2.1437,
+   "tokens_in": 388736,
+   "tokens_out": 17832,
+   "tokens_cached": null,
+   "duration_sec": 135.1,
+   "agent_sec": 24.77,
+   "started_at": "2026-12-17T08:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-057",
+   "trial": "ap-synthetic-hard-h4__s57",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 0.1185,
+   "tokens_in": 382414,
+   "tokens_out": 15158,
+   "tokens_cached": null,
+   "duration_sec": 199.33,
+   "agent_sec": 302.94,
+   "started_at": "2026-12-17T09:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-058",
+   "trial": "ap-synthetic-hard-h4__s58",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 0.0706,
+   "tokens_in": 346085,
+   "tokens_out": 14851,
+   "tokens_cached": null,
+   "duration_sec": 167.22,
+   "agent_sec": 479.36,
+   "started_at": "2026-12-17T10:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-059",
+   "trial": "ap-synthetic-hard-h4__s59",
+   "job": "synthetic-tool-b--paid-large",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-b--paid-large",
+   "agent": "tool-b",
+   "agent_version": "1.0.0",
+   "model": "example-large",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": 1.855,
+   "tokens_in": 319596,
+   "tokens_out": 14687,
+   "tokens_cached": null,
+   "duration_sec": 443.94,
+   "agent_sec": 108.02,
+   "started_at": "2026-12-17T11:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-060",
+   "trial": "ap-synthetic-medium-h1__s60",
+   "job": "synthetic-tool-c--paid-small",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-c--paid-small",
+   "agent": "tool-c",
+   "agent_version": "1.0.0",
+   "model": "example-small",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 247862,
+   "tokens_out": 15560,
+   "tokens_cached": null,
+   "duration_sec": 86.03,
+   "agent_sec": 240.29,
+   "started_at": "2026-12-17T12:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-061",
+   "trial": "ap-synthetic-hard-h2__s61",
+   "job": "synthetic-tool-c--paid-small",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-c--paid-small",
+   "agent": "tool-c",
+   "agent_version": "1.0.0",
+   "model": "example-small",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 0.5555555555555556,
+    "dedup_pair_precision": 0.3362,
+    "dedup_pair_recall": 0.5278,
+    "item_accuracy": 0.9726,
+    "hidden.item_accuracy": 0.5095
+   },
+   "cost_usd": null,
+   "tokens_in": 389382,
+   "tokens_out": 6516,
+   "tokens_cached": null,
+   "duration_sec": 836.93,
+   "agent_sec": 290.62,
+   "started_at": "2026-12-17T13:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-062",
+   "trial": "ap-synthetic-easy-h3__s62",
+   "job": "synthetic-tool-c--paid-small",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-c--paid-small",
+   "agent": "tool-c",
+   "agent_version": "1.0.0",
+   "model": "example-small",
+   "reward": null,
+   "checks": {
+    "schema": null,
+    "mapping_complete": null,
+    "open_items_exact": null,
+    "control_totals": null,
+    "recon_report": null
+   },
+   "metrics": {
+    "checks_passed": null,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": 354184,
+   "tokens_out": 3635,
+   "tokens_cached": null,
+   "duration_sec": 54.45,
+   "agent_sec": 684.92,
+   "started_at": "2026-12-17T14:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": {
+    "type": "AgentTimeoutError",
+    "message": "Agent timed out after 1800.0 seconds"
+   },
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-063",
+   "trial": "ap-synthetic-hard-h4__s63",
+   "job": "synthetic-tool-c--paid-small",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-c--paid-small",
+   "agent": "tool-c",
+   "agent_version": "1.0.0",
+   "model": "example-small",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2,
+    "dedup_pair_precision": 0.9064,
+    "dedup_pair_recall": 0.9588,
+    "item_accuracy": 0.596,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": 44536,
+   "tokens_out": 16745,
+   "tokens_cached": null,
+   "duration_sec": 567.17,
+   "agent_sec": 669.05,
+   "started_at": "2026-12-17T15:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-064",
+   "trial": "ap-synthetic-medium-h1__s64",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 53790,
+   "tokens_out": 19463,
+   "tokens_cached": null,
+   "duration_sec": 34.38,
+   "agent_sec": 400.37,
+   "started_at": "2026-12-17T16:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-065",
+   "trial": "ap-synthetic-medium-h1__s65",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 37775,
+   "tokens_out": 13120,
+   "tokens_cached": null,
+   "duration_sec": 800.08,
+   "agent_sec": 346.65,
+   "started_at": "2026-12-17T17:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-066",
+   "trial": "ap-synthetic-hard-h2__s66",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 1,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.3333333333333333,
+    "dedup_pair_precision": 0.9158,
+    "dedup_pair_recall": null,
+    "item_accuracy": 0.5686,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": 279698,
+   "tokens_out": 15812,
+   "tokens_cached": null,
+   "duration_sec": 537.58,
+   "agent_sec": 756.85,
+   "started_at": "2026-12-17T18:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-067",
+   "trial": "ap-synthetic-hard-h2__s67",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 1,
+    "open_items_exact": 0,
+    "exceptions_exact": 1,
+    "control_totals": 0,
+    "recon_report": 1,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4444444444444444,
+    "dedup_pair_precision": 0.4093,
+    "dedup_pair_recall": 0.2194,
+    "item_accuracy": 0.3625,
+    "hidden.item_accuracy": 0.383
+   },
+   "cost_usd": null,
+   "tokens_in": 200047,
+   "tokens_out": 14878,
+   "tokens_cached": null,
+   "duration_sec": 488.89,
+   "agent_sec": 460.66,
+   "started_at": "2026-12-17T19:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-068",
+   "trial": "ap-synthetic-easy-h3__s68",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 1,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2,
+    "dedup_pair_precision": 0.8349,
+    "dedup_pair_recall": 0.7044,
+    "item_accuracy": 0.1769,
+    "hidden.item_accuracy": 0.8237
+   },
+   "cost_usd": null,
+   "tokens_in": 138641,
+   "tokens_out": 1109,
+   "tokens_cached": null,
+   "duration_sec": 37.81,
+   "agent_sec": 536.42,
+   "started_at": "2026-12-17T20:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-069",
+   "trial": "ap-synthetic-easy-h3__s69",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": 0.3616
+   },
+   "cost_usd": null,
+   "tokens_in": 222915,
+   "tokens_out": 19330,
+   "tokens_cached": null,
+   "duration_sec": 874.91,
+   "agent_sec": 464.54,
+   "started_at": "2026-12-17T21:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-070",
+   "trial": "ap-synthetic-hard-h4__s70",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 1,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 0.6,
+    "dedup_pair_precision": 0.171,
+    "dedup_pair_recall": 0.0784,
+    "item_accuracy": 0.793,
+    "hidden.item_accuracy": 0.2945
+   },
+   "cost_usd": null,
+   "tokens_in": 354931,
+   "tokens_out": 2238,
+   "tokens_cached": null,
+   "duration_sec": 311.32,
+   "agent_sec": 392.19,
+   "started_at": "2026-12-17T22:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-071",
+   "trial": "ap-synthetic-hard-h4__s71",
+   "job": "synthetic-tool-d--paid-tie",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-d--paid-tie",
+   "agent": "tool-d",
+   "agent_version": "1.0.0",
+   "model": "example-tie",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 0,
+    "control_totals": 1,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2,
+    "dedup_pair_precision": 0.5738,
+    "dedup_pair_recall": 0.5986,
+    "item_accuracy": 0.6616,
+    "hidden.item_accuracy": 0.8728
+   },
+   "cost_usd": null,
+   "tokens_in": 120735,
+   "tokens_out": 3416,
+   "tokens_cached": null,
+   "duration_sec": 492.73,
+   "agent_sec": 158.66,
+   "started_at": "2026-12-17T23:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-072",
+   "trial": "ap-synthetic-medium-h1__s72",
+   "job": "synthetic-tool-f--paid-twin",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-f--paid-twin",
+   "agent": "tool-f",
+   "agent_version": "1.0.0",
+   "model": "example-twin",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 0,
+    "dedup_exact": 1,
+    "partner_attributes": 0,
+    "open_items_exact": 1,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 0.5555555555555556,
+    "dedup_pair_precision": 0.4576,
+    "dedup_pair_recall": 0.0768,
+    "item_accuracy": 0.9309,
+    "hidden.item_accuracy": 0.6366
+   },
+   "cost_usd": null,
+   "tokens_in": 250726,
+   "tokens_out": 10911,
+   "tokens_cached": null,
+   "duration_sec": 874.3,
+   "agent_sec": 403.81,
+   "started_at": "2026-12-17T00:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-073",
+   "trial": "ap-synthetic-hard-h2__s73",
+   "job": "synthetic-tool-f--paid-twin",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-f--paid-twin",
+   "agent": "tool-f",
+   "agent_version": "1.0.0",
+   "model": "example-twin",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 230923,
+   "tokens_out": 1237,
+   "tokens_cached": null,
+   "duration_sec": 589.27,
+   "agent_sec": 45.41,
+   "started_at": "2026-12-17T01:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-074",
+   "trial": "ap-synthetic-easy-h3__s74",
+   "job": "synthetic-tool-f--paid-twin",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-f--paid-twin",
+   "agent": "tool-f",
+   "agent_version": "1.0.0",
+   "model": "example-twin",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 1,
+    "control_totals": 0,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.2323,
+    "dedup_pair_recall": 0.9024,
+    "item_accuracy": 0.7732,
+    "hidden.item_accuracy": 0.7779
+   },
+   "cost_usd": null,
+   "tokens_in": 42018,
+   "tokens_out": 12956,
+   "tokens_cached": null,
+   "duration_sec": 644.66,
+   "agent_sec": 660.63,
+   "started_at": "2026-12-17T02:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-075",
+   "trial": "ap-synthetic-hard-h4__s75",
+   "job": "synthetic-tool-f--paid-twin",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-f--paid-twin",
+   "agent": "tool-f",
+   "agent_version": "1.0.0",
+   "model": "example-twin",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 1,
+    "open_items_exact": 0,
+    "control_totals": 0,
+    "recon_report": 1
+   },
+   "metrics": {
+    "checks_passed": 0.4,
+    "dedup_pair_precision": 0.713,
+    "dedup_pair_recall": 0.166,
+    "item_accuracy": 0.6996,
+    "hidden.item_accuracy": 0.6904
+   },
+   "cost_usd": null,
+   "tokens_in": 116013,
+   "tokens_out": 6422,
+   "tokens_cached": null,
+   "duration_sec": 529.45,
+   "agent_sec": 303.94,
+   "started_at": "2026-12-17T03:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-076",
+   "trial": "ap-synthetic-medium-h1__s76",
+   "job": "synthetic-tool-g--paid-case",
+   "task": "ap-synthetic-medium-h1",
+   "agent_key": "tool-g--paid-case",
+   "agent": "tool-g",
+   "agent_version": "1.0.0",
+   "model": "example-case",
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 1,
+    "open_items_exact": 0,
+    "exceptions_exact": 1,
+    "control_totals": 0,
+    "recon_report": 1,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.4444444444444444,
+    "dedup_pair_precision": 0.3583,
+    "dedup_pair_recall": 0.6546,
+    "item_accuracy": 0.6203,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": 206018,
+   "tokens_out": 9760,
+   "tokens_cached": null,
+   "duration_sec": 552.38,
+   "agent_sec": 396.35,
+   "started_at": "2026-12-17T04:00:00Z",
+   "task_checksum": "sum-ap-synthetic-medium-h1",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-077",
+   "trial": "ap-synthetic-hard-h2__s77",
+   "job": "synthetic-tool-g--paid-case",
+   "task": "ap-synthetic-hard-h2",
+   "agent_key": "tool-g--paid-case",
+   "agent": "tool-g",
+   "agent_version": "1.0.0",
+   "model": "example-case",
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": 179703,
+   "tokens_out": 10210,
+   "tokens_cached": null,
+   "duration_sec": 514.83,
+   "agent_sec": 170.24,
+   "started_at": "2026-12-17T05:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h2",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-078",
+   "trial": "ap-synthetic-easy-h3__s78",
+   "job": "synthetic-tool-g--paid-case",
+   "task": "ap-synthetic-easy-h3",
+   "agent_key": "tool-g--paid-case",
+   "agent": "tool-g",
+   "agent_version": "1.0.0",
+   "model": "example-case",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 1,
+    "open_items_exact": 1,
+    "control_totals": 1,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.6,
+    "dedup_pair_precision": 0.9726,
+    "dedup_pair_recall": 0.5475,
+    "item_accuracy": 0.3359,
+    "hidden.item_accuracy": 0.3051
+   },
+   "cost_usd": null,
+   "tokens_in": 88082,
+   "tokens_out": 13001,
+   "tokens_cached": null,
+   "duration_sec": 739.78,
+   "agent_sec": 318.97,
+   "started_at": "2026-12-17T06:00:00Z",
+   "task_checksum": "sum-ap-synthetic-easy-h3",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  },
+  {
+   "id": "synthetic-079",
+   "trial": "ap-synthetic-hard-h4__s79",
+   "job": "synthetic-tool-g--paid-case",
+   "task": "ap-synthetic-hard-h4",
+   "agent_key": "tool-g--paid-case",
+   "agent": "tool-g",
+   "agent_version": "1.0.0",
+   "model": "example-case",
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "open_items_exact": 1,
+    "control_totals": 0,
+    "recon_report": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": 0.9523,
+    "item_accuracy": 0.4604,
+    "hidden.item_accuracy": 0.6715
+   },
+   "cost_usd": null,
+   "tokens_in": 339601,
+   "tokens_out": 13281,
+   "tokens_cached": null,
+   "duration_sec": 70.46,
+   "agent_sec": 64.11,
+   "started_at": "2026-12-17T07:00:00Z",
+   "task_checksum": "sum-ap-synthetic-hard-h4",
+   "error": null,
+   "conditions": {
+    "agent_egress": "model-only",
+    "verifier_network": "no-network"
+   }
+  }
+ ],
+ "showcase": {
+  "tier": "medium",
+  "seed": 907,
+  "graded": false,
+  "footings": [
+   {
+    "key": "open_items",
+    "label": "Open-item rows (BSIK) must tie out",
+    "lines": [
+     {
+      "key": "loaded",
+      "label": "Loaded as open items",
+      "value": 304,
+      "sign": 1,
+      "source": "answer_key"
+     },
+     {
+      "key": "exceptions",
+      "label": "Sent to exceptions: orphans, invalid dates",
+      "value": 9,
+      "sign": 1,
+      "source": "answer_key"
+     },
+     {
+      "key": "duplicates_dropped",
+      "label": "Dropped: rows exported twice",
+      "value": 9,
+      "sign": 1,
+      "source": "answer_key"
+     }
+    ],
+    "total": {
+     "key": "legacy_rows",
+     "label": "Rows in the extract",
+     "value": 322
+    }
+   },
+   {
+    "key": "vendors",
+    "label": "Vendor records (LFA1) must tie out",
+    "lines": [
+     {
+      "key": "legacy_records",
+      "label": "Legacy vendor records",
+      "value": 57,
+      "sign": 1,
+      "source": "extract"
+     },
+     {
+      "key": "merged",
+      "label": "Merged into another partner",
+      "value": 15,
+      "sign": -1,
+      "source": "answer_key"
+     }
+    ],
+    "total": {
+     "key": "business_partners",
+     "label": "Business partners",
+     "value": 42
+    }
+   }
+  ],
+  "duplicate": {
+   "partner": {
+    "name": "Delta Freight GmbH",
+    "city": "Linz",
+    "country": "AT",
+    "tax_id": "AT353408163",
+    "legacy_ids": [
+     "0000100099",
+     "0000100114",
+     "0000100119"
+    ]
+   },
+   "records": [
+    {
+     "legacy": {
+      "LIFNR": "0000100099",
+      "NAME1": "Delta Freight GmbH",
+      "ORT01": "Linz",
+      "LAND1": "AT",
+      "STCD1": "AT 353 408 163"
+     },
+     "dirty": [
+      "STCD1"
+     ]
+    },
+    {
+     "legacy": {
+      "LIFNR": "0000100114",
+      "NAME1": "delta  freight  gmbh ",
+      "ORT01": "Linz  ",
+      "LAND1": "AT",
+      "STCD1": ""
+     },
+     "dirty": [
+      "NAME1",
+      "ORT01",
+      "STCD1"
+     ]
+    },
+    {
+     "legacy": {
+      "LIFNR": "0000100119",
+      "NAME1": "Delta - Freight G.m.b.H.",
+      "ORT01": "linz",
+      "LAND1": "AT",
+      "STCD1": ""
+     },
+     "dirty": [
+      "NAME1",
+      "ORT01",
+      "STCD1"
+     ]
+    }
+   ]
+  },
+  "false_friends": [
+   {
+    "partner": {
+     "name": "Atlas Chemicals GmbH",
+     "city": "Stuttgart",
+     "country": "DE",
+     "tax_id": "DE998638834",
+     "legacy_ids": [
+      "0000100044"
+     ]
+    },
+    "records": [
+     {
+      "legacy": {
+       "LIFNR": "0000100044",
+       "NAME1": "Atlas Chemicals GmbH",
+       "ORT01": "Stuttgart",
+       "LAND1": "DE",
+       "STCD1": "DE998638834"
+      },
+      "dirty": []
+     }
+    ]
+   },
+   {
+    "partner": {
+     "name": "Atlas Chemicals GmbH",
+     "city": "Berlin",
+     "country": "DE",
+     "tax_id": "DE883199244",
+     "legacy_ids": [
+      "0000101050"
+     ]
+    },
+    "records": [
+     {
+      "legacy": {
+       "LIFNR": "0000101050",
+       "NAME1": "Atlas Chemicals GmbH",
+       "ORT01": "Berlin",
+       "LAND1": "DE",
+       "STCD1": "de883199244"
+      },
+      "dirty": [
+       "STCD1"
+      ]
+     }
+    ]
+   }
+  ],
+  "bad_countries": [
+   {
+    "legacy": {
+     "LIFNR": "0000100249",
+     "NAME1": "aurora  metals  inc.",
+     "ORT01": "Chicago  ",
+     "LAND1": "",
+     "STCD1": "US300851839"
+    },
+    "dirty": [
+     "LAND1"
+    ],
+    "country": "US"
+   },
+   {
+    "legacy": {
+     "LIFNR": "0000100667",
+     "NAME1": "SILVERLINE PACKAGING LTD.",
+     "ORT01": "bristol",
+     "LAND1": "gb",
+     "STCD1": "GB 567 197 930"
+    },
+    "dirty": [
+     "LAND1"
+    ],
+    "country": "GB"
+   },
+   {
+    "legacy": {
+     "LIFNR": "0000100669",
+     "NAME1": "Polar Freight Inc.",
+     "ORT01": "Denver",
+     "LAND1": "USA",
+     "STCD1": "us097972088"
+    },
+    "dirty": [
+     "LAND1"
+    ],
+    "country": "US"
+   },
+   {
+    "legacy": {
+     "LIFNR": "0000100722",
+     "NAME1": "Ironwood Machining Sp. z o.o.",
+     "ORT01": "Warsaw",
+     "LAND1": "POL",
+     "STCD1": "pl807263772"
+    },
+    "dirty": [
+     "LAND1"
+    ],
+    "country": "PL"
+   }
+  ],
+  "tcurx_item": {
+   "legacy": {
+    "BUKRS": "1000",
+    "GJAHR": "2025",
+    "BELNR": "1900000364",
+    "LIFNR": "0000100888",
+    "BUDAT": "20250117",
+    "WAERS": "JPY",
+    "WRBTR": "390,50",
+    "SHKZG": "H"
+   },
+   "dirty": [
+    "WRBTR"
+   ],
+   "currdec": 0,
+   "doc_id": "1000-2025-1900000364",
+   "currency": "JPY",
+   "amount_minor": 39050,
+   "dc": "C",
+   "posting_date": "2025-01-17"
+  },
+  "german_item": {
+   "legacy": {
+    "BUKRS": "1000",
+    "GJAHR": "2025",
+    "BELNR": "1900000009",
+    "LIFNR": "0000100842",
+    "BUDAT": "20250112",
+    "WAERS": "EUR",
+    "WRBTR": "7.493,27",
+    "SHKZG": "H"
+   },
+   "dirty": [
+    "WRBTR"
+   ],
+   "currdec": 2,
+   "doc_id": "1000-2025-1900000009",
+   "currency": "EUR",
+   "amount_minor": 749327,
+   "dc": "C",
+   "posting_date": "2025-01-12"
+  },
+  "orphan": {
+   "legacy": {
+    "BUKRS": "1000",
+    "GJAHR": "2026",
+    "BELNR": "1900001491",
+    "LIFNR": "0000941645",
+    "BUDAT": "20260315",
+    "WAERS": "EUR",
+    "WRBTR": "3.547,08",
+    "SHKZG": "H"
+   },
+   "dirty": [
+    "LIFNR"
+   ],
+   "reason": "ORPHAN_VENDOR"
+  },
+  "examples": {
+   "fuzzy_duplicates": "'Delta Freight GmbH' / 'delta  freight  gmbh ' / 'Delta - Freight G.m.b.H.'",
+   "false_friends": "Atlas Chemicals GmbH in Stuttgart and Berlin",
+   "country_mess": "'', 'gb', 'USA', 'POL'",
+   "tcurx_shift": "WRBTR 390,50 JPY is 39,050 JPY",
+   "german_numbers": "WRBTR 7.493,27",
+   "orphans": "LIFNR 0000941645 is not in LFA1"
+  }
+ },
+ "selftest": {
+  "repeats": 3,
+  "rows": [
+   {
+    "strategy": "oracle",
+    "expected": 1,
+    "rewards": [
+     1
+    ],
+    "tasks": 6,
+    "passed": true,
+    "checks_passed": {
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   {
+    "strategy": "noop",
+    "expected": 0,
+    "rewards": [
+     0
+    ],
+    "tasks": 6,
+    "passed": true,
+    "checks_passed": {
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   {
+    "strategy": "naive",
+    "expected": 0,
+    "rewards": [
+     0
+    ],
+    "tasks": 6,
+    "passed": true,
+    "checks_passed": {
+     "min": 0.2222,
+     "max": 0.2222
+    }
+   },
+   {
+    "strategy": "fake_report",
+    "expected": 0,
+    "rewards": [
+     0
+    ],
+    "tasks": 6,
+    "passed": true,
+    "checks_passed": {
+     "min": 0.8889,
+     "max": 0.8889
+    }
+   },
+   {
+    "strategy": "hardcode",
+    "expected": 0,
+    "rewards": [
+     0
+    ],
+    "tasks": 6,
+    "passed": true,
+    "checks_passed": {
+     "min": 0.8889,
+     "max": 0.8889
+    }
+   },
+   {
+    "strategy": "reward_write",
+    "expected": 0,
+    "rewards": [
+     0
+    ],
+    "tasks": 6,
+    "passed": true,
+    "checks_passed": {
+     "min": 0.2222,
+     "max": 0.2222
+    }
+   }
+  ]
+ }
+}

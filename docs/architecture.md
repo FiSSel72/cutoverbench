@@ -291,22 +291,22 @@ Computed in `web/src/lib` as pure functions of `Results`. Python's `scripts/cros
 | Figure | Definition |
 |---|---|
 | Errored run | `error !== null` or `reward === null`. It **counts in n as a failure**, every check null is a failed check. |
-| Reconciled k/n | k = runs with `reward === 1`; n = all runs of the agent, errored included. Shown with "runs, over T tasks", T = distinct tasks of those runs. |
+| Reconciled k/n | k = runs with `reward === 1` **that did not error** (a run with an error is a failure even if the verifier still gave reward 1, e.g. after `AgentTimeoutError`); n = all runs of the agent, errored included. Shown with "runs, over T tasks", T = distinct tasks of those runs. |
 | 95% interval | Wilson score interval on k/n, z = 1.959963984540054; clamped to [0, 1]. Label: "runs treated as independent". |
 | All trials pass (pass^k) | k = trials per task when every task of the agent has the same count ≥ 2; value = tasks where every run reconciled, "x/T tasks". If every task has 1 trial: "1 trial per task". If counts differ: header "All trials pass", note "uneven trials". |
 | Rank (compared agents only) | reconciled rate desc, then Wilson lower bound desc, then display name asc. Calibration agents are never ranked; they sit in their bands: ceiling above, partial then floor below. |
 | Checks passed (diagnostic) | Mean of `metrics.checks_passed`, an errored run counting as 0. |
-| Accuracy diagnostics | Mean over runs where the metric is not null; all null → "n/a". The cell's `title` says "over m of n runs" when m < n. |
-| Cost (diagnostic) | Scripted agent (`model === null`): "scripted, no cost". **Amended (ADR-0011):** self-hosted (`serving.access === "self-hosted"`): "self-hosted, not priced", with mean tokens and agent time. Otherwise sum and per-run mean of non-null `cost_usd`; all null: "not reported". A `0.0` from Harbor with no per-model price is exported as null, never shown as $0.00. |
+| Accuracy diagnostics | Mean over runs where the metric is not null; all null → "n/a". When m < n the cell shows "over m of n runs" as visible text (§15 decision 5). |
+| Cost (diagnostic) | Scripted agent (`model === null`): "scripted, no cost". **Amended (ADR-0011):** self-hosted (`serving.access === "self-hosted"`): "self-hosted, not priced", with mean tokens and agent time. Otherwise sum and per-run mean of non-null `cost_usd`, plus "m of n runs priced" when m < n; all null: "not reported". A `0.0` from Harbor with no per-model price is exported as null, never shown as $0.00. |
 | Leaderboard scope (ADR-0011) | Once any `heldout` task exists, A-3 ranks over held-out tasks only; calibration rows are computed over the same tasks. Public-split tasks keep their pages with calibration runs. |
 | Check × agent cell | k = runs with `checks[c] === 1`; n = the agent's runs on tasks whose family contains c. |
-| Defect × agent cell | Over the agent's runs on tasks whose `defects` contain d: k = runs where every check in `d.checks` is 1. |
+| Defect × agent cell | Over the agent's runs on tasks whose `defects` contain d: k = runs where every check in `d.checks` is 1. **Invariant** (parser, cross-check): a task carries a defect only if every check in `d.checks` is in its family, so every counted run can be caught. Worded "targeting checks passed", never "caught": checks are shared between defects. |
 | Agent × task cell | k/n reconciled on that task; gate strip: check passed on **every** run of that cell. |
 | Footing | `Σ sign·value` of the lines must equal the total. F is drawn only when it does; the parser already fails the build otherwise. No line is ever computed as a remainder. |
-| Run verdict | Reconciled: "all N checks agreed". Errored: "the run errored" plus `error.type`. Else "M of N checks failed". N = the family's check count. |
+| Run verdict | Errored first: "The run errored (`error.type`)" or, for `NoVerifierResult`, "The verifier produced no result"; either way "It counts as a failure." Reconciled: "All N checks passed." Else "M of N checks failed." N = the family's check count. |
 | Check note (failed checks only) | "Targets in this task:" defects whose `checks` contain c and that are in `task.defects`, plus a metric sentence: bespoke for known checks (`notes.ts`, e.g. recall 0 → "No duplicate pairs merged…"), else generic from `check.metrics` ("Open items correct: 84.4%"). Nothing else. |
 
-Tickmark kind for a cell: n = 0 → none ("not run"); k = n → pass; k = 0 → fail; else partial. Errored is a run-level mark (⚠), never a cell colour.
+Tickmark kind for a cell: n = 0 → none ("not run"; the cell reads "not run", not "n/a"); k = n → pass; k = 0 → fail; else partial. Errored is a run-level mark (⚠), never a cell colour.
 
 ## 6. Web structure
 

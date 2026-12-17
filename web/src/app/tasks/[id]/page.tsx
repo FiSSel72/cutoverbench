@@ -5,7 +5,7 @@ import { Legend } from "@/components/wp/Legend";
 import { Gates, LetterMark, Tag, Tick } from "@/components/wp/Marks";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { CHECKS, defectByKey, results, runsOf, taskById } from "@/lib/data";
+import { defectByKey, familyOf, results, runsOf, taskById } from "@/lib/data";
 import { secs } from "@/lib/format";
 import { agentName, checkName, tierNote } from "@/lib/labels";
 
@@ -81,7 +81,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           {defects.map((d) => (
             <li key={d.key}>
               <Link href={`/defects/#${d.key}`}>{d.label}</Link>
-              <span className="sub">Caught by {d.checks.map(checkName).join(", ")}</span>
+              <span className="sub">Targeted by {d.checks.map(checkName).join(", ")}</span>
             </li>
           ))}
         </ul>
@@ -119,7 +119,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                     {r.error && <Tag variant="fail">{r.error.type}</Tag>}
                   </td>
                   <td data-label="Checks">
-                    <Gates checks={CHECKS.map((c) => r.checks[c])} />
+                    <Gates checks={familyOf(task).checks.map((c) => r.checks[c])} />
                   </td>
                   <td className="num" data-label="Time">{secs(r.duration_sec)}</td>
                 </tr>

@@ -30,8 +30,14 @@ export function runsOf({ task, agent }: { task?: string; agent?: string }): Run[
   return results.runs.filter((r) => (!task || r.task === task) && (!agent || r.agent_key === agent));
 }
 
-/** Check keys of the only family so far, in verifier order. */
-export const CHECKS: string[] = results.catalog.families[0].checks;
+/** Every check key, in verifier order, family by family, each once. */
+export const ALL_CHECKS: string[] = [...new Set(results.catalog.families.flatMap((f) => f.checks))];
+
+/** Site copy for the reward rule, true however many task families there are. */
+export const CHECKS_TEXT: string =
+  new Set(results.catalog.families.map((f) => f.checks.length)).size === 1
+    ? `${results.catalog.families[0].checks.length} checks`
+    : "every check of its task family";
 
 export function footingValue(task: Pick<Task, "footings">, key: string): number | undefined {
   for (const f of task.footings) {

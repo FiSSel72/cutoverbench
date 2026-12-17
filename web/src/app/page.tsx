@@ -4,15 +4,23 @@ import { Kn, Tag } from "@/components/wp/Marks";
 import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { agentByKey, CHECKS, results } from "@/lib/data";
-import { pct, usd } from "@/lib/format";
+import { ALL_CHECKS, CHECKS_TEXT, results } from "@/lib/data";
+import { costCell, diagnosticCell, pct } from "@/lib/format";
 import { checkName } from "@/lib/labels";
-import { leaderboard } from "@/lib/stats";
+import { checkCell } from "@/lib/matrices";
+import { leaderboard, leaderboardRows } from "@/lib/stats";
 
 const ROLE_TAG = { ceiling: "ceiling", partial: "partial effort", floor: "floor" } as const;
 
 export default function Home() {
-  const rows = leaderboard(results.runs, CHECKS);
+  const board = leaderboard(results);
+  const rows = leaderboardRows(board);
+  const scope = new Set(board.taskIds);
+  const heldoutCount = results.tasks.filter((t) => t.split === "heldout").length;
+  const publicCount = results.tasks.length - heldoutCount;
+  const taskCountText = heldoutCount
+    ? `${heldoutCount} held-out and ${publicCount} public tasks`
+    : `${publicCount} public tasks`;
   const compared = results.agents.filter((a) => a.role === "compared");
 
   return (
@@ -22,7 +30,7 @@ export default function Home() {
         sub="Results"
         fields={[
           ["Prepared by", "Deterministic verifier, no model judge"],
-          ["Evidence", `${results.runs.length} Harbor runs on ${results.tasks.length} tasks`],
+          ["Evidence", `${results.runs.length} Harbor runs on ${taskCountText}`],
           ["As of", results.generated_at.slice(0, 10)],
           ["Model agents tested", compared.length ? String(compared.length) : "None yet"],
         ]}
@@ -39,7 +47,11 @@ export default function Home() {
         id="a3"
         sref="A-3"
         title="Results"
-        sub={`A run is reconciled only when all ${CHECKS.length} checks pass. The other columns are diagnostics.`}
+        sub={`A run is reconciled only when all ${CHECKS_TEXT} pass. The other columns are diagnostics.${
+          board.scope === "heldout"
+            ? ` Ranked on the ${board.taskIds.length} held-out tasks, whose seeds are not published, so no agent can rebuild their answer keys.`
+            : ""
+        }`}
       >
         <table className="sched stack">
           <thead>
@@ -54,22 +66,29 @@ export default function Home() {
           </thead>
           <tbody>
             {rows.map((r) => {
-              const agent = agentByKey(r.key);
-              const ref = agent?.role === "calibration";
+              const { agent } = r;
+              const items = diagnosticCell(r.metrics.item_accuracy);
+              const hidden = diagnosticCell(r.metrics["hidden.item_accuracy"]);
               return (
-                <tr key={r.key} className={ref ? "ref" : undefined}>
+                <tr key={agent.key} className={agent.role === "calibration" ? "ref" : undefined}>
                   <th scope="row">
-                    {agent?.display_name ?? r.key}{" "}
-                    {agent?.calibration_role && <Tag variant="ref">{ROLE_TAG[agent.calibration_role]}</Tag>}
-                    {agent?.note && <span className="sub">{agent.note}</span>}
+                    {agent.display_name}{" "}
+                    {agent.calibration_role && <Tag variant="ref">{ROLE_TAG[agent.calibration_role]}</Tag>}
+                    {agent.note && <span className="sub">{agent.note}</span>}
                   </th>
                   <td className="num" data-label="Runs reconciled">
-                    <Kn cell={{ k: r.solved, n: r.runs }} />
+                    <Kn cell={{ k: r.reconciled, n: r.runs }} />
                   </td>
-                  <td className="num" data-label="Checks passed">{pct(r.meanChecks)}</td>
-                  <td className="num diag" data-label="Open items correct">{pct(r.itemAccuracy, 1)}</td>
-                  <td className="num diag" data-label="On unseen extract">{pct(r.hiddenAccuracy, 1)}</td>
-                  <td className="num diag" data-label="Model cost">{usd(r.costUsd)}</td>
+                  <td className="num" data-label="Checks passed">{pct(r.checksPassed)}</td>
+                  <td className="num diag" data-label="Open items correct">
+                    {items.text}
+                    {items.note && <span className="sub">{items.note}</span>}
+                  </td>
+                  <td className="num diag" data-label="On unseen extract">
+                    {hidden.text}
+                    {hidden.note && <span className="sub">{hidden.note}</span>}
+                  </td>
+                  <td className="num diag" data-label="Model cost">{costCell(r.cost)}</td>
                 </tr>
               );
             })}
@@ -90,17 +109,17 @@ export default function Home() {
               <tr>
                 <th scope="col">Check</th>
                 {rows.map((r) => (
-                  <th key={r.key} scope="col">{agentByKey(r.key)?.display_name ?? r.key}</th>
+                  <th key={r.agent.key} scope="col">{r.agent.display_name}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {CHECKS.map((c) => (
+              {ALL_CHECKS.map((c) => (
                 <tr key={c}>
                   <th scope="row">{checkName(c)}</th>
                   {rows.map((r) => (
-                    <td key={r.key}>
-                      <Kn cell={{ k: Math.round(r.checkRates[c] * r.runs), n: r.runs }} />
+                    <td key={r.agent.key}>
+                      <Kn cell={checkCell(results, r.agent.key, c, scope)} />
                     </td>
                   ))}
                 </tr>

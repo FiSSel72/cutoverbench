@@ -1,3 +1,5 @@
+import type { Cost, Diagnostic } from "./stats";
+
 export function pct(x: number | null | undefined, digits = 0): string {
   if (x === null || x === undefined || Number.isNaN(x)) return "n/a";
   return `${(x * 100).toFixed(digits)}%`;
@@ -18,4 +20,29 @@ export function costText(cost: number | null, agent: { model: string | null; ser
   if (agent.model === null) return "none (scripted agent)";
   if (agent.serving?.access === "self-hosted") return "self-hosted, not priced";
   return cost === null ? "not priced" : usd(cost);
+}
+
+/** The cost column of the results table (architecture §5). */
+export function costCell(c: Cost): string {
+  switch (c.kind) {
+    case "scripted":
+      return "scripted, no cost";
+    case "self-hosted": {
+      const usage = [
+        c.tokensIn === null ? null : `${Math.round(c.tokensIn / 1000)}k tokens in`,
+        c.agentSec === null ? null : `${secs(c.agentSec)} agent time`,
+      ].filter(Boolean);
+      return usage.length ? `self-hosted, not priced (${usage.join(" and ")} a run)` : "self-hosted, not priced";
+    }
+    case "not-reported":
+      return "not reported";
+    case "priced":
+      return `${usd(c.total)} (${usd(c.perRun)} a run${c.m < c.n ? `, ${c.m} of ${c.n} runs priced` : ""})`;
+  }
+}
+
+/** A diagnostic mean, and a visible note when it covers fewer runs than the cell (§15 decision 5). */
+export function diagnosticCell(d: Diagnostic | undefined, digits = 1): { text: string; note?: string } {
+  if (!d || d.mean === null) return { text: "n/a" };
+  return { text: pct(d.mean, digits), note: d.m < d.n ? `over ${d.m} of ${d.n} runs` : undefined };
 }

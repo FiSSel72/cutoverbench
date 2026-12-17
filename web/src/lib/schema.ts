@@ -80,6 +80,11 @@ function refs(keys: string[], known: Set<string>, path: string): void {
   });
 }
 
+function count(v: unknown, path: string): number {
+  const x = num(v, path);
+  return Number.isInteger(x) && x >= 0 ? x : fail(path, "expected a whole count");
+}
+
 function footing(v: unknown, path: string): Footing {
   const f = obj(v, path);
   const lines = arr(f.lines, `${path}.lines`).map((l, i) => {
@@ -88,13 +93,13 @@ function footing(v: unknown, path: string): Footing {
     return {
       key: str(o.key, `${p}.key`),
       label: str(o.label, `${p}.label`),
-      value: num(o.value, `${p}.value`),
+      value: count(o.value, `${p}.value`),
       sign: (o.sign === 1 || o.sign === -1 ? o.sign : fail(`${p}.sign`, "expected 1 or -1")) as 1 | -1,
       source: oneOf(o.source, ["extract", "answer_key"] as const, `${p}.source`),
     };
   });
   const t = obj(f.total, `${path}.total`);
-  const total = { key: str(t.key, `${path}.total.key`), label: str(t.label, `${path}.total.label`), value: num(t.value, `${path}.total.value`) };
+  const total = { key: str(t.key, `${path}.total.key`), label: str(t.label, `${path}.total.label`), value: count(t.value, `${path}.total.value`) };
   const sum = lines.reduce((s, l) => s + l.sign * l.value, 0);
   if (sum !== total.value) fail(`${path}.total`, `lines add up to ${sum}, total says ${total.value}`);
   return { key: str(f.key, `${path}.key`), label: str(f.label, `${path}.label`), lines, total };
@@ -256,6 +261,12 @@ export function parseResults(raw: unknown): Results {
     if (!familyByKey.has(family)) fail(`${p}.family`, `unknown family "${family}"`);
     const ds = strings(o.defects, `${p}.defects`);
     refs(ds, defectKeys, `${p}.defects`);
+    // every counted run must be able to pass a defect's checks (architecture §5, defect cell)
+    const famChecks = familyByKey.get(family)!.checks;
+    ds.forEach((k, j) => {
+      const missing = defects.find((d) => d.key === k)!.checks.filter((c) => !famChecks.includes(c));
+      if (missing.length) fail(`${p}.defects[${j}]`, `the family has no check ${missing.join(", ")}`);
+    });
     const split = oneOf(o.split, ["public", "heldout"] as const, `${p}.split`);
     const seed = split === "public" ? num(o.seed, `${p}.seed`) : o.seed === null ? null : fail(`${p}.seed`, "a held-out seed is never published");
     const seed_sha256 =
@@ -299,6 +310,7 @@ export function parseResults(raw: unknown): Results {
     const runChecks = Object.fromEntries(familyChecks.map((c) => [c, binaryOrNull(co[c], `${p}.checks.${c}`)]));
     const reward = binaryOrNull(o.reward, `${p}.reward`);
     if (reward === 1 && familyChecks.some((c) => runChecks[c] !== 1)) fail(`${p}.reward`, "reward 1 needs every check passed");
+    if (reward === 0 && familyChecks.every((c) => runChecks[c] === 1)) fail(`${p}.reward`, "reward 0 with every check passed");
     const mo = obj(o.metrics, `${p}.metrics`);
     const runMetrics = Object.fromEntries(
       Object.entries(mo).map(([k, v]) => {

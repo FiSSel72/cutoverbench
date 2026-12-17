@@ -1,70 +1,173 @@
-import type { Defect, Run, Task } from "./types";
+/**
+ * Every figure on the results page, as pure functions of the parsed results.
+ * Definitions: architecture §5. `scripts/crosscheck.py` recomputes them from that
+ * table, not from this file, and Vitest compares the two (ADR-0005).
+ */
+import type { Agent, Results, Run } from "./types";
 
-export interface AgentRow {
-  key: string;
-  agent: string;
-  model: string | null;
-  runs: number;
-  tasks: number;
-  solved: number;
-  errors: number;
-  solveRate: number;
-  meanChecks: number;
-  itemAccuracy: number | null;
-  hiddenAccuracy: number | null;
-  checkRates: Record<string, number>;
-  costUsd: number | null;
+/** z for a two-sided 95% interval. */
+export const Z95 = 1.959963984540054;
+
+/** A run that errored, or whose verifier gave no result. It counts in n as a failure. */
+export function isErrored(run: Run): boolean {
+  return run.error !== null || run.reward === null;
 }
 
-function mean(xs: number[]): number | null {
-  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+/** Reconciled: reward 1 and no error. A run that errored is a failure even if the verifier still passed it. */
+export function isReconciled(run: Run): boolean {
+  return run.reward === 1 && !isErrored(run);
 }
 
-function defined(xs: (number | null | undefined)[]): number[] {
-  return xs.filter((x): x is number => x !== null && x !== undefined);
+/** Code-point order, so ranking does not depend on the build machine's locale. */
+export function byName(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** One row per agent (and model). Errored runs count as failed, never skipped. */
-export function leaderboard(runs: Run[], checks: string[]): AgentRow[] {
-  const groups = new Map<string, Run[]>();
-  for (const r of runs) {
-    const k = r.agent_key;
-    const g = groups.get(k);
-    if (g) g.push(r);
-    else groups.set(k, [r]);
-  }
-  const rows: AgentRow[] = [...groups.entries()].map(([key, rs]) => {
-    const solved = rs.filter((r) => r.reward === 1).length;
-    const costs = defined(rs.map((r) => r.cost_usd));
+/** Wilson score interval for k successes in n trials, clamped to [0, 1]; null when n = 0. */
+export function wilson(k: number, n: number, z = Z95): [number, number] | null {
+  if (n === 0) return null;
+  const p = k / n;
+  const z2 = z * z;
+  const centre = (p + z2 / (2 * n)) / (1 + z2 / n);
+  const half = ((z / (1 + z2 / n)) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n)));
+  return [Math.max(0, centre - half), Math.min(1, centre + half)];
+}
+
+/** Mean over the runs where the value is present: m of n runs. */
+export interface Diagnostic {
+  mean: number | null;
+  m: number;
+  n: number;
+}
+
+function diagnostic(values: (number | null | undefined)[]): Diagnostic {
+  const present = values.filter((x): x is number => x !== null && x !== undefined);
+  return {
+    mean: present.length ? present.reduce((a, b) => a + b, 0) / present.length : null,
+    m: present.length,
+    n: values.length,
+  };
+}
+
+/**
+ * pass^k: tasks on which every run reconciled, when every task has the same number of
+ * trials, at least 2. Otherwise says why it is not shown.
+ */
+export type AllTrialsPass =
+  | { kind: "value"; trials: number; tasks: number; passed: number }
+  | { kind: "single" }
+  | { kind: "uneven" }
+  | { kind: "none" };
+
+export function allTrialsPass(runs: Run[]): AllTrialsPass {
+  if (runs.length === 0) return { kind: "none" };
+  const byTask = new Map<string, Run[]>();
+  for (const r of runs) byTask.set(r.task, [...(byTask.get(r.task) ?? []), r]);
+  const counts = new Set([...byTask.values()].map((rs) => rs.length));
+  if (counts.size > 1) return { kind: "uneven" };
+  const trials = [...counts][0];
+  if (trials === 1) return { kind: "single" };
+  const passed = [...byTask.values()].filter((rs) => rs.every(isReconciled)).length;
+  return { kind: "value", trials, tasks: byTask.size, passed };
+}
+
+export type Cost =
+  | { kind: "scripted" }
+  | { kind: "self-hosted"; tokensIn: number | null; agentSec: number | null }
+  | { kind: "not-reported" }
+  | { kind: "priced"; total: number; perRun: number; m: number; n: number };
+
+export function cost(agent: Agent, runs: Run[]): Cost {
+  if (agent.model === null) return { kind: "scripted" };
+  if (agent.serving?.access === "self-hosted") {
     return {
-      key,
-      agent: rs[0].agent,
-      model: rs[0].model,
-      runs: rs.length,
-      tasks: new Set(rs.map((r) => r.task)).size,
-      solved,
-      errors: rs.filter((r) => r.error || r.reward === null).length,
-      solveRate: solved / rs.length,
-      meanChecks: mean(rs.map((r) => r.metrics.checks_passed ?? 0)) ?? 0,
-      itemAccuracy: mean(defined(rs.map((r) => r.metrics.item_accuracy))),
-      hiddenAccuracy: mean(defined(rs.map((r) => r.metrics["hidden.item_accuracy"]))),
-      checkRates: Object.fromEntries(checks.map((c) => [c, mean(rs.map((r) => r.checks[c] ?? 0)) ?? 0])),
-      costUsd: costs.length ? costs.reduce((a, b) => a + b, 0) : null,
+      kind: "self-hosted",
+      tokensIn: diagnostic(runs.map((r) => r.tokens_in)).mean,
+      agentSec: diagnostic(runs.map((r) => r.agent_sec)).mean,
     };
-  });
-  return rows.sort(
-    (a, b) => b.solveRate - a.solveRate || b.meanChecks - a.meanChecks || a.key.localeCompare(b.key),
-  );
+  }
+  const priced = runs.map((r) => r.cost_usd).filter((x): x is number => x !== null);
+  if (priced.length === 0) return { kind: "not-reported" };
+  const total = priced.reduce((a, b) => a + b, 0);
+  return { kind: "priced", total, perRun: total / priced.length, m: priced.length, n: runs.length };
 }
 
-/** A defect counts as caught in a run when every check that targets it passed. */
-export function defectCatch(defect: Defect, tasks: Task[], runs: Run[]): { caught: number; total: number } {
-  const withDefect = new Set(tasks.filter((t) => t.defects.includes(defect.key)).map((t) => t.id));
-  const relevant = runs.filter((r) => withDefect.has(r.task));
-  const caught = relevant.filter((r) => defect.checks.every((c) => r.checks[c] === 1)).length;
-  return { caught, total: relevant.length };
+export interface AgentSummary {
+  agent: Agent;
+  /** n: all runs in scope, errored included. */
+  runs: number;
+  /** k: runs with reward 1. */
+  reconciled: number;
+  errored: number;
+  /** T: distinct tasks of those runs. */
+  tasks: number;
+  rate: number;
+  interval: [number, number] | null;
+  allTrialsPass: AllTrialsPass;
+  /** Mean share of checks passed; an errored run counts as 0. */
+  checksPassed: number;
+  /** Accuracy diagnostics by metric key, over runs where the metric is present. */
+  metrics: Record<string, Diagnostic>;
+  cost: Cost;
 }
 
-export function passedChecks(run: Run, checks: string[]): number {
-  return checks.filter((c) => run.checks[c] === 1).length;
+export function summarize(agent: Agent, runs: Run[], metricKeys: string[]): AgentSummary {
+  const reconciled = runs.filter(isReconciled).length;
+  return {
+    agent,
+    runs: runs.length,
+    reconciled,
+    errored: runs.filter(isErrored).length,
+    tasks: new Set(runs.map((r) => r.task)).size,
+    rate: runs.length ? reconciled / runs.length : 0,
+    interval: wilson(reconciled, runs.length),
+    allTrialsPass: allTrialsPass(runs),
+    checksPassed: runs.length
+      ? runs.reduce((a, r) => a + (isErrored(r) ? 0 : (r.metrics.checks_passed ?? 0)), 0) / runs.length
+      : 0,
+    metrics: Object.fromEntries(
+      metricKeys.filter((m) => m !== "checks_passed").map((m) => [m, diagnostic(runs.map((r) => r.metrics[m]))]),
+    ),
+    cost: cost(agent, runs),
+  };
+}
+
+export interface Leaderboard {
+  /** "heldout" once any held-out task exists: compared agents are ranked only there. */
+  scope: "heldout" | "all";
+  taskIds: string[];
+  ceiling: AgentSummary[];
+  /** Compared agents in rank order: rate, then Wilson lower bound, then name. */
+  ranked: AgentSummary[];
+  /** Calibration bands below the ranking: partial, then floor. */
+  below: AgentSummary[];
+}
+
+export function leaderboard(results: Results): Leaderboard {
+  const heldout = results.tasks.filter((t) => t.split === "heldout");
+  const scope = heldout.length ? "heldout" : "all";
+  const taskIds = (heldout.length ? heldout : results.tasks).map((t) => t.id);
+  const inScope = new Set(taskIds);
+  const metricKeys = results.catalog.metrics.map((m) => m.key);
+  const rows = results.agents
+    .map((a) => summarize(a, results.runs.filter((r) => r.agent_key === a.key && inScope.has(r.task)), metricKeys))
+    .filter((s) => s.runs > 0);
+  const band = (role: Agent["calibration_role"]) =>
+    rows
+      .filter((s) => s.agent.calibration_role === role)
+      .sort((a, b) => byName(a.agent.display_name, b.agent.display_name));
+  const ranked = rows
+    .filter((s) => s.agent.role === "compared")
+    .sort(
+      (a, b) =>
+        b.rate - a.rate ||
+        (b.interval?.[0] ?? 0) - (a.interval?.[0] ?? 0) ||
+        byName(a.agent.display_name, b.agent.display_name),
+    );
+  return { scope, taskIds, ceiling: band("ceiling"), ranked, below: [...band("partial"), ...band("floor")] };
+}
+
+/** Rows in display order: ceiling band, ranked compared agents, then the lower bands. */
+export function leaderboardRows(board: Leaderboard): AgentSummary[] {
+  return [...board.ceiling, ...board.ranked, ...board.below];
 }

@@ -155,3 +155,21 @@ describe("parseResults, schema v2", () => {
   it("rejects serving on a scripted calibration agent", () =>
     rejects((d) => (d.agents[0].serving = withModelRun(fresh()).agents.at(-1).serving), "$.agents[0].serving"));
 });
+
+describe("parseResults, review fixes", () => {
+  it("rejects a defect the task's family cannot catch", () =>
+    rejects((d) => {
+      d.catalog.families.push({ ...d.catalog.families[0], key: "lite", checks: ["schema"] });
+      d.tasks[0].family = "lite";
+      d.runs = d.runs.filter((r: any) => r.task !== d.tasks[0].id);
+    }, "$.tasks[0].defects[0]"));
+
+  it("rejects reward 0 with every check passed", () =>
+    rejects((d) => {
+      const i = d.runs.findIndex((x: any) => x.reward === 1);
+      d.runs[i].reward = 0;
+    }, `$.runs[${fresh().runs.findIndex((x: any) => x.reward === 1)}].reward`));
+
+  it("rejects a footing count that is not a whole number", () =>
+    rejects((d) => (d.tasks[0].footings[0].lines[0].value = 1.5), "$.tasks[0].footings[0].lines[0].value"));
+});

@@ -1,0 +1,5569 @@
+{
+ "results": {
+  "checkCells": {
+   "naive-baseline": {
+    "control_totals": [
+     0,
+     6
+    ],
+    "dedup_exact": [
+     0,
+     6
+    ],
+    "exceptions_exact": [
+     0,
+     6
+    ],
+    "mapping_complete": [
+     6,
+     6
+    ],
+    "open_items_exact": [
+     0,
+     6
+    ],
+    "partner_attributes": [
+     0,
+     6
+    ],
+    "recon_report": [
+     0,
+     6
+    ],
+    "rerun_generalizes": [
+     0,
+     6
+    ],
+    "schema": [
+     6,
+     6
+    ]
+   },
+   "nop": {
+    "control_totals": [
+     0,
+     6
+    ],
+    "dedup_exact": [
+     0,
+     6
+    ],
+    "exceptions_exact": [
+     0,
+     6
+    ],
+    "mapping_complete": [
+     0,
+     6
+    ],
+    "open_items_exact": [
+     0,
+     6
+    ],
+    "partner_attributes": [
+     0,
+     6
+    ],
+    "recon_report": [
+     0,
+     6
+    ],
+    "rerun_generalizes": [
+     0,
+     6
+    ],
+    "schema": [
+     0,
+     6
+    ]
+   },
+   "oracle": {
+    "control_totals": [
+     18,
+     18
+    ],
+    "dedup_exact": [
+     18,
+     18
+    ],
+    "exceptions_exact": [
+     18,
+     18
+    ],
+    "mapping_complete": [
+     18,
+     18
+    ],
+    "open_items_exact": [
+     18,
+     18
+    ],
+    "partner_attributes": [
+     18,
+     18
+    ],
+    "recon_report": [
+     18,
+     18
+    ],
+    "rerun_generalizes": [
+     18,
+     18
+    ],
+    "schema": [
+     18,
+     18
+    ]
+   }
+  },
+  "checkNotes": {
+   "02b3dd20-ade4-4cbb-b701-1dfce0ea86f0": {},
+   "04df1824-2c42-4783-be4d-5e7ae13b1393": {},
+   "0f51bc4d-5e6c-483b-847f-4d8f4553ad39": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "14add6f0-b4a0-401f-85e9-a5deb8a767c6": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "1915eca5-4117-485d-b1a3-f81333d482e7": {},
+   "1bb78a19-1e13-4f57-874c-8a3735922545": {},
+   "1fe79728-bc37-470e-a4cf-791d85244779": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "30968376-d8f9-457b-a6b1-70b21dc3d2e3": {},
+   "33cdadaa-1289-4eb6-b828-5f4e329472ff": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "4b729fcd-e32f-4cb1-bdef-e07d712b29be": {},
+   "4e9002dd-8aef-44ef-8c47-465e84323272": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "5113a0e1-a524-4b98-adaa-8dc66e1fcd5d": {},
+   "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2": {},
+   "5df46b22-f6e6-4d4a-a67c-a016d375a8b8": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "5f0c236a-fff1-4024-a3ac-3425171b6876": {},
+   "63510335-a050-474b-9365-384346dad1d2": {},
+   "6aaac618-536e-48c9-b9ad-48936259aed1": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "6eecaf33-2185-4965-9c18-2f1311836531": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "72472978-e58d-4bcc-92e8-01fdc84104ec": {},
+   "7b79470b-6aa7-4185-aacc-6ad03515fb5d": {},
+   "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "84a57dfb-1214-4cc5-9b26-9aa84e159f6c": {},
+   "8a465119-b458-4e46-9022-07ba5bb2f0c2": {},
+   "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "8e40ab9e-9b91-4ff8-87b7-1c508f0c93a8": {},
+   "9a2040bb-5816-4175-b4c6-b8aab99fdbc2": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "9c0eedc0-1b6f-4883-a4d1-ab5ce31b7147": {},
+   "ce122a98-f304-4eac-a6ca-820a0df5bf97": {},
+   "d330d744-acac-4238-81c9-bbc874508bce": {},
+   "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   }
+  },
+  "defectCells": {
+   "naive-baseline": {
+    "belnr_collisions": [
+     0,
+     4
+    ],
+    "country_mess": [
+     0,
+     4
+    ],
+    "extract_duplicates": [
+     0,
+     6
+    ],
+    "false_friends": [
+     0,
+     4
+    ],
+    "fuzzy_duplicates": [
+     0,
+     6
+    ],
+    "german_numbers": [
+     0,
+     6
+    ],
+    "greek_vat": [
+     0,
+     2
+    ],
+    "initial_dates": [
+     0,
+     2
+    ],
+    "orphans": [
+     0,
+     6
+    ],
+    "tcurx_shift": [
+     0,
+     4
+    ]
+   },
+   "nop": {
+    "belnr_collisions": [
+     0,
+     4
+    ],
+    "country_mess": [
+     0,
+     4
+    ],
+    "extract_duplicates": [
+     0,
+     6
+    ],
+    "false_friends": [
+     0,
+     4
+    ],
+    "fuzzy_duplicates": [
+     0,
+     6
+    ],
+    "german_numbers": [
+     0,
+     6
+    ],
+    "greek_vat": [
+     0,
+     2
+    ],
+    "initial_dates": [
+     0,
+     2
+    ],
+    "orphans": [
+     0,
+     6
+    ],
+    "tcurx_shift": [
+     0,
+     4
+    ]
+   },
+   "oracle": {
+    "belnr_collisions": [
+     12,
+     12
+    ],
+    "country_mess": [
+     12,
+     12
+    ],
+    "extract_duplicates": [
+     18,
+     18
+    ],
+    "false_friends": [
+     12,
+     12
+    ],
+    "fuzzy_duplicates": [
+     18,
+     18
+    ],
+    "german_numbers": [
+     18,
+     18
+    ],
+    "greek_vat": [
+     6,
+     6
+    ],
+    "initial_dates": [
+     6,
+     6
+    ],
+    "orphans": [
+     18,
+     18
+    ],
+    "tcurx_shift": [
+     12,
+     12
+    ]
+   }
+  },
+  "footings": {
+   "ap-vendor-cutover-easy-11": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-vendor-cutover-easy-12": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-vendor-cutover-hard-31": {
+    "open_items": [
+     644,
+     644
+    ],
+    "vendors": [
+     64,
+     64
+    ]
+   },
+   "ap-vendor-cutover-hard-32": {
+    "open_items": [
+     644,
+     644
+    ],
+    "vendors": [
+     64,
+     64
+    ]
+   },
+   "ap-vendor-cutover-medium-21": {
+    "open_items": [
+     322,
+     322
+    ],
+    "vendors": [
+     42,
+     42
+    ]
+   },
+   "ap-vendor-cutover-medium-22": {
+    "open_items": [
+     322,
+     322
+    ],
+    "vendors": [
+     42,
+     42
+    ]
+   }
+  },
+  "leaderboard": {
+   "order": [
+    "oracle",
+    "naive-baseline",
+    "nop"
+   ],
+   "rows": {
+    "naive-baseline": {
+     "allTrialsPass": {
+      "kind": "single"
+     },
+     "checksPassed": 0.22220000000000004,
+     "cost": {
+      "kind": "scripted"
+     },
+     "errored": 0,
+     "interval": [
+      2.7755575615628914e-17,
+      0.3903342879021653
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 6,
+       "mean": 1.0,
+       "n": 6
+      },
+      "dedup_pair_recall": {
+       "m": 6,
+       "mean": 0.0,
+       "n": 6
+      },
+      "hidden.item_accuracy": {
+       "m": 6,
+       "mean": 0.8916,
+       "n": 6
+      },
+      "item_accuracy": {
+       "m": 6,
+       "mean": 0.9111833333333333,
+       "n": 6
+      }
+     },
+     "rate": 0.0,
+     "reconciled": 0,
+     "runs": 6,
+     "tasks": 6
+    },
+    "nop": {
+     "allTrialsPass": {
+      "kind": "single"
+     },
+     "checksPassed": 0.0,
+     "cost": {
+      "kind": "scripted"
+     },
+     "errored": 0,
+     "interval": [
+      2.7755575615628914e-17,
+      0.3903342879021653
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 0,
+       "mean": null,
+       "n": 6
+      },
+      "dedup_pair_recall": {
+       "m": 0,
+       "mean": null,
+       "n": 6
+      },
+      "hidden.item_accuracy": {
+       "m": 0,
+       "mean": null,
+       "n": 6
+      },
+      "item_accuracy": {
+       "m": 0,
+       "mean": null,
+       "n": 6
+      }
+     },
+     "rate": 0.0,
+     "reconciled": 0,
+     "runs": 6,
+     "tasks": 6
+    },
+    "oracle": {
+     "allTrialsPass": {
+      "kind": "value",
+      "passed": 6,
+      "tasks": 6,
+      "trials": 3
+     },
+     "checksPassed": 1.0,
+     "cost": {
+      "kind": "scripted"
+     },
+     "errored": 0,
+     "interval": [
+      0.8241207763533425,
+      1.0
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 18,
+       "mean": 1.0,
+       "n": 18
+      },
+      "dedup_pair_recall": {
+       "m": 18,
+       "mean": 1.0,
+       "n": 18
+      },
+      "hidden.item_accuracy": {
+       "m": 18,
+       "mean": 1.0,
+       "n": 18
+      },
+      "item_accuracy": {
+       "m": 18,
+       "mean": 1.0,
+       "n": 18
+      }
+     },
+     "rate": 1.0,
+     "reconciled": 18,
+     "runs": 18,
+     "tasks": 6
+    }
+   },
+   "scope": "all",
+   "taskIds": [
+    "ap-vendor-cutover-easy-11",
+    "ap-vendor-cutover-easy-12",
+    "ap-vendor-cutover-hard-31",
+    "ap-vendor-cutover-hard-32",
+    "ap-vendor-cutover-medium-21",
+    "ap-vendor-cutover-medium-22"
+   ]
+  },
+  "taskCells": {
+   "naive-baseline": {
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    }
+   },
+   "nop": {
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    }
+   },
+   "oracle": {
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    }
+   }
+  },
+  "verdicts": {
+   "02b3dd20-ade4-4cbb-b701-1dfce0ea86f0": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "04df1824-2c42-4783-be4d-5e7ae13b1393": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "0f51bc4d-5e6c-483b-847f-4d8f4553ad39": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "14add6f0-b4a0-401f-85e9-a5deb8a767c6": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "1915eca5-4117-485d-b1a3-f81333d482e7": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "1bb78a19-1e13-4f57-874c-8a3735922545": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "1fe79728-bc37-470e-a4cf-791d85244779": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "30968376-d8f9-457b-a6b1-70b21dc3d2e3": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "33cdadaa-1289-4eb6-b828-5f4e329472ff": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "4b729fcd-e32f-4cb1-bdef-e07d712b29be": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "4e9002dd-8aef-44ef-8c47-465e84323272": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "5113a0e1-a524-4b98-adaa-8dc66e1fcd5d": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "5df46b22-f6e6-4d4a-a67c-a016d375a8b8": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "5f0c236a-fff1-4024-a3ac-3425171b6876": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "63510335-a050-474b-9365-384346dad1d2": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "6aaac618-536e-48c9-b9ad-48936259aed1": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "6eecaf33-2185-4965-9c18-2f1311836531": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "72472978-e58d-4bcc-92e8-01fdc84104ec": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "7b79470b-6aa7-4185-aacc-6ad03515fb5d": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "84a57dfb-1214-4cc5-9b26-9aa84e159f6c": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "8a465119-b458-4e46-9022-07ba5bb2f0c2": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "8e40ab9e-9b91-4ff8-87b7-1c508f0c93a8": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "9a2040bb-5816-4175-b4c6-b8aab99fdbc2": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "9c0eedc0-1b6f-4883-a4d1-ab5ce31b7147": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "ce122a98-f304-4eac-a6ca-820a0df5bf97": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "d330d744-acac-4238-81c9-bbc874508bce": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   }
+  }
+ },
+ "synthetic": {
+  "checkCells": {
+   "naive-baseline": {
+    "control_totals": [
+     0,
+     12
+    ],
+    "dedup_exact": [
+     0,
+     6
+    ],
+    "exceptions_exact": [
+     0,
+     6
+    ],
+    "mapping_complete": [
+     12,
+     12
+    ],
+    "open_items_exact": [
+     0,
+     12
+    ],
+    "partner_attributes": [
+     0,
+     6
+    ],
+    "recon_report": [
+     0,
+     12
+    ],
+    "rerun_generalizes": [
+     0,
+     6
+    ],
+    "schema": [
+     12,
+     12
+    ]
+   },
+   "nop": {
+    "control_totals": [
+     0,
+     12
+    ],
+    "dedup_exact": [
+     0,
+     6
+    ],
+    "exceptions_exact": [
+     0,
+     6
+    ],
+    "mapping_complete": [
+     0,
+     12
+    ],
+    "open_items_exact": [
+     0,
+     12
+    ],
+    "partner_attributes": [
+     0,
+     6
+    ],
+    "recon_report": [
+     0,
+     12
+    ],
+    "rerun_generalizes": [
+     0,
+     6
+    ],
+    "schema": [
+     0,
+     12
+    ]
+   },
+   "oracle": {
+    "control_totals": [
+     12,
+     12
+    ],
+    "dedup_exact": [
+     6,
+     6
+    ],
+    "exceptions_exact": [
+     6,
+     6
+    ],
+    "mapping_complete": [
+     12,
+     12
+    ],
+    "open_items_exact": [
+     12,
+     12
+    ],
+    "partner_attributes": [
+     6,
+     6
+    ],
+    "recon_report": [
+     12,
+     12
+    ],
+    "rerun_generalizes": [
+     6,
+     6
+    ],
+    "schema": [
+     12,
+     12
+    ]
+   },
+   "tool-a--open-8b": {
+    "control_totals": [
+     8,
+     12
+    ],
+    "dedup_exact": [
+     4,
+     6
+    ],
+    "exceptions_exact": [
+     2,
+     6
+    ],
+    "mapping_complete": [
+     6,
+     12
+    ],
+    "open_items_exact": [
+     10,
+     12
+    ],
+    "partner_attributes": [
+     2,
+     6
+    ],
+    "recon_report": [
+     7,
+     12
+    ],
+    "rerun_generalizes": [
+     4,
+     6
+    ],
+    "schema": [
+     8,
+     12
+    ]
+   },
+   "tool-b--paid-large": {
+    "control_totals": [
+     9,
+     11
+    ],
+    "dedup_exact": [
+     5,
+     6
+    ],
+    "exceptions_exact": [
+     5,
+     6
+    ],
+    "mapping_complete": [
+     10,
+     11
+    ],
+    "open_items_exact": [
+     9,
+     11
+    ],
+    "partner_attributes": [
+     6,
+     6
+    ],
+    "recon_report": [
+     10,
+     11
+    ],
+    "rerun_generalizes": [
+     5,
+     6
+    ],
+    "schema": [
+     10,
+     11
+    ]
+   },
+   "tool-c--paid-small": {
+    "control_totals": [
+     1,
+     4
+    ],
+    "dedup_exact": [
+     1,
+     2
+    ],
+    "exceptions_exact": [
+     1,
+     2
+    ],
+    "mapping_complete": [
+     2,
+     4
+    ],
+    "open_items_exact": [
+     2,
+     4
+    ],
+    "partner_attributes": [
+     2,
+     2
+    ],
+    "recon_report": [
+     1,
+     4
+    ],
+    "rerun_generalizes": [
+     2,
+     2
+    ],
+    "schema": [
+     3,
+     4
+    ]
+   },
+   "tool-d--paid-tie": {
+    "control_totals": [
+     5,
+     8
+    ],
+    "dedup_exact": [
+     3,
+     4
+    ],
+    "exceptions_exact": [
+     3,
+     4
+    ],
+    "mapping_complete": [
+     4,
+     8
+    ],
+    "open_items_exact": [
+     3,
+     8
+    ],
+    "partner_attributes": [
+     3,
+     4
+    ],
+    "recon_report": [
+     5,
+     8
+    ],
+    "rerun_generalizes": [
+     2,
+     4
+    ],
+    "schema": [
+     4,
+     8
+    ]
+   },
+   "tool-f--paid-twin": {
+    "control_totals": [
+     1,
+     4
+    ],
+    "dedup_exact": [
+     2,
+     2
+    ],
+    "exceptions_exact": [
+     1,
+     2
+    ],
+    "mapping_complete": [
+     2,
+     4
+    ],
+    "open_items_exact": [
+     3,
+     4
+    ],
+    "partner_attributes": [
+     1,
+     2
+    ],
+    "recon_report": [
+     4,
+     4
+    ],
+    "rerun_generalizes": [
+     2,
+     2
+    ],
+    "schema": [
+     2,
+     4
+    ]
+   },
+   "tool-g--paid-case": {
+    "control_totals": [
+     2,
+     4
+    ],
+    "dedup_exact": [
+     1,
+     2
+    ],
+    "exceptions_exact": [
+     2,
+     2
+    ],
+    "mapping_complete": [
+     2,
+     4
+    ],
+    "open_items_exact": [
+     3,
+     4
+    ],
+    "partner_attributes": [
+     2,
+     2
+    ],
+    "recon_report": [
+     2,
+     4
+    ],
+    "rerun_generalizes": [
+     1,
+     2
+    ],
+    "schema": [
+     2,
+     4
+    ]
+   }
+  },
+  "checkNotes": {
+   "02b3dd20-ade4-4cbb-b701-1dfce0ea86f0": {},
+   "04df1824-2c42-4783-be4d-5e7ae13b1393": {},
+   "0f51bc4d-5e6c-483b-847f-4d8f4553ad39": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "14add6f0-b4a0-401f-85e9-a5deb8a767c6": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "1915eca5-4117-485d-b1a3-f81333d482e7": {},
+   "1bb78a19-1e13-4f57-874c-8a3735922545": {},
+   "1fe79728-bc37-470e-a4cf-791d85244779": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "30968376-d8f9-457b-a6b1-70b21dc3d2e3": {},
+   "33cdadaa-1289-4eb6-b828-5f4e329472ff": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "4b729fcd-e32f-4cb1-bdef-e07d712b29be": {},
+   "4e9002dd-8aef-44ef-8c47-465e84323272": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "5113a0e1-a524-4b98-adaa-8dc66e1fcd5d": {},
+   "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2": {},
+   "5df46b22-f6e6-4d4a-a67c-a016d375a8b8": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "5f0c236a-fff1-4024-a3ac-3425171b6876": {},
+   "63510335-a050-474b-9365-384346dad1d2": {},
+   "6aaac618-536e-48c9-b9ad-48936259aed1": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "6eecaf33-2185-4965-9c18-2f1311836531": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "72472978-e58d-4bcc-92e8-01fdc84104ec": {},
+   "7b79470b-6aa7-4185-aacc-6ad03515fb5d": {},
+   "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "84a57dfb-1214-4cc5-9b26-9aa84e159f6c": {},
+   "8a465119-b458-4e46-9022-07ba5bb2f0c2": {},
+   "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "8e40ab9e-9b91-4ff8-87b7-1c508f0c93a8": {},
+   "9a2040bb-5816-4175-b4c6-b8aab99fdbc2": {
+    "control_totals": [
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "extract_duplicates",
+     "german_numbers",
+     "orphans"
+    ],
+    "partner_attributes": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "9c0eedc0-1b6f-4883-a4d1-ab5ce31b7147": {},
+   "ce122a98-f304-4eac-a6ca-820a0df5bf97": {},
+   "d330d744-acac-4238-81c9-bbc874508bce": {},
+   "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-001": {},
+   "synthetic-002": {},
+   "synthetic-003": {},
+   "synthetic-004": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-005": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-006": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-007": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": []
+   },
+   "synthetic-008": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": []
+   },
+   "synthetic-009": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": []
+   },
+   "synthetic-010": {},
+   "synthetic-011": {},
+   "synthetic-012": {},
+   "synthetic-013": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-014": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-015": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-016": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "synthetic-017": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "synthetic-018": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "synthetic-019": {},
+   "synthetic-020": {},
+   "synthetic-021": {},
+   "synthetic-022": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-023": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-024": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-025": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": []
+   },
+   "synthetic-026": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": []
+   },
+   "synthetic-027": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": []
+   },
+   "synthetic-028": {},
+   "synthetic-029": {},
+   "synthetic-030": {},
+   "synthetic-031": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   },
+   "synthetic-032": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   },
+   "synthetic-033": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   },
+   "synthetic-034": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ]
+   },
+   "synthetic-035": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ]
+   },
+   "synthetic-036": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ]
+   },
+   "synthetic-037": {},
+   "synthetic-038": {
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-039": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ],
+    "recon_report": [],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-040": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   },
+   "synthetic-041": {},
+   "synthetic-042": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ]
+   },
+   "synthetic-043": {},
+   "synthetic-044": {},
+   "synthetic-045": {},
+   "synthetic-046": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "recon_report": [
+     "extract_duplicates"
+    ]
+   },
+   "synthetic-047": {
+    "mapping_complete": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   },
+   "synthetic-048": {},
+   "synthetic-049": {},
+   "synthetic-050": {},
+   "synthetic-051": {},
+   "synthetic-052": {},
+   "synthetic-053": {},
+   "synthetic-054": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "rerun_generalizes": []
+   },
+   "synthetic-055": {},
+   "synthetic-056": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-057": {},
+   "synthetic-058": {},
+   "synthetic-059": {},
+   "synthetic-060": {},
+   "synthetic-061": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ]
+   },
+   "synthetic-062": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-063": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ]
+   },
+   "synthetic-064": {},
+   "synthetic-065": {},
+   "synthetic-066": {
+    "exceptions_exact": [
+     "initial_dates",
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "synthetic-067": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "false_friends",
+     "fuzzy_duplicates"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "german_numbers",
+     "orphans",
+     "tcurx_shift"
+    ],
+    "rerun_generalizes": []
+   },
+   "synthetic-068": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-069": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "recon_report": []
+   },
+   "synthetic-070": {
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "schema": []
+   },
+   "synthetic-071": {
+    "mapping_complete": [],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   },
+   "synthetic-072": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "partner_attributes": [
+     "greek_vat"
+    ]
+   },
+   "synthetic-073": {},
+   "synthetic-074": {
+    "control_totals": [
+     "german_numbers",
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "schema": []
+   },
+   "synthetic-075": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "open_items_exact": [
+     "belnr_collisions",
+     "extract_duplicates",
+     "tcurx_shift"
+    ],
+    "schema": []
+   },
+   "synthetic-076": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "orphans",
+     "tcurx_shift"
+    ],
+    "rerun_generalizes": []
+   },
+   "synthetic-077": {},
+   "synthetic-078": {
+    "recon_report": [],
+    "schema": []
+   },
+   "synthetic-079": {
+    "control_totals": [
+     "tcurx_shift"
+    ],
+    "mapping_complete": [],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "schema": []
+   }
+  },
+  "defectCells": {
+   "naive-baseline": {
+    "belnr_collisions": [
+     0,
+     6
+    ],
+    "country_mess": [
+     0,
+     3
+    ],
+    "extract_duplicates": [
+     0,
+     6
+    ],
+    "false_friends": [
+     0,
+     3
+    ],
+    "fuzzy_duplicates": [
+     0,
+     6
+    ],
+    "german_numbers": [
+     0,
+     6
+    ],
+    "greek_vat": [
+     0,
+     6
+    ],
+    "initial_dates": [
+     0,
+     3
+    ],
+    "orphans": [
+     0,
+     6
+    ],
+    "tcurx_shift": [
+     0,
+     12
+    ]
+   },
+   "nop": {
+    "belnr_collisions": [
+     0,
+     6
+    ],
+    "country_mess": [
+     0,
+     3
+    ],
+    "extract_duplicates": [
+     0,
+     6
+    ],
+    "false_friends": [
+     0,
+     3
+    ],
+    "fuzzy_duplicates": [
+     0,
+     6
+    ],
+    "german_numbers": [
+     0,
+     6
+    ],
+    "greek_vat": [
+     0,
+     6
+    ],
+    "initial_dates": [
+     0,
+     3
+    ],
+    "orphans": [
+     0,
+     6
+    ],
+    "tcurx_shift": [
+     0,
+     12
+    ]
+   },
+   "oracle": {
+    "belnr_collisions": [
+     6,
+     6
+    ],
+    "country_mess": [
+     3,
+     3
+    ],
+    "extract_duplicates": [
+     6,
+     6
+    ],
+    "false_friends": [
+     3,
+     3
+    ],
+    "fuzzy_duplicates": [
+     6,
+     6
+    ],
+    "german_numbers": [
+     6,
+     6
+    ],
+    "greek_vat": [
+     6,
+     6
+    ],
+    "initial_dates": [
+     3,
+     3
+    ],
+    "orphans": [
+     6,
+     6
+    ],
+    "tcurx_shift": [
+     12,
+     12
+    ]
+   },
+   "tool-a--open-8b": {
+    "belnr_collisions": [
+     5,
+     6
+    ],
+    "country_mess": [
+     1,
+     3
+    ],
+    "extract_duplicates": [
+     2,
+     6
+    ],
+    "false_friends": [
+     2,
+     3
+    ],
+    "fuzzy_duplicates": [
+     2,
+     6
+    ],
+    "german_numbers": [
+     4,
+     6
+    ],
+    "greek_vat": [
+     2,
+     6
+    ],
+    "initial_dates": [
+     1,
+     3
+    ],
+    "orphans": [
+     2,
+     6
+    ],
+    "tcurx_shift": [
+     8,
+     12
+    ]
+   },
+   "tool-b--paid-large": {
+    "belnr_collisions": [
+     5,
+     6
+    ],
+    "country_mess": [
+     3,
+     3
+    ],
+    "extract_duplicates": [
+     5,
+     6
+    ],
+    "false_friends": [
+     2,
+     3
+    ],
+    "fuzzy_duplicates": [
+     5,
+     6
+    ],
+    "german_numbers": [
+     3,
+     5
+    ],
+    "greek_vat": [
+     6,
+     6
+    ],
+    "initial_dates": [
+     2,
+     3
+    ],
+    "orphans": [
+     5,
+     6
+    ],
+    "tcurx_shift": [
+     9,
+     11
+    ]
+   },
+   "tool-c--paid-small": {
+    "belnr_collisions": [
+     1,
+     2
+    ],
+    "country_mess": [
+     1,
+     1
+    ],
+    "extract_duplicates": [
+     0,
+     2
+    ],
+    "false_friends": [
+     0,
+     1
+    ],
+    "fuzzy_duplicates": [
+     1,
+     2
+    ],
+    "german_numbers": [
+     0,
+     2
+    ],
+    "greek_vat": [
+     2,
+     2
+    ],
+    "initial_dates": [
+     0,
+     1
+    ],
+    "orphans": [
+     1,
+     2
+    ],
+    "tcurx_shift": [
+     1,
+     4
+    ]
+   },
+   "tool-d--paid-tie": {
+    "belnr_collisions": [
+     0,
+     4
+    ],
+    "country_mess": [
+     1,
+     2
+    ],
+    "extract_duplicates": [
+     0,
+     4
+    ],
+    "false_friends": [
+     1,
+     2
+    ],
+    "fuzzy_duplicates": [
+     2,
+     4
+    ],
+    "german_numbers": [
+     0,
+     4
+    ],
+    "greek_vat": [
+     3,
+     4
+    ],
+    "initial_dates": [
+     1,
+     2
+    ],
+    "orphans": [
+     2,
+     4
+    ],
+    "tcurx_shift": [
+     2,
+     8
+    ]
+   },
+   "tool-f--paid-twin": {
+    "belnr_collisions": [
+     1,
+     2
+    ],
+    "country_mess": [
+     1,
+     1
+    ],
+    "extract_duplicates": [
+     1,
+     2
+    ],
+    "false_friends": [
+     1,
+     1
+    ],
+    "fuzzy_duplicates": [
+     1,
+     2
+    ],
+    "german_numbers": [
+     1,
+     2
+    ],
+    "greek_vat": [
+     1,
+     2
+    ],
+    "initial_dates": [
+     1,
+     1
+    ],
+    "orphans": [
+     1,
+     2
+    ],
+    "tcurx_shift": [
+     1,
+     4
+    ]
+   },
+   "tool-g--paid-case": {
+    "belnr_collisions": [
+     2,
+     2
+    ],
+    "country_mess": [
+     1,
+     1
+    ],
+    "extract_duplicates": [
+     1,
+     2
+    ],
+    "false_friends": [
+     1,
+     1
+    ],
+    "fuzzy_duplicates": [
+     1,
+     2
+    ],
+    "german_numbers": [
+     2,
+     2
+    ],
+    "greek_vat": [
+     2,
+     2
+    ],
+    "initial_dates": [
+     1,
+     1
+    ],
+    "orphans": [
+     1,
+     2
+    ],
+    "tcurx_shift": [
+     2,
+     4
+    ]
+   }
+  },
+  "footings": {
+   "ap-synthetic-easy-h3": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-synthetic-hard-h2": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-synthetic-hard-h4": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-synthetic-medium-h1": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-vendor-cutover-easy-11": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-vendor-cutover-easy-12": {
+    "open_items": [
+     125,
+     125
+    ],
+    "vendors": [
+     25,
+     25
+    ]
+   },
+   "ap-vendor-cutover-hard-31": {
+    "open_items": [
+     644,
+     644
+    ],
+    "vendors": [
+     64,
+     64
+    ]
+   },
+   "ap-vendor-cutover-hard-32": {
+    "open_items": [
+     644,
+     644
+    ],
+    "vendors": [
+     64,
+     64
+    ]
+   },
+   "ap-vendor-cutover-medium-21": {
+    "open_items": [
+     322,
+     322
+    ],
+    "vendors": [
+     42,
+     42
+    ]
+   },
+   "ap-vendor-cutover-medium-22": {
+    "open_items": [
+     322,
+     322
+    ],
+    "vendors": [
+     42,
+     42
+    ]
+   }
+  },
+  "leaderboard": {
+   "order": [
+    "oracle",
+    "tool-b--paid-large",
+    "tool-a--open-8b",
+    "tool-d--paid-tie",
+    "tool-c--paid-small",
+    "tool-f--paid-twin",
+    "tool-g--paid-case",
+    "naive-baseline",
+    "nop"
+   ],
+   "rows": {
+    "naive-baseline": {
+     "allTrialsPass": {
+      "kind": "value",
+      "passed": 0,
+      "tasks": 4,
+      "trials": 3
+     },
+     "checksPassed": 0.3111111111111111,
+     "cost": {
+      "kind": "scripted"
+     },
+     "errored": 0,
+     "interval": [
+      2.7755575615628914e-17,
+      0.24249400665524085
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      },
+      "dedup_pair_recall": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      },
+      "hidden.item_accuracy": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      },
+      "item_accuracy": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      }
+     },
+     "rate": 0.0,
+     "reconciled": 0,
+     "runs": 12,
+     "tasks": 4
+    },
+    "nop": {
+     "allTrialsPass": {
+      "kind": "value",
+      "passed": 0,
+      "tasks": 4,
+      "trials": 3
+     },
+     "checksPassed": 0.0,
+     "cost": {
+      "kind": "scripted"
+     },
+     "errored": 0,
+     "interval": [
+      2.7755575615628914e-17,
+      0.24249400665524085
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      },
+      "dedup_pair_recall": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      },
+      "hidden.item_accuracy": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      },
+      "item_accuracy": {
+       "m": 12,
+       "mean": 0.0,
+       "n": 12
+      }
+     },
+     "rate": 0.0,
+     "reconciled": 0,
+     "runs": 12,
+     "tasks": 4
+    },
+    "oracle": {
+     "allTrialsPass": {
+      "kind": "value",
+      "passed": 4,
+      "tasks": 4,
+      "trials": 3
+     },
+     "checksPassed": 1.0,
+     "cost": {
+      "kind": "scripted"
+     },
+     "errored": 0,
+     "interval": [
+      0.7575059933447592,
+      1.0
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 12,
+       "mean": 1.0,
+       "n": 12
+      },
+      "dedup_pair_recall": {
+       "m": 12,
+       "mean": 1.0,
+       "n": 12
+      },
+      "hidden.item_accuracy": {
+       "m": 12,
+       "mean": 1.0,
+       "n": 12
+      },
+      "item_accuracy": {
+       "m": 12,
+       "mean": 1.0,
+       "n": 12
+      }
+     },
+     "rate": 1.0,
+     "reconciled": 12,
+     "runs": 12,
+     "tasks": 4
+    },
+    "tool-a--open-8b": {
+     "allTrialsPass": {
+      "kind": "value",
+      "passed": 1,
+      "tasks": 4,
+      "trials": 3
+     },
+     "checksPassed": 0.5666666666666667,
+     "cost": {
+      "agentSec": 370.5508333333333,
+      "kind": "self-hosted",
+      "tokensIn": 183857.25
+     },
+     "errored": 2,
+     "interval": [
+      0.19326031365875665,
+      0.6804886874504503
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 11,
+       "mean": 0.7987636363636365,
+       "n": 12
+      },
+      "dedup_pair_recall": {
+       "m": 10,
+       "mean": 0.85903,
+       "n": 12
+      },
+      "hidden.item_accuracy": {
+       "m": 11,
+       "mean": 0.8977909090909091,
+       "n": 12
+      },
+      "item_accuracy": {
+       "m": 11,
+       "mean": 0.7698727272727273,
+       "n": 12
+      }
+     },
+     "rate": 0.4166666666666667,
+     "reconciled": 5,
+     "runs": 12,
+     "tasks": 4
+    },
+    "tool-b--paid-large": {
+     "allTrialsPass": {
+      "kind": "uneven"
+     },
+     "checksPassed": 0.8585858585858586,
+     "cost": {
+      "kind": "priced",
+      "m": 11,
+      "n": 11,
+      "perRun": 1.3665727272727273,
+      "total": 15.032300000000001
+     },
+     "errored": 0,
+     "interval": [
+      0.523019438039156,
+      0.9486323102539149
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 10,
+       "mean": 0.99132,
+       "n": 11
+      },
+      "dedup_pair_recall": {
+       "m": 10,
+       "mean": 0.9433,
+       "n": 11
+      },
+      "hidden.item_accuracy": {
+       "m": 11,
+       "mean": 0.8943454545454546,
+       "n": 11
+      },
+      "item_accuracy": {
+       "m": 10,
+       "mean": 0.9455199999999999,
+       "n": 11
+      }
+     },
+     "rate": 0.8181818181818182,
+     "reconciled": 9,
+     "runs": 11,
+     "tasks": 4
+    },
+    "tool-c--paid-small": {
+     "allTrialsPass": {
+      "kind": "single"
+     },
+     "checksPassed": 0.4388888888888889,
+     "cost": {
+      "kind": "not-reported"
+     },
+     "errored": 1,
+     "interval": [
+      0.04558726080970055,
+      0.6993581574175981
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 3,
+       "mean": 0.7475333333333333,
+       "n": 4
+      },
+      "dedup_pair_recall": {
+       "m": 3,
+       "mean": 0.8288666666666668,
+       "n": 4
+      },
+      "hidden.item_accuracy": {
+       "m": 2,
+       "mean": 0.75475,
+       "n": 4
+      },
+      "item_accuracy": {
+       "m": 3,
+       "mean": 0.8562,
+       "n": 4
+      }
+     },
+     "rate": 0.25,
+     "reconciled": 1,
+     "runs": 4,
+     "tasks": 4
+    },
+    "tool-d--paid-tie": {
+     "allTrialsPass": {
+      "kind": "value",
+      "passed": 1,
+      "tasks": 4,
+      "trials": 2
+     },
+     "checksPassed": 0.5222222222222223,
+     "cost": {
+      "kind": "not-reported"
+     },
+     "errored": 0,
+     "interval": [
+      0.071479212752109,
+      0.5907245696898311
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 7,
+       "mean": 0.7006857142857142,
+       "n": 8
+      },
+      "dedup_pair_recall": {
+       "m": 6,
+       "mean": 0.6001333333333333,
+       "n": 8
+      },
+      "hidden.item_accuracy": {
+       "m": 7,
+       "mean": 0.6765142857142857,
+       "n": 8
+      },
+      "item_accuracy": {
+       "m": 7,
+       "mean": 0.6517999999999999,
+       "n": 8
+      }
+     },
+     "rate": 0.25,
+     "reconciled": 2,
+     "runs": 8,
+     "tasks": 4
+    },
+    "tool-f--paid-twin": {
+     "allTrialsPass": {
+      "kind": "single"
+     },
+     "checksPassed": 0.5888888888888889,
+     "cost": {
+      "kind": "not-reported"
+     },
+     "errored": 0,
+     "interval": [
+      0.04558726080970055,
+      0.6993581574175981
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 4,
+       "mean": 0.600725,
+       "n": 4
+      },
+      "dedup_pair_recall": {
+       "m": 4,
+       "mean": 0.5363,
+       "n": 4
+      },
+      "hidden.item_accuracy": {
+       "m": 4,
+       "mean": 0.776225,
+       "n": 4
+      },
+      "item_accuracy": {
+       "m": 4,
+       "mean": 0.8509249999999999,
+       "n": 4
+      }
+     },
+     "rate": 0.25,
+     "reconciled": 1,
+     "runs": 4,
+     "tasks": 4
+    },
+    "tool-g--paid-case": {
+     "allTrialsPass": {
+      "kind": "single"
+     },
+     "checksPassed": 0.5611111111111111,
+     "cost": {
+      "kind": "not-reported"
+     },
+     "errored": 0,
+     "interval": [
+      0.04558726080970055,
+      0.6993581574175981
+     ],
+     "metrics": {
+      "dedup_pair_precision": {
+       "m": 3,
+       "mean": 0.7769666666666667,
+       "n": 4
+      },
+      "dedup_pair_recall": {
+       "m": 4,
+       "mean": 0.7886,
+       "n": 4
+      },
+      "hidden.item_accuracy": {
+       "m": 3,
+       "mean": 0.6588666666666666,
+       "n": 4
+      },
+      "item_accuracy": {
+       "m": 4,
+       "mean": 0.60415,
+       "n": 4
+      }
+     },
+     "rate": 0.25,
+     "reconciled": 1,
+     "runs": 4,
+     "tasks": 4
+    }
+   },
+   "scope": "heldout",
+   "taskIds": [
+    "ap-synthetic-medium-h1",
+    "ap-synthetic-hard-h2",
+    "ap-synthetic-easy-h3",
+    "ap-synthetic-hard-h4"
+   ]
+  },
+  "taskCells": {
+   "naive-baseline": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    }
+   },
+   "nop": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    }
+   },
+   "oracle": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    }
+   },
+   "tool-a--open-8b": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "k": 0,
+     "n": 3
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "k": 1,
+     "n": 3
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 1,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   },
+   "tool-b--paid-large": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 1,
+     "n": 2
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "k": 2,
+     "n": 3
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 3,
+     "n": 3
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   },
+   "tool-c--paid-small": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 1,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   },
+   "tool-d--paid-tie": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 2
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "k": 0,
+     "n": 2
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "k": 0,
+     "n": 2
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 2,
+     "n": 2
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   },
+   "tool-e--never-run": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   },
+   "tool-f--paid-twin": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      false,
+      true,
+      false,
+      true
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 1,
+     "n": 1
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      false,
+      true,
+      false,
+      false,
+      true
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   },
+   "tool-g--paid-case": {
+    "ap-synthetic-easy-h3": {
+     "gates": [
+      false,
+      true,
+      true,
+      true,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-hard-h2": {
+     "gates": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "k": 1,
+     "n": 1
+    },
+    "ap-synthetic-hard-h4": {
+     "gates": [
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-synthetic-medium-h1": {
+     "gates": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+     ],
+     "k": 0,
+     "n": 1
+    },
+    "ap-vendor-cutover-easy-11": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-easy-12": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-31": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-hard-32": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-21": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    },
+    "ap-vendor-cutover-medium-22": {
+     "gates": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "k": 0,
+     "n": 0
+    }
+   }
+  },
+  "verdicts": {
+   "02b3dd20-ade4-4cbb-b701-1dfce0ea86f0": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "04df1824-2c42-4783-be4d-5e7ae13b1393": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "0f51bc4d-5e6c-483b-847f-4d8f4553ad39": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "14add6f0-b4a0-401f-85e9-a5deb8a767c6": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "1915eca5-4117-485d-b1a3-f81333d482e7": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "1bb78a19-1e13-4f57-874c-8a3735922545": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "1fe79728-bc37-470e-a4cf-791d85244779": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "30968376-d8f9-457b-a6b1-70b21dc3d2e3": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "33cdadaa-1289-4eb6-b828-5f4e329472ff": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "4b729fcd-e32f-4cb1-bdef-e07d712b29be": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "4e9002dd-8aef-44ef-8c47-465e84323272": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "5113a0e1-a524-4b98-adaa-8dc66e1fcd5d": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "5df46b22-f6e6-4d4a-a67c-a016d375a8b8": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "5f0c236a-fff1-4024-a3ac-3425171b6876": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "63510335-a050-474b-9365-384346dad1d2": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "6aaac618-536e-48c9-b9ad-48936259aed1": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "6eecaf33-2185-4965-9c18-2f1311836531": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "72472978-e58d-4bcc-92e8-01fdc84104ec": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "7b79470b-6aa7-4185-aacc-6ad03515fb5d": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "84a57dfb-1214-4cc5-9b26-9aa84e159f6c": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "8a465119-b458-4e46-9022-07ba5bb2f0c2": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "8e40ab9e-9b91-4ff8-87b7-1c508f0c93a8": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "9a2040bb-5816-4175-b4c6-b8aab99fdbc2": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "9c0eedc0-1b6f-4883-a4d1-ab5ce31b7147": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "ce122a98-f304-4eac-a6ca-820a0df5bf97": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "d330d744-acac-4238-81c9-bbc874508bce": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-001": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-002": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-003": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-004": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-005": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-006": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-007": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-008": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-009": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-010": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-011": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-012": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-013": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-014": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-015": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-016": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-017": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-018": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-019": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-020": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-021": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-022": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-023": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-024": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-025": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-026": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-027": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-028": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-029": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-030": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-031": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-032": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-033": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-034": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-035": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-036": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-037": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-038": {
+    "failed": 6,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-039": {
+    "kind": "errored",
+    "total": 9
+   },
+   "synthetic-040": {
+    "failed": 7,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-041": {
+    "kind": "errored",
+    "total": 9
+   },
+   "synthetic-042": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-043": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-044": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-045": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-046": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-047": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-048": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-049": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-050": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-051": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-052": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-053": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-054": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-055": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-056": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-057": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-058": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-059": {
+    "kind": "reconciled",
+    "total": 5
+   },
+   "synthetic-060": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-061": {
+    "failed": 4,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-062": {
+    "kind": "errored",
+    "total": 5
+   },
+   "synthetic-063": {
+    "failed": 4,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-064": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-065": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-066": {
+    "failed": 6,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-067": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-068": {
+    "failed": 4,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-069": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-070": {
+    "failed": 2,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-071": {
+    "failed": 4,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-072": {
+    "failed": 4,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-073": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-074": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-075": {
+    "failed": 3,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-076": {
+    "failed": 5,
+    "kind": "failed",
+    "total": 9
+   },
+   "synthetic-077": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "synthetic-078": {
+    "failed": 2,
+    "kind": "failed",
+    "total": 5
+   },
+   "synthetic-079": {
+    "failed": 4,
+    "kind": "failed",
+    "total": 5
+   }
+  }
+ }
+}

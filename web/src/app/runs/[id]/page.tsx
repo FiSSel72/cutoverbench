@@ -5,9 +5,10 @@ import { Legend } from "@/components/wp/Legend";
 import { Tag, Tick } from "@/components/wp/Marks";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { agentByKey, CHECKS, results, runById, taskById } from "@/lib/data";
+import { agentByKey, familyOf, results, runById, taskById } from "@/lib/data";
 import { costText, pct, secs } from "@/lib/format";
 import { agentName, checkDetail, checkName } from "@/lib/labels";
+import { runVerdict } from "@/lib/notes";
 
 export const dynamicParams = false;
 
@@ -42,8 +43,9 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   if (!run) notFound();
   const task = taskById(run.task)!;
   const agent = agentByKey(run.agent_key);
-  const passed = CHECKS.filter((c) => run.checks[c] === 1).length;
-  const reconciled = run.reward === 1;
+  const checks = familyOf(task).checks;
+  const verdict = runVerdict(results, run);
+  const reconciled = verdict.kind === "reconciled";
 
   return (
     <>
@@ -69,8 +71,8 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         </p>
       )}
       <div className={reconciled ? "verdict verdict--pass" : "verdict"}>
-        <b>{run.reward === null ? "Errored: counted as not reconciled" : reconciled ? "Reconciled" : "Not reconciled"}</b>
-        {passed} of {CHECKS.length} checks passed
+        <b>{verdict.kind === "errored" ? "Errored: counted as not reconciled" : reconciled ? "Reconciled" : "Not reconciled"}</b>
+        {verdict.text}
         {run.error && (
           <>
             <br />
@@ -86,7 +88,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         <Section id="c1" sref="C-1" title="Checks" sub="In the order the verifier runs them.">
           <table className="sched">
             <tbody>
-              {CHECKS.map((c) => {
+              {checks.map((c) => {
                 const v = run.checks[c];
                 return (
                   <tr key={c}>
