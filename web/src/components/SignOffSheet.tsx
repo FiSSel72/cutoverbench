@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import type { AgentRow } from "@/lib/stats";
-import { checkName } from "@/lib/labels";
-import { agentLabel } from "@/lib/format";
+import { agentName, checkName } from "@/lib/labels";
 import { SignOffMark } from "./Marks";
 
 /** Agents down the side, the nine verifier checks across the top: a cutover sign-off sheet. */
@@ -32,7 +31,7 @@ export function SignOffSheet({ rows, checks }: { rows: AgentRow[]; checks: strin
           {rows.map((row, r) => (
             <tr key={row.key} className="border-t border-rule">
               <th scope="row" className="py-3 pr-4 text-left align-middle font-semibold">
-                {agentLabel(row.agent, row.model)}
+                {agentName(row.key)}
                 <span className="figure block text-sm font-normal text-muted">
                   {row.solved} of {row.runs} runs reconciled
                 </span>
@@ -45,7 +44,7 @@ export function SignOffSheet({ rows, checks }: { rows: AgentRow[]; checks: strin
                     <SignOffMark
                       rate={rate}
                       animate
-                      label={`${agentLabel(row.agent, row.model)}, ${checkName(c)}: passed in ${passed} of ${row.runs} runs`}
+                      label={`${agentName(row.key)}, ${checkName(c)}: passed in ${passed} of ${row.runs} runs`}
                       style={{ "--col": i, "--row": r } as CSSProperties}
                     />
                   </td>

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckPips, Reward } from "@/components/Marks";
-import { getTask, results, runsForTask } from "@/lib/data";
-import { agentLabel, secs, shortTask } from "@/lib/format";
-import { TIER_NOTES } from "@/lib/labels";
+import { CHECKS, defectByKey, results, runsOf, taskById } from "@/lib/data";
+import { secs, shortTask } from "@/lib/format";
+import { agentName, tierNote } from "@/lib/labels";
 
 export const dynamicParams = false;
 
@@ -19,16 +19,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const task = getTask(id);
+  const task = taskById(id);
   if (!task) notFound();
-  const runs = runsForTask(id);
-  const defects = results.defects.filter((d) => task.defects.includes(d.key));
+  const runs = runsOf({ task: id });
+  const defects = task.defects.map((k) => defectByKey(k)!);
   const facts: [string, string][] = [
-    ["Legacy vendor records", String(task.counts.legacy_vendors)],
-    ["Business partners after dedup", String(task.counts.partners)],
-    ["Open-item rows in the extract", String(task.counts.legacy_rows)],
-    ["Valid open items to load", String(task.counts.items)],
-    ["Rows that belong in exceptions", String(task.counts.exceptions)],
+    ...task.footings.flatMap((f) => [
+      ...f.lines.map((l): [string, string] => [l.label, `${l.sign < 0 ? "− " : ""}${l.value}`]),
+      [f.total.label, String(f.total.value)] as [string, string],
+    ]),
     ["Currencies", task.currencies.join(" ")],
   ];
 
@@ -39,7 +38,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
       </p>
       <h1 className="figure mt-2 text-3xl font-bold">{task.id}</h1>
       <p className="mt-3 max-w-[40rem] text-muted">
-        {TIER_NOTES[task.tier]} Generated from seed <span className="figure">{task.seed}</span>.
+        {tierNote(task.tier)} Generated from seed <span className="figure">{task.seed}</span>.
       </p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
@@ -91,14 +90,14 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                     <tr key={r.id}>
                       <td>
                         <Link href={`/runs/${r.id}/`} className="font-semibold">
-                          {agentLabel(r.agent, r.model)}
+                          {agentName(r.agent_key)}
                         </Link>
                       </td>
                       <td>
                         <Reward value={r.reward} />
                       </td>
                       <td>
-                        <CheckPips run={r} checks={results.checks} />
+                        <CheckPips run={r} checks={CHECKS} />
                       </td>
                       <td className="num figure">{secs(r.duration_sec)}</td>
                     </tr>

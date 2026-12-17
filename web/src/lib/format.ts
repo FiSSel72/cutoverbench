@@ -16,7 +16,3 @@ export function usd(x: number | null | undefined): string {
 export function shortTask(id: string): string {
   return id.replace("ap-vendor-cutover-", "");
 }
-
-export function agentLabel(agent: string, model: string | null): string {
-  return model ? `${agent} (${model})` : agent;
-}

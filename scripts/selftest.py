@@ -13,7 +13,9 @@ the verifier against several strategies:
 
 It also reruns the oracle verifier several times to check determinism.
 
-    python scripts/selftest.py tasks [--repeats 3]
+    python scripts/selftest.py tasks [--repeats 3] [--json selftest.json]
+
+--json writes the per-strategy summary that the dashboard's grading page shows.
 """
 
 import argparse
@@ -132,10 +134,38 @@ def strategies(task: Path):
     }
 
 
+def summary(rows, repeats):
+    """One row per strategy across every task: rewards seen and the range of checks passed."""
+    out = {}
+    for _task, n, e, g, ok, c, *_ in rows:
+        row = out.setdefault(
+            n, {"strategy": n, "expected": e, "rewards": set(), "cp": [], "tasks": 0, "ok": True}
+        )
+        row["rewards"].update(g)
+        row["cp"].append(c if c is not None else 0.0)
+        row["tasks"] += 1
+        row["ok"] &= ok
+    return {
+        "repeats": repeats,
+        "rows": [
+            {
+                "strategy": r["strategy"],
+                "expected": r["expected"],
+                "rewards": sorted(r["rewards"]),
+                "tasks": r["tasks"],
+                "passed": r["ok"],
+                "checks_passed": {"min": min(r["cp"]), "max": max(r["cp"])},
+            }
+            for r in out.values()
+        ],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("tasks", type=Path)
     ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--json", type=Path, help="write a per-strategy summary for cutoverbench export")
     a = ap.parse_args()
     failures = 0
     rows = []
@@ -166,6 +196,8 @@ def main():
     for t, n, e, g, ok, c, ia, dp, dr in rows:
         print(f"{t:32} {n:12} {e}   {g!s:5} {'ok' if ok else 'BAD':3} {c!s:6} {ia!s:8} {dp!s:7} {dr}")
     print(f"\n{'ALL GOOD' if not failures else f'{failures} FAILURES'}")
+    if a.json:
+        a.json.write_text(json.dumps(summary(rows, a.repeats), indent=1), encoding="utf-8")
     sys.exit(1 if failures else 0)
 
 

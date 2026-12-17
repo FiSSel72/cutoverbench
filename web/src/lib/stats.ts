@@ -16,10 +16,6 @@ export interface AgentRow {
   costUsd: number | null;
 }
 
-export function agentKey(r: Pick<Run, "agent" | "model">): string {
-  return r.model ? `${r.agent}/${r.model}` : r.agent;
-}
-
 function mean(xs: number[]): number | null {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 }
@@ -32,7 +28,7 @@ function defined(xs: (number | null | undefined)[]): number[] {
 export function leaderboard(runs: Run[], checks: string[]): AgentRow[] {
   const groups = new Map<string, Run[]>();
   for (const r of runs) {
-    const k = agentKey(r);
+    const k = r.agent_key;
     const g = groups.get(k);
     if (g) g.push(r);
     else groups.set(k, [r]);

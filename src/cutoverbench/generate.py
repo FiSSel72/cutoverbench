@@ -390,6 +390,7 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
 
     # BELNR collisions: same BELNR + GJAHR in the other company code is a
     # different, valid document.
+    n_collisions = 0
     for src in rng.sample([r for r in bsik if r["BUDAT"] != "00000000"], cfg.belnr_collisions):
         v = rng.choice(vendors)
         cur = CURRENCY_BY_COUNTRY.get(v.country, "EUR")
@@ -413,6 +414,7 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
         )
         items.append(Item(doc_id, v.key, f"{budat[:4]}-{budat[4:6]}-{budat[6:]}", cur, amount, "C"))
         used_docs.add(doc_id)
+        n_collisions += 1
 
     # Orphans: vendor number does not exist in LFA1.
     n_orphans = max(1, int(cfg.n_items * cfg.orphan_rate))
@@ -447,6 +449,20 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
     for it in items:
         totals.setdefault(it.currency, {"D": 0, "C": 0})[it.dc] += it.amount_minor
     exceptions = {d: "ORPHAN_VENDOR" for d in orphans}
+    vendor_by_key = {v.key: v for v in vendors}
+    # What was actually injected, counted from the damaged extract (instances, not rates).
+    injected = {
+        "fuzzy_duplicates": len(lfa1) - len(vendors),
+        "false_friends": cfg.false_friend_pairs,
+        "country_mess": sum(r["LAND1"] != vendor_by_key[lifnr_to_key[r["LIFNR"]]].country for r in lfa1),
+        "greek_vat": sum(r["STCD1"].replace(" ", "").upper().startswith("EL") for r in lfa1),
+        "tcurx_shift": sum(r["WAERS"].strip().upper() in CURRDEC for r in bsik),
+        "german_numbers": sum("," in r["WRBTR"] for r in bsik),
+        "extract_duplicates": n_dups,
+        "belnr_collisions": n_collisions,
+        "orphans": len(orphans),
+        "initial_dates": len(invalid_dates),
+    }
     exceptions.update({d: "INVALID_DATE" for d in invalid_dates})
 
     truth = {
@@ -466,6 +482,7 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
         "items": {it.doc_id: asdict(it) for it in items},
         "exceptions": exceptions,
         "control_totals": totals,
+        "injected": injected,
         "report": {
             "vendors": {
                 "legacy_records": len(lfa1),

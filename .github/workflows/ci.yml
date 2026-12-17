@@ -23,6 +23,8 @@ jobs:
         run: cutoverbench build --out tasks
       - name: Self-test (oracle = 1; no-op, naive and exploits = 0)
         run: python scripts/selftest.py tasks --repeats 3
+      - name: Leak check of the committed dashboard data
+        run: python -I scripts/check_export.py web/data/results.json tasks
 
   web:
     runs-on: ubuntu-latest

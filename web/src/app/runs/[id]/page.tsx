@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reward, SignOffMark } from "@/components/Marks";
-import { getRun, results } from "@/lib/data";
-import { agentLabel, pct, secs, shortTask, usd } from "@/lib/format";
-import { CHECK_LABELS, checkName } from "@/lib/labels";
+import { CHECKS, results, runById } from "@/lib/data";
+import { pct, secs, shortTask, usd } from "@/lib/format";
+import { agentName, checkDetail, checkName } from "@/lib/labels";
 
 export const dynamicParams = false;
 
@@ -14,13 +14,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const run = getRun(id);
-  return { title: run ? `${run.agent} on ${shortTask(run.task)}` : "Run" };
+  const run = runById(id);
+  return { title: run ? `${agentName(run.agent_key)} on ${shortTask(run.task)}` : "Run" };
 }
 
 export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const run = getRun(id);
+  const run = runById(id);
   if (!run) notFound();
 
   const metrics: [string, string][] = [
@@ -42,11 +42,16 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         <Link href="/tasks/">Tasks</Link> / <Link href={`/tasks/${run.task}/`}>{shortTask(run.task)}</Link>
       </p>
       <h1 className="mt-2 text-3xl font-bold">
-        {agentLabel(run.agent, run.model)} on <span className="figure">{shortTask(run.task)}</span>
+        {agentName(run.agent_key)} on <span className="figure">{shortTask(run.task)}</span>
       </h1>
       <p className="mt-3 text-lg">
         <Reward value={run.reward} />
-        {run.error && <span className="figure ml-3 text-fail">{run.error}</span>}
+        {run.error && (
+          <span className="figure ml-3 text-fail">
+            {run.error.type}
+            {run.error.message && `: ${run.error.message}`}
+          </span>
+        )}
       </p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
@@ -55,14 +60,14 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
             Checks, in the order the verifier runs them
           </h2>
           <ol className="mt-3">
-            {results.checks.map((c) => {
+            {CHECKS.map((c) => {
               const ok = run.checks[c] === 1;
               return (
                 <li key={c} className="flex items-start gap-4 border-b border-rule py-3">
                   <SignOffMark rate={ok ? 1 : 0} size={26} label={`${checkName(c)}: ${ok ? "passed" : "failed"}`} />
                   <div>
                     <p className="font-semibold">{checkName(c)}</p>
-                    <p className="text-[0.9375rem] text-muted">{CHECK_LABELS[c]?.detail}</p>
+                    <p className="text-[0.9375rem] text-muted">{checkDetail(c)}</p>
                   </div>
                 </li>
               );

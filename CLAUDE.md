@@ -30,7 +30,7 @@ This repo is the showcase: source, tests, config and concise reviewer-facing doc
 
 ## Layout
 
-- `src/cutoverbench/` — `generate.py` (truth + defects), `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (Harbor tasks), `export.py` (dashboard JSON), `agents.py` (scripted Harbor agents), `baselines/`
-- `scripts/selftest.py` — Docker-free calibration
+- `src/cutoverbench/` — `generate.py` (truth + defects), `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (Harbor tasks), `catalog.py` (vocabulary), `showcase.py` (public example rows, seed 907), `export.py` (results.json schema v1), `agents.py` (scripted Harbor agents), `baselines/`
+- `scripts/selftest.py` — Docker-free calibration (`--json` feeds the export); `scripts/check_export.py` — answer-key leak check (CI)
 - `web/` — dashboard: `src/lib/` (types, data, pure stats + tests), `src/components/`, `src/app/` (routes), `tests/e2e/`
 - `docs/` — design, architecture, ADRs (created by the agents)

@@ -51,3 +51,36 @@ def test_exceptions_are_never_loaded_as_items():
     assert truth["exceptions"]
     assert not set(truth["exceptions"]) & set(truth["items"])
     assert set(truth["exceptions"].values()) <= {"ORPHAN_VENDOR", "INVALID_DATE"}
+
+
+@pytest.mark.parametrize(("tier", "seed"), [("easy", 11), ("medium", 21), ("hard", 31)])
+def test_injected_counts_match_what_is_visible_in_the_extract(tier, seed):
+    legacy, truth = generate(tier, seed)
+    inj = truth["injected"]
+    lifnrs = {r["LIFNR"] for r in legacy["LFA1"]}
+    rows = [tuple(sorted(r.items())) for r in legacy["BSIK"]]
+    assert inj["extract_duplicates"] == len(rows) - len(set(rows))
+    assert inj["orphans"] == len({r["BELNR"] for r in legacy["BSIK"] if r["LIFNR"] not in lifnrs})
+    initial = {(r["BUKRS"], r["GJAHR"], r["BELNR"]) for r in legacy["BSIK"] if r["BUDAT"] == "00000000"}
+    assert inj["initial_dates"] == len(initial)
+    tcurx = {r["CURRKEY"] for r in legacy["TCURX"]}
+    assert inj["tcurx_shift"] == sum(r["WAERS"].strip().upper() in tcurx for r in legacy["BSIK"])
+    assert inj["fuzzy_duplicates"] == truth["report"]["vendors"]["merged"]
+    keys = {(r["GJAHR"], r["BELNR"]) for r in legacy["BSIK"]}
+    reused = {
+        k for k in keys if len({r["BUKRS"] for r in legacy["BSIK"] if (r["GJAHR"], r["BELNR"]) == k}) > 1
+    }
+    assert inj["belnr_collisions"] == len(reused)
+
+
+def test_easy_tier_injects_none_of_the_harder_defects():
+    _, truth = generate("easy", 11)
+    for k in (
+        "false_friends",
+        "country_mess",
+        "greek_vat",
+        "tcurx_shift",
+        "belnr_collisions",
+        "initial_dates",
+    ):
+        assert truth["injected"][k] == 0

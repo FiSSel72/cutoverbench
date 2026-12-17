@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { SignOffSheet } from "@/components/SignOffSheet";
 import { results } from "@/lib/data";
-import { agentLabel, pct, usd } from "@/lib/format";
-import { AGENT_NOTES } from "@/lib/labels";
+import { CHECKS } from "@/lib/data";
+import { pct, usd } from "@/lib/format";
+import { agentName, agentNote } from "@/lib/labels";
 import { leaderboard } from "@/lib/stats";
 
 export default function Home() {
-  const rows = leaderboard(results.runs, results.checks);
+  const rows = leaderboard(results.runs, CHECKS);
   const hasModels = rows.some((r) => r.model);
   const totalRuns = results.runs.length;
 
@@ -29,11 +30,11 @@ export default function Home() {
           Sign-off sheet
         </h2>
         <p className="mt-1 max-w-[40rem] text-muted">
-          A task counts as reconciled only when all nine checks pass. Partly filled squares mean the check
+          A task counts as reconciled only when all {CHECKS.length} checks pass. Partly filled squares mean the check
           passed on some tasks and not others.
         </p>
         <div className="mt-6">
-          <SignOffSheet rows={rows} checks={results.checks} />
+          <SignOffSheet rows={rows} checks={CHECKS} />
         </div>
         {!hasModels && (
           <p className="pen mt-6 max-w-[40rem] text-muted">
@@ -74,9 +75,9 @@ export default function Home() {
               {rows.map((r) => (
                 <tr key={r.key}>
                   <td>
-                    <span className="font-semibold">{agentLabel(r.agent, r.model)}</span>
-                    {AGENT_NOTES[r.agent] && (
-                      <span className="block max-w-[22rem] text-sm text-muted">{AGENT_NOTES[r.agent]}</span>
+                    <span className="font-semibold">{agentName(r.key)}</span>
+                    {agentNote(r.key) && (
+                      <span className="block max-w-[22rem] text-sm text-muted">{agentNote(r.key)}</span>
                     )}
                   </td>
                   <td className="num figure">

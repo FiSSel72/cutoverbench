@@ -20,12 +20,13 @@ def main() -> None:
     e.add_argument("--jobs", default="jobs")
     e.add_argument("--tasks", default="tasks")
     e.add_argument("--out", default="web/data/results.json")
+    e.add_argument("--selftest", help="summary written by scripts/selftest.py --json")
     a = ap.parse_args()
     if a.cmd == "build":
         for d in build_all(Path(a.out), a.verifier_network):
             print(f"built {d}")
     elif a.cmd == "export":
-        data = export(Path(a.jobs), Path(a.tasks), Path(a.out))
+        data = export(Path(a.jobs), Path(a.tasks), Path(a.out), Path(a.selftest) if a.selftest else None)
         print(f"exported {len(data['tasks'])} tasks, {len(data['runs'])} runs -> {a.out}")
 
 

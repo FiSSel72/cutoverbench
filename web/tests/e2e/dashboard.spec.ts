@@ -15,8 +15,8 @@ test("a visitor can drill from tasks to a single run", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ap-vendor-cutover-hard-31");
   await expect(page.getByRole("heading", { name: "What the answer key expects" })).toBeVisible();
 
-  await page.getByRole("link", { name: "naive-baseline" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("naive-baseline on hard-31");
+  await page.getByRole("link", { name: "naive baseline" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("naive baseline on hard-31");
   await expect(page.getByText("not reconciled")).toBeVisible();
   await expect(page.getByRole("img", { name: "Duplicates merged: failed" })).toBeVisible();
 });

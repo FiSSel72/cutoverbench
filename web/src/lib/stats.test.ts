@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { results } from "./data";
+import { CHECKS as FAMILY_CHECKS, results } from "./data";
 import { defectCatch, leaderboard, passedChecks } from "./stats";
 import type { Defect, Run, Task } from "./types";
 
@@ -11,6 +11,7 @@ function run(over: Partial<Run>): Run {
     trial: "t",
     job: "j",
     task: "t1",
+    agent_key: "x",
     agent: "x",
     model: null,
     reward: 0,
@@ -22,6 +23,7 @@ function run(over: Partial<Run>): Run {
     duration_sec: 1,
     agent_sec: 1,
     started_at: null,
+    task_checksum: null,
     error: null,
     ...over,
   };
@@ -31,18 +33,18 @@ describe("leaderboard", () => {
   it("ranks by solve rate, then by checks passed", () => {
     const rows = leaderboard(
       [
-        run({ agent: "low", metrics: { checks_passed: 1 / 3 } }),
-        run({ agent: "mid", metrics: { checks_passed: 2 / 3 } }),
-        run({ agent: "top", reward: 1, checks: { a: 1, b: 1, c: 1 }, metrics: { checks_passed: 1 } }),
+        run({ agent_key: "low", metrics: { checks_passed: 1 / 3 } }),
+        run({ agent_key: "mid", metrics: { checks_passed: 2 / 3 } }),
+        run({ agent_key: "top", reward: 1, checks: { a: 1, b: 1, c: 1 }, metrics: { checks_passed: 1 } }),
       ],
       CHECKS,
     );
-    expect(rows.map((r) => r.agent)).toEqual(["top", "mid", "low"]);
+    expect(rows.map((r) => r.key)).toEqual(["top", "mid", "low"]);
   });
 
   it("counts errored runs as failures, not as missing", () => {
     const [row] = leaderboard(
-      [run({ reward: 1, checks: { a: 1, b: 1, c: 1 } }), run({ reward: null, error: "AgentTimeoutError" })],
+      [run({ reward: 1, checks: { a: 1, b: 1, c: 1 } }), run({ reward: null, error: { type: "AgentTimeoutError", message: null } })],
       CHECKS,
     );
     expect(row.runs).toBe(2);
@@ -54,9 +56,9 @@ describe("leaderboard", () => {
   it("keeps the same agent with different models apart and sums cost", () => {
     const rows = leaderboard(
       [
-        run({ agent: "claude-code", model: "m1", cost_usd: 0.5 }),
-        run({ agent: "claude-code", model: "m1", cost_usd: 0.25 }),
-        run({ agent: "claude-code", model: "m2" }),
+        run({ agent_key: "claude-code--m1", model: "m1", cost_usd: 0.5 }),
+        run({ agent_key: "claude-code--m1", model: "m1", cost_usd: 0.25 }),
+        run({ agent_key: "claude-code--m2", model: "m2" }),
       ],
       CHECKS,
     );
@@ -68,7 +70,7 @@ describe("leaderboard", () => {
 
 describe("defectCatch", () => {
   const tasks = [{ id: "t1", defects: ["d"] }, { id: "t2", defects: [] }] as unknown as Task[];
-  const defect: Defect = { key: "d", label: "D", checks: ["a", "b"] };
+  const defect: Defect = { key: "d", label: "D", checks: ["a", "b"], looks_like: "", naive_does: "" };
 
   it("only counts runs on tasks that contain the defect, and needs every targeting check", () => {
     const runs = [
@@ -83,19 +85,19 @@ describe("defectCatch", () => {
 describe("exported results", () => {
   it("are internally consistent", () => {
     const taskIds = new Set(results.tasks.map((t) => t.id));
-    const defectKeys = new Set(results.defects.map((d) => d.key));
-    expect(results.checks).toHaveLength(9);
+    const defectKeys = new Set(results.catalog.defects.map((d) => d.key));
+    expect(FAMILY_CHECKS).toHaveLength(9);
     for (const t of results.tasks) for (const d of t.defects) expect(defectKeys.has(d)).toBe(true);
     for (const r of results.runs) {
       expect(taskIds.has(r.task)).toBe(true);
-      if (r.reward === 1) expect(passedChecks(r, results.checks)).toBe(9);
+      if (r.reward === 1) expect(passedChecks(r, FAMILY_CHECKS)).toBe(9);
     }
   });
 
   it("calibrate the grader: oracle always reconciles, nop never does", () => {
-    const rows = leaderboard(results.runs, results.checks);
-    const oracle = rows.find((r) => r.agent === "oracle");
-    const nop = rows.find((r) => r.agent === "nop");
+    const rows = leaderboard(results.runs, FAMILY_CHECKS);
+    const oracle = rows.find((r) => r.key === "oracle");
+    const nop = rows.find((r) => r.key === "nop");
     if (oracle) expect(oracle.solveRate).toBe(1);
     if (nop) expect(nop.solveRate).toBe(0);
   });

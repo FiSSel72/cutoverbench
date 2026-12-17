@@ -1,19 +1,43 @@
 import raw from "../../data/results.json";
-import type { Results, Run, Task } from "./types";
+import { parseResults } from "./schema";
+import type { Agent, Check, Defect, Family, Run, Task } from "./types";
 
-/** Produced by `cutoverbench export` from Harbor job folders. Never contains the answer key. */
-export const results = raw as unknown as Results;
+/**
+ * Produced by `cutoverbench export` from Harbor job folders, and validated here
+ * at import time so a bad file fails the build. Holds no row-level answer-key values.
+ */
+export const results = parseResults(raw);
 
 export const REPO_URL = "https://github.com/FiSSel72/cutoverbench";
 
-export function getTask(id: string): Task | undefined {
-  return results.tasks.find((t) => t.id === id);
+const index = <T, K>(xs: T[], key: (x: T) => K) => new Map(xs.map((x) => [key(x), x]));
+
+const tasks = index(results.tasks, (t) => t.id);
+const runs = index(results.runs, (r) => r.id);
+const agents = index(results.agents, (a) => a.key);
+const checks = index(results.catalog.checks, (c) => c.key);
+const defects = index(results.catalog.defects, (d) => d.key);
+const families = index(results.catalog.families, (f) => f.key);
+
+export const taskById = (id: string): Task | undefined => tasks.get(id);
+export const runById = (id: string): Run | undefined => runs.get(id);
+export const agentByKey = (key: string): Agent | undefined => agents.get(key);
+export const checkByKey = (key: string): Check | undefined => checks.get(key);
+export const defectByKey = (key: string): Defect | undefined => defects.get(key);
+export const familyOf = (task: Pick<Task, "family">): Family => families.get(task.family)!;
+
+export function runsOf({ task, agent }: { task?: string; agent?: string }): Run[] {
+  return results.runs.filter((r) => (!task || r.task === task) && (!agent || r.agent_key === agent));
 }
 
-export function getRun(id: string): Run | undefined {
-  return results.runs.find((r) => r.id === id);
-}
+/** Check keys of the only family so far, in verifier order. */
+export const CHECKS: string[] = results.catalog.families[0].checks;
 
-export function runsForTask(id: string): Run[] {
-  return results.runs.filter((r) => r.task === id);
+export function footingValue(task: Pick<Task, "footings">, key: string): number | undefined {
+  for (const f of task.footings) {
+    if (f.total.key === key) return f.total.value;
+    const line = f.lines.find((l) => l.key === key);
+    if (line) return line.value;
+  }
+  return undefined;
 }

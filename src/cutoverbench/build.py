@@ -17,6 +17,12 @@ HIDDEN_SEED_OFFSET = 1_000_003
 # (tier, seed) pairs that make up release 0.1
 RELEASE = [("easy", 11), ("easy", 12), ("medium", 21), ("medium", 22), ("hard", 31), ("hard", 32)]
 
+
+def graded_seeds() -> set[int]:
+    """Every seed whose answer key grades a published task: release seeds and their hidden reruns."""
+    return {seed for _, seed in RELEASE} | {seed + HIDDEN_SEED_OFFSET for _, seed in RELEASE}
+
+
 AGENT_TIMEOUT = {"easy": 1200.0, "medium": 1800.0, "hard": 2700.0}
 
 INSTRUCTION = """\
