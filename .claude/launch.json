@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dashboard", "runtimeExecutable": "npx", "runtimeArgs": ["--prefix", "web", "serve", "web/out", "-l", "3200"], "port": 3200 }
+  ]
+}

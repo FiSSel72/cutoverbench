@@ -6,3 +6,7 @@ __pycache__/
 /jobs/
 # Generated task directories (contain the answer key; rebuild with `cutoverbench build`)
 /tasks/
+
+# internal working repo: design explorations, notes, reviews, tools (not part of this repo)
+/_workspace/
+.claude/settings.local.json

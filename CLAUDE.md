@@ -1,0 +1,36 @@
+# CutoverBench
+
+A Harbor-format benchmark where AI agents migrate an SAP-ECC-style extract (vendors + open AP items) into an S/4-style schema, graded by deterministic reconciliation against a hidden answer key plus a rerun of the agent's script on an unseen extract. `web/` is the static results dashboard.
+
+## Stack
+
+Python 3.12 package `src/cutoverbench/` (stdlib only at runtime; ruff) · Harbor 0.28 + Docker for real runs · `web/`: Next.js 16 (static export) · TypeScript strict · Tailwind v4 · Vitest · Playwright. CI: `.github/workflows/ci.yml`. Read `web/AGENTS.md` before writing Next.js code: this Next version differs from training data; its docs are in `web/node_modules/next/dist/docs/`.
+
+## Non-negotiable rules
+
+- **The answer key never leaves the verifier.** No row-level answer-key values (partners, tax ids, document ids, amounts, control totals) in `web/data/`, the agent container, task instructions or logs. Graded tasks may publish only the aggregate counts allowlisted in ADR-0003; `scripts/check_export.py` enforces it. Example rows on the site come from the showcase seed, never a graded or hidden seed.
+- **No model results are published until agents cannot rebuild the answer key:** agent egress limited to the model API, and published results graded on held-out seeds that are not in the repo (architecture §15).
+- **Truth first.** The generator creates the correct answer, then damages a copy. Never derive expected values from the dirty extract or from the oracle's output.
+- **The grader is deterministic and model-free.** No LLM judges. Reward is all-or-nothing over the nine checks; partial-credit numbers are diagnostics only.
+- **Calibration holds.** `scripts/selftest.py`: oracle = 1 on every task and repeat; no-op, naive and every exploit strategy = 0. Any change to generator, rules, oracle or verifier reruns it.
+- **The oracle is written only from `instruction.md`.** If the oracle needs knowledge the instruction doesn't give, the instruction is wrong.
+- **Be honest in the UI.** Calibration agents are labelled as such; no model claims without runs; errored runs count as failures, never dropped.
+- **Design code:** dashboard components use the semantic tokens in `web/src/styles/tokens.css` and the primitives in `web/src/styles/base.css` (mapped into Tailwind in `globals.css`, ADR-0007) — no raw hex in components. WCAG AA, colour never the only signal, keyboard navigable, 375 px without page-level horizontal scroll, reduced motion respected.
+
+## Agents
+
+- `ui-designer` — design directions, mockups, design spec, tokens, visual/UX critique of the running dashboard; preloads `benchmark-dashboard-design`, `frontend-design`, `ui-ux-pro-max`, `dataviz`.
+- `architect` — architecture of the package, task format, export contract and dashboard; writes `docs/architecture.md` and `docs/adr/`.
+- `grader-reviewer` — audits task realism, defect design, verifier checks, reward hacking and metric wording; recomputes numbers independently.
+- `qa-auditor` — audits both test suites (Python and web): coverage, mutation score, worthless or missing tests; preloads `test-audit`.
+
+## Repository hygiene
+
+This repo is the showcase: source, tests, config and concise reviewer-facing docs only. Explorations, mockups, screenshots, plans, working notes, reviews and scratch scripts go in `_workspace/` — a separate, git-ignored repo. Generated `tasks/` and Harbor `jobs/` are never committed (they hold the answer key and local paths). Never commit or push: stage changes and propose a one-line Conventional Commits message.
+
+## Layout
+
+- `src/cutoverbench/` — `generate.py` (truth + defects), `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (Harbor tasks), `export.py` (dashboard JSON), `agents.py` (scripted Harbor agents), `baselines/`
+- `scripts/selftest.py` — Docker-free calibration
+- `web/` — dashboard: `src/lib/` (types, data, pure stats + tests), `src/components/`, `src/app/` (routes), `tests/e2e/`
+- `docs/` — design, architecture, ADRs (created by the agents)
