@@ -1,0 +1,65 @@
+/*
+ * CutoverBench design tokens — "audit workpaper" concept (docs/design.md).
+ * Plain CSS custom properties so plain HTML and Tailwind can both use them.
+ * Tailwind maps these in globals.css with `@theme inline { --color-paper: var(--cb-paper); ... }`.
+ * The `--cb-` prefix avoids a self-referencing variable in that mapping.
+ * Light only. Every text/background pair is AA (see _workspace/docs/design/spec.md).
+ */
+:root {
+  color-scheme: light;
+
+  /* Colour: paper and ink */
+  --cb-surface: #f3f6f9;       /* page backdrop around the workpaper; schedule head tint */
+  --cb-paper: #ffffff;         /* the workpaper */
+  --cb-band: #eef2f7;          /* reference rows (calibration agents) */
+  --cb-highlight: #e4ecfa;     /* the figure under discussion */
+  --cb-text: #262a31;          /* graphite */
+  --cb-muted: #59626e;         /* pencil grey: secondary text, diagnostics */
+  --cb-rule: #bfc8d2;          /* ruling between rows (decorative) */
+  --cb-rule-strong: #262a31;   /* header rule, totals, frames */
+
+  /* Colour: tickmarks (always paired with a glyph shape and text) */
+  --cb-pass: #1e4fc2;          /* blue pencil: agreed to the answer key */
+  --cb-fail: #be2a22;          /* red pencil: exception */
+  --cb-partial: #8a5300;       /* brown pencil: passed on some runs only */
+  --cb-link: #1e4fc2;          /* links are always underlined */
+  --cb-focus: #1e4fc2;
+
+  /* Type: one variable family, tabular figures */
+  --cb-font-sans: "Public Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --cb-text-xs: 0.8125rem;     /* 13px  table heads, footnotes */
+  --cb-text-sm: 0.875rem;      /* 14px  sub-labels, notes */
+  --cb-text-base: 1rem;        /* 16px  body, tables */
+  --cb-text-md: 1.125rem;      /* 18px  lede */
+  --cb-text-lg: 1.3125rem;     /* 21px  schedule titles */
+  --cb-text-xl: 1.75rem;       /* 28px  page titles on mobile */
+  --cb-text-2xl: 2.375rem;     /* 38px  page titles */
+  --cb-leading-tight: 1.15;
+  --cb-leading-snug: 1.35;
+  --cb-leading-body: 1.55;
+  --cb-weight-regular: 400;
+  --cb-weight-medium: 500;
+  --cb-weight-semibold: 650;
+  --cb-weight-bold: 750;
+
+  /* Space: 4px base */
+  --cb-space-1: 0.25rem;
+  --cb-space-2: 0.5rem;
+  --cb-space-3: 0.75rem;
+  --cb-space-4: 1rem;
+  --cb-space-5: 1.25rem;
+  --cb-space-6: 1.5rem;
+  --cb-space-8: 2rem;
+  --cb-space-10: 2.5rem;
+  --cb-space-12: 3rem;
+  --cb-space-16: 4rem;
+
+  /* Shape */
+  --cb-radius-sm: 3px;
+  --cb-radius-md: 4px;
+  --cb-border: 1px;
+  --cb-border-strong: 1.5px;
+  --cb-measure: 68ch;
+  --cb-page-max: 72.5rem;      /* 1160px workpaper */
+  --cb-target: 2.75rem;        /* 44px minimum touch target */
+}
