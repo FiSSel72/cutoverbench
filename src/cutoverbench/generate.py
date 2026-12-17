@@ -450,10 +450,13 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
         totals.setdefault(it.currency, {"D": 0, "C": 0})[it.dc] += it.amount_minor
     exceptions = {d: "ORPHAN_VENDOR" for d in orphans}
     vendor_by_key = {v.key: v for v in vendors}
+    keys_by_name: dict[str, set[str]] = {}
+    for r in lfa1:
+        keys_by_name.setdefault(normalize_name(r["NAME1"]), set()).add(lifnr_to_key[r["LIFNR"]])
     # What was actually injected, counted from the damaged extract (instances, not rates).
     injected = {
         "fuzzy_duplicates": len(lfa1) - len(vendors),
-        "false_friends": cfg.false_friend_pairs,
+        "false_friends": sum(len(keys) - 1 for keys in keys_by_name.values()),
         "country_mess": sum(r["LAND1"] != vendor_by_key[lifnr_to_key[r["LIFNR"]]].country for r in lfa1),
         "greek_vat": sum(r["STCD1"].replace(" ", "").upper().startswith("EL") for r in lfa1),
         "tcurx_shift": sum(r["WAERS"].strip().upper() in CURRDEC for r in bsik),

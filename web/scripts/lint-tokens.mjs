@@ -15,7 +15,9 @@ function walk(dir) {
       readFileSync(path, "utf8")
         .split("\n")
         .forEach((line, i) => {
-          if (RAW.test(line) && !/href=|id=|`#|"#\$\{|\/#/.test(line)) problems.push(`${path}:${i + 1}: ${line.trim()}`);
+          // drop link targets and ids ("#greek_vat", `/defects/#${key}`) so only real colour values are tested
+          const rest = line.replace(/(?:href|id)=(?:"[^"]*"|\{`[^`]*`\}|\{[^}]*\})/g, "");
+          if (RAW.test(rest)) problems.push(`${path}:${i + 1}: ${line.trim()}`);
         });
     }
   }

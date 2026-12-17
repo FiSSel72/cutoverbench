@@ -16,6 +16,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from . import catalog
+from .build import task_fingerprint
 from .showcase import SHOWCASE, build_showcase
 
 SCHEMA_VERSION = 1
@@ -77,6 +78,15 @@ def _error(exc) -> dict | None:
     return {"type": "Error", "message": scrub(str(exc))}
 
 
+def _cost(agent_result: dict) -> float | None:
+    """Harbor reports 0.0 when no price is known (self-hosted models, unpriced APIs): that is "not priced", not free."""
+    cost = agent_result.get("cost_usd")
+    usage = agent_result.get("model_usage") or {}
+    if cost == 0 and all((u or {}).get("cost_usd") is None for u in usage.values()):
+        return None
+    return cost
+
+
 def _binary(v) -> int | None:
     return None if v is None else int(bool(v))
 
@@ -104,14 +114,15 @@ def _run_record(result_path: Path) -> dict:
         "reward": _binary(rewards.get("reward")) if rewards else None,
         "checks": {c: _binary(rewards.get(c)) for c in catalog.CHECK_ORDER},
         "metrics": {m: _share(rewards.get(m)) for m in METRIC_KEYS},
-        "cost_usd": ar.get("cost_usd"),
+        "cost_usd": _cost(ar),
         "tokens_in": ar.get("n_input_tokens"),
         "tokens_out": ar.get("n_output_tokens"),
         "duration_sec": _seconds(r),
         "agent_sec": _seconds(r.get("agent_execution")),
         "started_at": r.get("started_at"),
         "task_checksum": r.get("task_checksum"),
-        "error": _error(r.get("exception_info")),
+        "error": _error(r.get("exception_info"))
+        or (None if rewards else {"type": "NoVerifierResult", "message": None}),
     }
 
 
@@ -161,8 +172,23 @@ def _version() -> str:
         return "0.0.0"
 
 
+def _selftest(path: Path | None, task_dirs: list[Path]) -> dict | None:
+    """The self-test summary, only if it was made on this exact task build."""
+    if path is None:
+        return None
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    builds = summary.pop("builds", None)
+    expected = {d.name: task_fingerprint(d) for d in task_dirs}
+    if builds != expected:
+        raise ExportError(
+            f"{path} was not made on the tasks in this --tasks folder; rerun scripts/selftest.py --json"
+        )
+    return summary
+
+
 def export(jobs_dir: Path, tasks_dir: Path, out: Path, selftest: Path | None = None) -> dict:
-    tasks = [_task_record(d) for d in sorted(tasks_dir.iterdir()) if (d / "tests" / "truth.json").is_file()]
+    task_dirs = [d for d in sorted(tasks_dir.iterdir()) if (d / "tests" / "truth.json").is_file()]
+    tasks = [_task_record(d) for d in task_dirs]
     runs = sorted(
         (_run_record(p) for p in jobs_dir.glob("*/*/result.json")),
         key=lambda x: (x["task"], x["agent_key"], x["started_at"] or "", x["id"]),
@@ -180,7 +206,7 @@ def export(jobs_dir: Path, tasks_dir: Path, out: Path, selftest: Path | None = N
         "tasks": tasks,
         "runs": runs,
         "showcase": build_showcase(SHOWCASE),
-        "selftest": json.loads(selftest.read_text(encoding="utf-8")) if selftest else None,
+        "selftest": _selftest(selftest, task_dirs),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

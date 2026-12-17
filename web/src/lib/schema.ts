@@ -3,7 +3,7 @@
  * first imported, so a malformed or inconsistent export fails `next build`
  * with the JSON path of the first problem.
  */
-import type { Footing, Results } from "./types";
+import type { Footing, Results, SelfTest } from "./types";
 
 export const SUPPORTED_SCHEMA = 1;
 
@@ -89,7 +89,7 @@ function footing(v: unknown, path: string): Footing {
       key: str(o.key, `${p}.key`),
       label: str(o.label, `${p}.label`),
       value: num(o.value, `${p}.value`),
-      sign: oneOf(String(o.sign), ["1", "-1"] as const, `${p}.sign`) === "1" ? (1 as const) : (-1 as const),
+      sign: (o.sign === 1 || o.sign === -1 ? o.sign : fail(`${p}.sign`, "expected 1 or -1")) as 1 | -1,
       source: oneOf(o.source, ["extract", "answer_key"] as const, `${p}.source`),
     };
   });
@@ -98,6 +98,25 @@ function footing(v: unknown, path: string): Footing {
   const sum = lines.reduce((s, l) => s + l.sign * l.value, 0);
   if (sum !== total.value) fail(`${path}.total`, `lines add up to ${sum}, total says ${total.value}`);
   return { key: str(f.key, `${path}.key`), label: str(f.label, `${path}.label`), lines, total };
+}
+
+function parseSelfTest(v: unknown): SelfTest {
+  const st = obj(v, "$.selftest");
+  const repeats = num(st.repeats, "$.selftest.repeats");
+  const rows = arr(st.rows, "$.selftest.rows").map((r, i) => {
+    const p = `$.selftest.rows[${i}]`;
+    const o = obj(r, p);
+    const expected = binaryOrNull(o.expected, `${p}.expected`) ?? fail(`${p}.expected`, "expected 0 or 1");
+    const rewards = arr(o.rewards, `${p}.rewards`).map((x, j) => binaryOrNull(x, `${p}.rewards[${j}]`) ?? fail(`${p}.rewards[${j}]`, "expected 0 or 1"));
+    const cp = obj(o.checks_passed, `${p}.checks_passed`);
+    const min = num(cp.min, `${p}.checks_passed.min`);
+    const max = num(cp.max, `${p}.checks_passed.max`);
+    if (min < 0 || max > 1 || min > max) fail(`${p}.checks_passed`, "expected 0 ≤ min ≤ max ≤ 1");
+    if (typeof o.passed !== "boolean") fail(`${p}.passed`, "expected true or false");
+    if (o.passed !== rewards.every((x) => x === expected)) fail(`${p}.passed`, "disagrees with rewards and expected");
+    return { strategy: str(o.strategy, `${p}.strategy`), expected, rewards, tasks: num(o.tasks, `${p}.tasks`), passed: o.passed, checks_passed: { min, max } };
+  });
+  return { repeats, rows };
 }
 
 export function parseResults(raw: unknown): Results {
@@ -185,7 +204,8 @@ export function parseResults(raw: unknown): Results {
       note: strOrNull(o.note, `${p}.note`),
     };
   });
-  const agentKeys = unique(agents.map((a) => a.key), "$.agents");
+  unique(agents.map((a) => a.key), "$.agents");
+  const agentByKey = new Map(agents.map((a) => [a.key, a]));
   if (!agents.some((a) => a.calibration_role === "ceiling")) fail("$.agents", "needs a calibration agent with role ceiling");
 
   // tasks
@@ -216,7 +236,10 @@ export function parseResults(raw: unknown): Results {
     const o = obj(r, p);
     const task = taskById.get(str(o.task, `${p}.task`)) ?? fail(`${p}.task`, `unknown task "${String(o.task)}"`);
     const agent_key = str(o.agent_key, `${p}.agent_key`);
-    if (!agentKeys.has(agent_key)) fail(`${p}.agent_key`, `unknown agent "${agent_key}"`);
+    const agentRecord = agentByKey.get(agent_key) ?? fail(`${p}.agent_key`, `unknown agent "${agent_key}"`);
+    if (o.agent !== agentRecord.agent || o.model !== agentRecord.model) {
+      fail(`${p}.agent`, `agent and model differ from agent "${agent_key}"`);
+    }
     const familyChecks = familyByKey.get(task.family)!.checks;
     const co = obj(o.checks, `${p}.checks`);
     const got = Object.keys(co).sort().join(",");
@@ -266,8 +289,7 @@ export function parseResults(raw: unknown): Results {
   for (const k of ["duplicate", "tcurx_item", "german_item", "orphan", "examples"]) obj(sc[k], `$.showcase.${k}`);
   for (const k of ["false_friends", "bad_countries"]) arr(sc[k], `$.showcase.${k}`);
 
-  const st = root.selftest === null ? null : obj(root.selftest, "$.selftest");
-  if (st) arr(st.rows, "$.selftest.rows");
+  const selftest = root.selftest === null ? null : parseSelfTest(root.selftest);
 
   return {
     schema_version: 1,
@@ -279,6 +301,6 @@ export function parseResults(raw: unknown): Results {
     tasks,
     runs,
     showcase: root.showcase as Results["showcase"],
-    selftest: root.selftest as Results["selftest"],
+    selftest,
   };
 }

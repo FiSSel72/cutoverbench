@@ -3,6 +3,7 @@
 import pytest
 
 from cutoverbench.generate import TIERS, generate
+from cutoverbench.rules import normalize_name
 
 
 @pytest.mark.parametrize("tier", sorted(TIERS))
@@ -71,6 +72,29 @@ def test_injected_counts_match_what_is_visible_in_the_extract(tier, seed):
         k for k in keys if len({r["BUKRS"] for r in legacy["BSIK"] if (r["GJAHR"], r["BELNR"]) == k}) > 1
     }
     assert inj["belnr_collisions"] == len(reused)
+    # vendor-side defects, counted against the answer key's partner for each record
+    partner = {lifnr: truth["vendors"][key] for lifnr, key in truth["lifnr_to_vendor"].items()}
+    by_name: dict[str, set[str]] = {}
+    for r in legacy["LFA1"]:
+        by_name.setdefault(normalize_name(r["NAME1"]), set()).add(truth["lifnr_to_vendor"][r["LIFNR"]])
+    assert inj["false_friends"] == sum(len(k) - 1 for k in by_name.values()) == TIERS[tier].false_friend_pairs
+    assert inj["country_mess"] == sum(r["LAND1"] != partner[r["LIFNR"]]["country"] for r in legacy["LFA1"])
+    assert inj["greek_vat"] == sum(
+        r["STCD1"].replace(" ", "").upper().startswith("EL") for r in legacy["LFA1"]
+    )
+    assert inj["german_numbers"] == sum("," in r["WRBTR"] for r in legacy["BSIK"]) == len(legacy["BSIK"])
+    assert set(inj) == {
+        "fuzzy_duplicates",
+        "false_friends",
+        "country_mess",
+        "greek_vat",
+        "tcurx_shift",
+        "german_numbers",
+        "extract_duplicates",
+        "belnr_collisions",
+        "orphans",
+        "initial_dates",
+    }
 
 
 def test_easy_tier_injects_none_of_the_harder_defects():

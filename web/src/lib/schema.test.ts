@@ -59,3 +59,17 @@ describe("parseResults", () => {
   it("needs a ceiling calibration agent", () =>
     rejects((d) => (d.agents = d.agents.filter((a: any) => a.calibration_role !== "ceiling")), "$.agents"));
 });
+
+describe("parseResults, stricter checks", () => {
+  it("rejects a footing sign given as a string", () =>
+    rejects((d) => (d.tasks[0].footings[0].lines[0].sign = "1"), "$.tasks[0].footings[0].lines[0].sign"));
+
+  it("rejects a run whose model differs from its agent record", () =>
+    rejects((d) => (d.runs[0].model = "some-model"), "$.runs[0].agent"));
+
+  it("rejects a self-test row whose verdict disagrees with its rewards", () =>
+    rejects((d) => (d.selftest.rows[0].passed = !d.selftest.rows[0].passed), "$.selftest.rows[0].passed"));
+
+  it("rejects a self-test range outside 0..1", () =>
+    rejects((d) => (d.selftest.rows[0].checks_passed.max = 2), "$.selftest.rows[0].checks_passed"));
+});

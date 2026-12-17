@@ -156,3 +156,129 @@ def test_leak_check_catches_a_local_path(task_dir, tmp_path):
     data["runs"][0]["job"] = "C:\\Users\\someone\\jobs"
     out.write_text(json.dumps(data), encoding="utf-8")
     assert "local path" in _check_export(out, task_dir.parent).stdout
+
+
+MODEL_TRIAL = {
+    **TRIAL,
+    "id": "00000000-0000-0000-0000-000000000010",
+    "trial_name": "ap-vendor-cutover-easy-11__vllm",
+    "config": {"agent": {"name": "mini-swe-agent", "model_name": "vllm/qwen3-8b-awq"}},
+    "agent_info": {"name": "mini-swe-agent", "version": "2.4.6", "model_info": {"name": "qwen3-8b-awq"}},
+    "agent_result": {
+        "cost_usd": 0.0,
+        "n_input_tokens": 196531,
+        "n_output_tokens": 6511,
+        "model_usage": {"openai/qwen3-8b-awq": {"cost_usd": None}},
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0,
+            "checks_passed": 0.2222,
+            **dict.fromkeys(catalog.CHECK_ORDER, 0),
+            "schema": 1,
+        }
+    },
+}
+
+
+def test_a_model_run_is_a_compared_agent_and_unpriced_cost_is_not_zero(task_dir, tmp_path):
+    data = export(_jobs(tmp_path, TRIAL, MODEL_TRIAL), task_dir.parent, tmp_path / "r.json")
+    run = next(r for r in data["runs"] if r["agent"] == "mini-swe-agent")
+    assert run["agent_key"] == "mini-swe-agent--qwen3-8b-awq"
+    assert run["cost_usd"] is None  # Harbor's 0.0 means "no price known", not free
+    assert (run["tokens_in"], run["tokens_out"]) == (196531, 6511)
+    agent = next(a for a in data["agents"] if a["key"] == run["agent_key"])
+    assert agent["role"] == "compared" and agent["calibration_role"] is None
+
+
+def test_a_priced_run_keeps_its_cost(task_dir, tmp_path):
+    priced = {
+        **MODEL_TRIAL,
+        "agent_result": {
+            **MODEL_TRIAL["agent_result"],
+            "cost_usd": 0.42,
+            "model_usage": {"m": {"cost_usd": 0.42}},
+        },
+    }
+    data = export(_jobs(tmp_path, priced), task_dir.parent, tmp_path / "r.json")
+    assert data["runs"][0]["cost_usd"] == 0.42
+
+
+def test_a_run_with_no_verifier_result_and_no_exception_is_named(task_dir, tmp_path):
+    silent = {**TRIAL, "verifier_result": None, "exception_info": None}
+    data = export(_jobs(tmp_path, silent), task_dir.parent, tmp_path / "r.json")
+    assert data["runs"][0]["reward"] is None
+    assert data["runs"][0]["error"] == {"type": "NoVerifierResult", "message": None}
+
+
+def test_jobs_on_different_harbor_versions_are_refused(task_dir, tmp_path):
+    jobs = _jobs(tmp_path, TRIAL)
+    other = jobs / "job2" / "trial0"
+    other.mkdir(parents=True)
+    (other / "result.json").write_text(json.dumps({**TRIAL, "id": "x2"}), encoding="utf-8")
+    (jobs / "job" / "lock.json").write_text(json.dumps({"harbor": {"version": "0.28.0"}}), encoding="utf-8")
+    (jobs / "job2" / "lock.json").write_text(json.dumps({"harbor": {"version": "0.29.0"}}), encoding="utf-8")
+    with pytest.raises(ExportError, match="different Harbor versions"):
+        export(jobs, task_dir.parent, tmp_path / "r.json")
+
+
+def _selftest_file(tmp: Path, builds: dict) -> Path:
+    p = tmp / "selftest.json"
+    p.write_text(json.dumps({"repeats": 1, "builds": builds, "rows": []}), encoding="utf-8")
+    return p
+
+
+def test_selftest_summary_must_come_from_the_same_task_build(task_dir, tmp_path):
+    from cutoverbench.build import task_fingerprint
+
+    good = _selftest_file(tmp_path, {task_dir.name: task_fingerprint(task_dir)})
+    data = export(_jobs(tmp_path, TRIAL), task_dir.parent, tmp_path / "r.json", good)
+    assert data["selftest"] == {"repeats": 1, "rows": []}  # build hashes are checked, never published
+    stale = _selftest_file(tmp_path, {task_dir.name: "0" * 64})
+    with pytest.raises(ExportError, match="rerun scripts/selftest.py"):
+        export(_jobs(tmp_path / "b", TRIAL), task_dir.parent, tmp_path / "r.json", stale)
+
+
+def _planted(task_dir: Path, tmp_path: Path, mutate) -> subprocess.CompletedProcess:
+    out = tmp_path / "r.json"
+    data = export(_jobs(tmp_path, TRIAL, MODEL_TRIAL), task_dir.parent, out)
+    mutate(data)
+    out.write_text(json.dumps(data), encoding="utf-8")
+    return _check_export(out, task_dir.parent)
+
+
+def test_leak_check_ignores_run_numbers_that_happen_to_equal_an_amount(task_dir, truth, tmp_path):
+    amount = next(i["amount_minor"] for i in truth["items"].values() if i["amount_minor"] >= 1000)
+
+    def same_as_amount(d):
+        d["runs"][0]["tokens_in"] = amount
+        d["runs"][0]["duration_sec"] = float(amount)
+
+    assert _planted(task_dir, tmp_path, same_as_amount).returncode == 0
+
+
+def test_leak_check_catches_an_amount_inside_a_string(task_dir, truth, tmp_path):
+    amount = next(i["amount_minor"] for i in truth["items"].values() if i["amount_minor"] >= 1000)
+    r = _planted(
+        task_dir, tmp_path, lambda d: d["runs"][0].update(error={"type": "E", "message": f"total {amount}"})
+    )
+    assert r.returncode == 1 and "answer-key values" in r.stdout
+
+
+@pytest.mark.parametrize(
+    ("planted", "label"),
+    [
+        ("served from http://host.docker.internal:8000/v1", "URL"),
+        ("could not reach localhost", "host name"),
+        ("upstream 192.168.1.20 refused", "private IP address"),
+        ("set VLLM_API_KEY first", "API-key variable name"),
+    ],
+)
+def test_leak_check_catches_urls_hosts_and_key_names(task_dir, tmp_path, planted, label):
+    r = _planted(task_dir, tmp_path, lambda d: d["runs"][1].update(error={"type": "E", "message": planted}))
+    assert r.returncode == 1 and label in r.stdout
+
+
+def test_leak_check_refuses_keys_outside_the_allowlist(task_dir, tmp_path):
+    r = _planted(task_dir, tmp_path, lambda d: d["runs"][0].update(base_url="x"))
+    assert r.returncode == 1 and "not on the allowlist" in r.stdout and "base_url" in r.stdout

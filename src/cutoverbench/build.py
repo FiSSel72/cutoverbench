@@ -5,6 +5,7 @@ python -m cutoverbench build --out tasks
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 from pathlib import Path
 
@@ -16,6 +17,22 @@ HIDDEN_SEED_OFFSET = 1_000_003
 
 # (tier, seed) pairs that make up release 0.1
 RELEASE = [("easy", 11), ("easy", 12), ("medium", 21), ("medium", 22), ("hard", 31), ("hard", 32)]
+
+
+def task_fingerprint(task_dir: Path) -> str:
+    """Hash of everything that decides a task's grade (not task.toml, whose network
+    settings differ between local and CI builds). Ties a self-test summary to a build."""
+    h = hashlib.sha256()
+    for rel in (
+        "environment/legacy.db",
+        "tests/verify.py",
+        "tests/truth.json",
+        "tests/hidden/legacy.db",
+        "tests/hidden/truth.json",
+    ):
+        h.update(rel.encode())
+        h.update((task_dir / rel).read_bytes())
+    return h.hexdigest()
 
 
 def graded_seeds() -> set[int]:

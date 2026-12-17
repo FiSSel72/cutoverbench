@@ -27,6 +27,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from cutoverbench.build import task_fingerprint  # noqa: E402
+
 NAIVE = ROOT / "src" / "cutoverbench" / "baselines" / "naive_migrate.py"
 
 
@@ -134,7 +137,7 @@ def strategies(task: Path):
     }
 
 
-def summary(rows, repeats):
+def summary(rows, repeats, builds):
     """One row per strategy across every task: rewards seen and the range of checks passed."""
     out = {}
     for _task, n, e, g, ok, c, *_ in rows:
@@ -147,6 +150,7 @@ def summary(rows, repeats):
         row["ok"] &= ok
     return {
         "repeats": repeats,
+        "builds": builds,  # checked and dropped by cutoverbench export
         "rows": [
             {
                 "strategy": r["strategy"],
@@ -197,7 +201,11 @@ def main():
         print(f"{t:32} {n:12} {e}   {g!s:5} {'ok' if ok else 'BAD':3} {c!s:6} {ia!s:8} {dp!s:7} {dr}")
     print(f"\n{'ALL GOOD' if not failures else f'{failures} FAILURES'}")
     if a.json:
-        a.json.write_text(json.dumps(summary(rows, a.repeats), indent=1), encoding="utf-8")
+        builds = {
+            t.name: task_fingerprint(t)
+            for t in sorted(p for p in a.tasks.iterdir() if (p / "task.toml").exists())
+        }
+        a.json.write_text(json.dumps(summary(rows, a.repeats, builds), indent=1), encoding="utf-8")
     sys.exit(1 if failures else 0)
 
 
