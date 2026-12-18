@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FootingTable } from "@/components/wp/FootingTable";
 import { Legend } from "@/components/wp/Legend";
-import { Gates, LetterMark, Tag, Tick } from "@/components/wp/Marks";
+import { Gates, Tag, Tick } from "@/components/wp/Marks";
+import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { defectByKey, familyOf, results, runsOf, taskById } from "@/lib/data";
-import { secs } from "@/lib/format";
-import { agentName, checkName, tierNote } from "@/lib/labels";
+import { agentByKey, defectByKey, familyOf, results, runsOf, taskById } from "@/lib/data";
+import { pct, secs } from "@/lib/format";
+import { checkName, tierNote } from "@/lib/labels";
+import { runVerdict } from "@/lib/notes";
+import { fileRuns, leaderboard } from "@/lib/stats";
+import type { Run } from "@/lib/types";
 
 export const dynamicParams = false;
 
@@ -20,112 +25,152 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: `Task ${taskById(id)?.short ?? id}` };
 }
 
+function Result({ run }: { run: Run }) {
+  const verdict = runVerdict(results, run);
+  if (verdict.kind === "errored")
+    return (
+      <>
+        <Tick kind="error">errored</Tick> <Tag variant="fail">counted as failed</Tag>
+      </>
+    );
+  return verdict.kind === "reconciled" ? <Tick kind="pass">reconciled</Tick> : <Tick kind="fail">not reconciled</Tick>;
+}
+
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const task = taskById(id);
   if (!task) notFound();
-  const runs = runsOf({ task: id });
+  const checks = familyOf(task).checks;
+  const runs = fileRuns(leaderboard(results), runsOf({ task: id }));
+  const models = runs.filter((r) => agentByKey(r.agent_key)?.role !== "calibration").length;
   const defects = task.defects.map((k) => defectByKey(k)!);
+  const heldout = task.split === "heldout";
 
   return (
     <>
       <p className="crumb">
-        <Link href="/tasks/">Tasks</Link> / {task.short}
+        <Link href="/tasks/">All tasks</Link> / {task.tier} tier
       </p>
       <WpHead
-        code="B-1"
-        sub={task.short}
+        code={`B-${task.short.split("-").at(-1)}`}
+        sub="Task"
         fields={[
-          ["Tier", task.tier],
-          ["Split", task.split === "heldout" ? "Held-out" : "Public"],
-          ["Seed", task.seed === null ? "Not published" : String(task.seed)],
+          ["Task", task.id],
+          ["Tier, seed", heldout ? `${task.tier}, held out: seed not published` : `${task.tier}, ${task.seed}`],
           ["Currencies", task.currencies.join(" ")],
-          ["Runs", String(runs.length)],
+          ["Runs filed", models ? String(runs.length) : `${runs.length}, no model agent yet`],
         ]}
       />
-      <h1 className="wp-title">{task.id}</h1>
-      <p className="wp-lede">{tierNote(task.tier)}</p>
+      <h1 className="wp-title">Task {task.short}</h1>
+      <p className="wp-lede">
+        {tierNote(task.tier)} {defects.length} defect types are present.
+      </p>
 
       <div className="cols">
-        {task.footings.map((f) => (
-          <Section key={f.key} id={`f-${f.key}`} title={f.label} sub="Counts the answer key expects.">
-            <table className="sched">
-              <tbody>
-                {f.lines.map((l) => (
-                  <tr key={l.key}>
-                    <th scope="row">
-                      {l.label}
-                      <span className="sub">{l.source === "extract" ? "From the extract" : "From the answer key"}</span>
-                    </th>
-                    <td className="num">
-                      {l.sign < 0 ? "− " : ""}
-                      {l.value}
-                    </td>
-                  </tr>
-                ))}
-                <tr className="total">
-                  <th scope="row">{f.total.label}</th>
-                  <td className="num">
-                    {f.total.value}
-                    <LetterMark letter="F" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </Section>
-        ))}
-      </div>
-
-      <Section id="b2" sref="B-2" title="Defects in this extract" sub="Counted by the generator when it damaged the extract.">
-        <ul className="proc">
-          {defects.map((d) => (
-            <li key={d.key}>
-              <Link href={`/defects/#${d.key}`}>{d.label}</Link>
-              <span className="sub">Targeted by {d.checks.map(checkName).join(", ")}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="b3" sref="B-3" title="Runs" sub="Every run of every agent on this task, errored runs included.">
-        {runs.length === 0 ? (
-          <div className="sched-empty">
-            <b>No runs yet</b>Run an agent with Harbor, then export the results.
+        <Section id="b1" sref="B-1" title="Counts the answer key expects" sub="Counts only. The answer key itself never leaves the verifier.">
+          <div className="stack-tables">
+            {task.footings.map((f) => (
+              <FootingTable key={f.key} footing={f} caption={f.label} />
+            ))}
           </div>
-        ) : (
-          <table className="sched stack">
+        </Section>
+
+        <Section id="b2" sref="B-2" title="Defects in this extract" sub="With the checks that catch each one, in verifier order.">
+          <table className="sched">
             <thead>
               <tr>
-                <th scope="col">Agent</th>
-                <th scope="col">Result</th>
-                <th scope="col">Checks</th>
-                <th scope="col" className="num">Time</th>
+                <th scope="col">Defect</th>
+                <th scope="col">Caught by</th>
               </tr>
             </thead>
             <tbody>
-              {runs.map((r) => (
-                <tr key={r.id}>
+              {defects.map((d) => (
+                <tr key={d.key}>
                   <th scope="row">
-                    <Link href={`/runs/${r.id}/`}>{agentName(r.agent_key)}</Link>
+                    <Link href={`/defects/#${d.key}`}>{d.label}</Link>
                   </th>
-                  <td data-label="Result">
-                    {r.reward === null ? (
-                      <Tick kind="error">errored</Tick>
-                    ) : r.reward === 1 ? (
-                      <Tick kind="pass">reconciled</Tick>
-                    ) : (
-                      <Tick kind="fail">not reconciled</Tick>
-                    )}
-                    {r.error && <Tag variant="fail">{r.error.type}</Tag>}
+                  <td>
+                    {checks
+                      .filter((c) => d.checks.includes(c))
+                      .map(checkName)
+                      .join(", ")}
                   </td>
-                  <td data-label="Checks">
-                    <Gates checks={familyOf(task).checks.map((c) => r.checks[c])} />
-                  </td>
-                  <td className="num" data-label="Time">{secs(r.duration_sec)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </Section>
+      </div>
+
+      <Section
+        id="b3"
+        sref="B-3"
+        title="Runs filed"
+        sub={
+          runs.length === 0
+            ? undefined
+            : `${runs.length} run${runs.length === 1 ? "" : "s"}${
+                models ? "" : ", all calibration agents. A model agent's runs will be listed above these"
+              }. Errored runs count as failed.`
+        }
+      >
+        {runs.length === 0 ? (
+          <div className="sched-empty">
+            <b>No runs yet.</b> Run an agent on this task with Harbor, then export the results.
+          </div>
+        ) : (
+          <ScrollRegion label="Runs" sticky>
+            <table className="sched stack">
+              <thead>
+                <tr>
+                  <th scope="col">Agent</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Checks</th>
+                  <th scope="col" className="num diag-start">
+                    Open items correct
+                  </th>
+                  <th scope="col" className="num">
+                    Unseen extract
+                  </th>
+                  <th scope="col" className="num">
+                    Time
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {runs.map((r) => {
+                  const agent = agentByKey(r.agent_key);
+                  const passed = checks.filter((c) => r.checks[c] === 1).length;
+                  return (
+                    <tr key={r.id} className={agent?.role === "calibration" ? "ref" : undefined}>
+                      <th scope="row">
+                        <Link href={`/runs/${r.id}/`}>{agent?.display_name ?? r.agent}</Link>
+                        <span className="sub">
+                          trial {r.trial.split("__").at(-1)}
+                          {agent?.role === "calibration" && ", calibration"}
+                        </span>
+                      </th>
+                      <td data-label="Result">
+                        <Result run={r} />
+                      </td>
+                      <td data-label="Checks">
+                        <Gates checks={checks.map((c) => r.checks[c])} /> {passed}/{checks.length}
+                      </td>
+                      <td className="num diag diag-start" data-label="Open items correct">
+                        {pct(r.metrics.item_accuracy, 1)}
+                      </td>
+                      <td className="num diag" data-label="Unseen extract">
+                        {pct(r.metrics["hidden.item_accuracy"], 1)}
+                      </td>
+                      <td className="num diag" data-label="Time">
+                        {secs(r.duration_sec)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ScrollRegion>
         )}
       </Section>
 

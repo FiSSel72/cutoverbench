@@ -179,3 +179,23 @@ export function leaderboardRows(board: Leaderboard): AgentSummary[] {
 export function splitRanked<T>(ranked: T[], limit = 20, top = 10): { visible: T[]; more: T[] } {
   return ranked.length > limit ? { visible: ranked.slice(0, top), more: ranked.slice(top) } : { visible: ranked, more: [] };
 }
+
+/**
+ * Runs in the order the site files them: compared agents by rank, then the calibration
+ * agents (ceiling, partial effort, floor), then any agent outside the board by name;
+ * within an agent, by start time, then id.
+ */
+export function fileRuns(board: Leaderboard, runs: Run[]): Run[] {
+  const order = [...board.ranked, ...board.ceiling, ...board.below].map((r) => r.agent.key);
+  const rank = (key: string) => {
+    const i = order.indexOf(key);
+    return i === -1 ? order.length : i;
+  };
+  return [...runs].sort(
+    (a, b) =>
+      rank(a.agent_key) - rank(b.agent_key) ||
+      byName(a.agent_key, b.agent_key) ||
+      byName(a.started_at ?? "", b.started_at ?? "") ||
+      byName(a.id, b.id),
+  );
+}

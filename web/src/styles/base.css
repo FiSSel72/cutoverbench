@@ -81,6 +81,7 @@ code {
 .wp-section.exhibit { margin-top: 0; }
 .wp-sub.after { margin-top: var(--cb-space-2); }
 .cols.footings { margin-top: var(--cb-space-6); }
+.stack-tables { display: grid; gap: var(--cb-space-4); }
 .wp-h { font-size: var(--cb-text-lg); font-weight: var(--cb-weight-bold); margin: 0 0 var(--cb-space-1); line-height: var(--cb-leading-snug); }
 .wp-sref { color: var(--cb-pass); font-weight: 800; margin-right: var(--cb-space-2); }
 .wp-sub { color: var(--cb-muted); font-size: var(--cb-text-sm); margin: 0 0 var(--cb-space-3); }
@@ -100,6 +101,8 @@ code {
 .sched { width: 100%; border-collapse: collapse; font-size: var(--cb-text-sm); }
 .sched-caption { caption-side: top; text-align: left; }
 .more { font: inherit; color: var(--cb-link); background: none; border: 0; padding: 0; min-height: 2.75rem; text-decoration: underline; cursor: pointer; }
+.runs-by-agent { list-style: none; margin: 0; padding: 0; }
+.runs-by-agent li { white-space: nowrap; }
 .sched th, .sched td { padding: var(--cb-space-2) var(--cb-space-3); text-align: left; vertical-align: top; border-bottom: var(--cb-border) solid var(--cb-rule); }
 .sched thead th { font-size: var(--cb-text-xs); font-weight: var(--cb-weight-semibold); color: var(--cb-muted); border-bottom: 2px solid var(--cb-rule-strong); vertical-align: bottom; }
 .sched th[scope="row"] { font-weight: var(--cb-weight-semibold); }
@@ -165,7 +168,7 @@ code {
 .becomes dd { margin: 0; font-weight: var(--cb-weight-semibold); }
 
 /* ---------- key/value list ---------- */
-.kv { width: 100%; border-collapse: collapse; font-size: var(--cb-text-sm); }
+.kv { width: 100%; max-width: 34rem; border-collapse: collapse; font-size: var(--cb-text-sm); }
 .kv td { padding: var(--cb-space-2) 0; border-bottom: var(--cb-border) solid var(--cb-rule); }
 .kv td + td { text-align: right; white-space: nowrap; padding-left: var(--cb-space-3); }
 
@@ -174,6 +177,7 @@ code {
 .verdict b { display: block; color: var(--cb-fail); font-size: var(--cb-text-lg); }
 .verdict--pass { border-color: var(--cb-pass); }
 .verdict--pass b { color: var(--cb-pass); }
+.verdict .verdict-error { display: block; margin-top: var(--cb-space-1); color: var(--cb-muted); font-size: var(--cb-text-sm); overflow-wrap: anywhere; }
 
 /* ---------- legend ---------- */
 .legend { margin-top: var(--cb-space-10); border-top: 2px solid var(--cb-rule-strong); padding-top: var(--cb-space-3); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--cb-space-3) var(--cb-space-8); }

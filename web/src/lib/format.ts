@@ -77,3 +77,8 @@ export function allTrialsHeader(cells: AllTrialsPass[]): string {
 export function amountText(minor: number, decimals: number): string {
   return (minor / 10 ** decimals).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
+
+/** "A", "A and B", "A, B and C". */
+export function listText(xs: string[]): string {
+  return xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+}

@@ -1,5 +1,6 @@
 /** Run verdicts and failed-check notes (architecture §5). Pure; the words are here so they are tested. */
 import { isErrored } from "./stats";
+import { listText } from "./format";
 import type { Results, Run } from "./types";
 
 export type Verdict =
@@ -53,4 +54,22 @@ export function checkNote(results: Results, run: Run, check: string): { targets:
     sentences.push(`${label}: ${share(value)}.`);
   }
   return { targets, metric: sentences.length ? sentences.join(" ") : null };
+}
+
+/**
+ * The run page's lede: which checks passed, failed or never ran, in verifier order.
+ * Built from the run's check results only, never from what the agent might have meant.
+ */
+export function runLede(results: Results, run: Run): string {
+  const label = (key: string) => results.catalog.checks.find((c) => c.key === key)?.label ?? key;
+  const checks = familyChecks(results, run);
+  const groups: [string, string[]][] = [
+    ["Passed", checks.filter((c) => run.checks[c] === 1)],
+    ["Failed", checks.filter((c) => run.checks[c] === 0)],
+    ["Not run", checks.filter((c) => run.checks[c] !== 0 && run.checks[c] !== 1)],
+  ];
+  return groups
+    .filter(([, keys]) => keys.length > 0)
+    .map(([head, keys]) => `${head}: ${listText(keys.map(label))}.`)
+    .join(" ");
 }

@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Legend } from "@/components/wp/Legend";
-import { Tag, Tick } from "@/components/wp/Marks";
+import { Tick } from "@/components/wp/Marks";
+import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { agentByKey, familyOf, results, runById, taskById } from "@/lib/data";
+import { agentByKey, defectByKey, familyOf, results, runById, taskById } from "@/lib/data";
 import { costText, pct, secs } from "@/lib/format";
 import { agentName, checkDetail, checkName } from "@/lib/labels";
-import { runVerdict } from "@/lib/notes";
+import { checkNote, runLede, runVerdict, type Verdict } from "@/lib/notes";
+import type { Run } from "@/lib/types";
 
 export const dynamicParams = false;
 
@@ -20,6 +22,49 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const run = runById(id);
   return { title: run ? `${agentName(run.agent_key)} on ${taskById(run.task)?.short}` : "Run" };
+}
+
+function verdictTitle(v: Verdict): string {
+  if (v.kind === "reconciled") return `Reconciled: all ${v.total} checks agreed`;
+  if (v.kind === "errored") return "Not reconciled: the run errored";
+  return `Not reconciled: ${v.failed} of ${v.total} checks failed`;
+}
+
+/** The line under the title: says what the title does not. */
+function verdictBody(v: Verdict): string {
+  if (v.kind === "reconciled") return "Every check agreed to the hidden answer key.";
+  if (v.kind === "errored") return v.text;
+  return `${v.total - v.failed} of ${v.total} checks agreed to the answer key.`;
+}
+
+function Mark({ value, errored }: { value: number | null | undefined; errored: boolean }) {
+  if (value === 1) return <Tick kind="pass">agreed</Tick>;
+  if (value === 0) return <Tick kind="fail">exception</Tick>;
+  return <Tick kind={errored ? "error" : "none"}>not run</Tick>;
+}
+
+function Note({ run, check }: { run: Run; check: string }) {
+  const note = checkNote(results, run, check);
+  if (!note) return <>No exception.</>;
+  const targets = note.targets.map((k) => defectByKey(k)!);
+  if (targets.length === 0 && !note.metric) return <>No defect in this task targets this check.</>;
+  return (
+    <>
+      {targets.length > 0 && (
+        <>
+          Targets in this task:{" "}
+          {targets.map((d, i) => (
+            <span key={d.key}>
+              {i > 0 && ", "}
+              <Link href={`/defects/#${d.key}`}>{d.label}</Link>
+            </span>
+          ))}
+          .{" "}
+        </>
+      )}
+      {note.metric}
+    </>
+  );
 }
 
 function KeyValue({ rows }: { rows: [string, string][] }) {
@@ -45,95 +90,84 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   const agent = agentByKey(run.agent_key);
   const checks = familyOf(task).checks;
   const verdict = runVerdict(results, run);
-  const reconciled = verdict.kind === "reconciled";
+  const errored = verdict.kind === "errored";
+  const calibration = agent?.role === "calibration";
+  const tokens = run.tokens_in == null ? "not reported" : `${run.tokens_in.toLocaleString("en-US")} / ${(run.tokens_out ?? 0).toLocaleString("en-US")}`;
 
   return (
     <>
       <p className="crumb">
-        <Link href="/tasks/">Tasks</Link> / <Link href={`/tasks/${task.id}/`}>{task.short}</Link> / run
+        <Link href={`/tasks/${task.id}/`}>Task {task.short}</Link> / run {run.id.slice(0, 8)}
       </p>
       <WpHead
-        code="C"
+        code={`C-${run.id.slice(0, 4)}`}
         sub="Run"
         fields={[
-          ["Agent", agent?.display_name ?? run.agent],
-          ["Task", task.short],
+          ["Agent", `${agent?.display_name ?? run.agent}${calibration ? ", calibration" : ""}`],
+          ["Task", <Link key="t" href={`/tasks/${task.id}/`}>{task.short}</Link>],
           ["Harbor trial", run.trial],
-          ["Started", run.started_at?.slice(0, 16).replace("T", " ") ?? "n/a"],
+          [
+            "Time and cost",
+            `${secs(run.duration_sec)} wall, ${secs(run.agent_sec)} agent, ${agent ? costText(run.cost_usd, agent) : "cost n/a"}`,
+          ],
         ]}
       />
       <h1 className="wp-title">
-        {agentName(run.agent_key)} on {task.short}
+        {agent?.display_name ?? run.agent} on task {task.short}
       </h1>
-      {agent?.role === "calibration" && (
-        <p className="wp-sub">
-          <Tag variant="ref">calibration agent</Tag> {agent.note}
-        </p>
-      )}
-      <div className={reconciled ? "verdict verdict--pass" : "verdict"}>
-        <b>{verdict.kind === "errored" ? "Errored: counted as not reconciled" : reconciled ? "Reconciled" : "Not reconciled"}</b>
-        {verdict.text}
-        {run.error && (
-          <>
-            <br />
-            <span className="wp-note">
-              {run.error.type}
-              {run.error.message && `: ${run.error.message}`}
-            </span>
-          </>
+      <div className={verdict.kind === "reconciled" ? "verdict verdict--pass" : "verdict"} role="status">
+        <b>{verdictTitle(verdict)}</b> {verdictBody(verdict)}
+        {run.error?.message && (
+          <span className="verdict-error">
+            {run.error.type}: {run.error.message}
+          </span>
         )}
       </div>
+      <p className="wp-lede">
+        {runLede(results, run)}
+        {calibration && agent?.note && ` It is a calibration agent: ${agent.note}`}
+      </p>
 
-      <div className="cols">
-        <Section id="c1" sref="C-1" title="Checks" sub="In the order the verifier runs them.">
-          <table className="sched">
+      <Section id="c1" sref="C-1" title="Checks, in the order the verifier runs them">
+        <ScrollRegion label="Checks">
+          <table className="sched stack">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Mark</th>
+                <th scope="col">Note for this run</th>
+              </tr>
+            </thead>
             <tbody>
-              {checks.map((c) => {
-                const v = run.checks[c];
-                return (
-                  <tr key={c}>
-                    <th scope="row">
-                      {checkName(c)}
-                      <span className="sub">{checkDetail(c)}</span>
-                    </th>
-                    <td className="num">
-                      {v === 1 ? (
-                        <Tick kind="pass">passed</Tick>
-                      ) : v === 0 ? (
-                        <Tick kind="fail">failed</Tick>
-                      ) : (
-                        <Tick kind="none">not run</Tick>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+              {checks.map((c) => (
+                <tr key={c}>
+                  <th scope="row">
+                    {checkName(c)}
+                    <span className="sub">{checkDetail(c)}</span>
+                  </th>
+                  <td data-label="Mark">
+                    <Mark value={run.checks[c]} errored={errored} />
+                  </td>
+                  <td className="wp-note span-all" data-label="Note">
+                    <Note run={run} check={c} />
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
-        </Section>
-        <div>
-          <Section id="c2" sref="C-2" title="Diagnostics" sub="Partial credit. These never change the result.">
-            <KeyValue
-              rows={[
-                ["Merged pairs that are real duplicates", pct(run.metrics.dedup_pair_precision, 1)],
-                ["Real duplicate pairs that were merged", pct(run.metrics.dedup_pair_recall, 1)],
-                ["Open items correct", pct(run.metrics.item_accuracy, 1)],
-                ["Open items correct on the unseen extract", pct(run.metrics["hidden.item_accuracy"], 1)],
-              ]}
-            />
-          </Section>
-          <Section id="c3" title="Usage">
-            <KeyValue
-              rows={[
-                ["Total time", secs(run.duration_sec)],
-                ["Agent working time", secs(run.agent_sec)],
-                ["Model cost", agent ? costText(run.cost_usd, agent) : "n/a"],
-                ["Tokens in / out", run.tokens_in == null ? "none" : `${run.tokens_in} / ${run.tokens_out ?? 0}`],
-              ]}
-            />
-          </Section>
-        </div>
-      </div>
+        </ScrollRegion>
+      </Section>
+
+      <Section id="c2" sref="C-2" title="Diagnostics" sub="Partial-credit numbers. They explain the exceptions; they never change the result.">
+        <KeyValue
+          rows={[
+            ...results.catalog.metrics
+              .filter((m) => m.key !== "checks_passed")
+              .map((m): [string, string] => [m.label, pct(run.metrics[m.key], 1)]),
+            ["Tokens in / out", agent?.model ? tokens : "not applicable (scripted agent)"],
+          ]}
+        />
+      </Section>
 
       <Legend />
     </>
