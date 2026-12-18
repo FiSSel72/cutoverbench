@@ -18,6 +18,8 @@ where = ["src"]
 
 [project.optional-dependencies]
 dev = ["ruff>=0.8", "pytest>=8"]
+# the Harbor contract tests (task.toml, job config, task digest) need the Harbor line we run on
+harbor = ["harbor==0.28.0"]
 
 [tool.ruff]
 line-length = 110

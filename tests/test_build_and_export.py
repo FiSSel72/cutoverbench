@@ -284,3 +284,40 @@ def test_leak_check_catches_urls_hosts_and_key_names(task_dir, tmp_path, planted
 def test_leak_check_refuses_keys_outside_the_allowlist(task_dir, tmp_path):
     r = _planted(task_dir, tmp_path, lambda d: d["runs"][0].update(base_url="x"))
     assert r.returncode == 1 and "not on the allowlist" in r.stdout and "base_url" in r.stdout
+
+
+def test_run_record_keeps_metrics_durations_and_checks_with_no_result(task_dir, tmp_path):
+    rewards = {**dict.fromkeys(catalog.CHECK_ORDER, 1), "recon_report": None, "reward": 0}
+    trial = {
+        **TRIAL,
+        "verifier_result": {"rewards": {**rewards, "checks_passed": 0.8889, "item_accuracy": 0.75}},
+    }
+    run = export(_jobs(tmp_path, trial), task_dir.parent, tmp_path / "r.json")["runs"][0]
+    assert run["metrics"]["item_accuracy"] == 0.75
+    assert run["checks"]["recon_report"] is None  # no result is not a fail mark (0)
+    assert run["checks"]["schema"] == 1 and run["reward"] == 0
+    # TRIAL runs 19:12:32 to 19:13:01 overall, its agent 19:12:36 to 19:12:38
+    assert (run["duration_sec"], run["agent_sec"]) == (29.0, 2.0)
+
+
+@pytest.mark.parametrize(
+    ("usage", "cost", "exported"),
+    [
+        ({"m": {"cost_usd": None}}, 0.42, 0.42),  # a price without per-model detail is still a price
+        ({"m": {"cost_usd": 0.0}}, 0.0, 0.0),  # priced at zero is free, not unpriced
+        ({"m": {"cost_usd": None}}, 0.0, None),  # Harbor's 0.0 with no price known
+    ],
+)
+def test_cost_is_unpriced_only_when_harbor_knows_no_price(task_dir, tmp_path, usage, cost, exported):
+    trial = {
+        **MODEL_TRIAL,
+        "agent_result": {**MODEL_TRIAL["agent_result"], "cost_usd": cost, "model_usage": usage},
+    }
+    data = export(_jobs(tmp_path, trial), task_dir.parent, tmp_path / "r.json", preview=True)
+    assert data["runs"][0]["cost_usd"] == exported
+
+
+def test_jobs_on_one_harbor_version_export_it(task_dir, tmp_path):
+    jobs = _jobs(tmp_path, TRIAL)
+    (jobs / "job" / "lock.json").write_text(json.dumps({"harbor": {"version": "0.28.0"}}), encoding="utf-8")
+    assert export(jobs, task_dir.parent, tmp_path / "r.json")["harness"]["version"] == "0.28.0"

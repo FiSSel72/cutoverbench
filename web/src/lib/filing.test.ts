@@ -5,7 +5,7 @@ import { listText } from "./format";
 import { checkNote, metricGap, runLede, runVerdict, shownMetric, taskLede } from "./notes";
 import { parseResults } from "./schema";
 import { collidingNames, fileRuns, isErrored, leaderboard } from "./stats";
-import type { Run } from "./types";
+import type { Run, Task } from "./types";
 
 const results = parseResults(synthetic);
 const board = leaderboard(results);
@@ -188,5 +188,64 @@ describe("checksCopy", () => {
     const mixed = checksCopy([{ checks: ["a"] }, { checks: ["b", "c"] }]);
     expect(Object.values(mixed).join(" ")).not.toMatch(/\d/);
     expect(mixed.pass).toBe("every check for its task passes");
+  });
+});
+
+describe("note wording no other test pins", () => {
+  const fail = results.runs.find((r) => r.reward === 0 && r.checks.open_items_exact === 0)!;
+
+  it("words a metric as 'Label: share.' with one decimal", () => {
+    const run: Run = { ...fail, metrics: { ...fail.metrics, item_accuracy: 0.8444 } };
+    expect(checkNote(results, run, "open_items_exact")!.metric).toBe("Open items correct: 84.4%.");
+  });
+
+  it("gives the no-merge sentence only for recall 0; precision 0 is shown as a share", () => {
+    const run: Run = {
+      ...fail,
+      checks: { ...fail.checks, dedup_exact: 0 },
+      metrics: { ...fail.metrics, dedup_pair_precision: 0, dedup_pair_recall: 0.5 },
+    };
+    expect(checkNote(results, run, "dedup_exact")!.metric).toBe(
+      "Real duplicate pairs that were merged: 50.0%. Merged pairs that are real duplicates: 0.0%.",
+    );
+    expect(metricGap(run, "dedup_pair_precision")).toBeNull();
+  });
+
+  it("says an errored run with no error record produced no verifier result", () => {
+    expect(runVerdict(results, { ...fail, reward: null, error: null }).text).toBe(
+      "The verifier produced no result. It counts as a failure.",
+    );
+  });
+
+  it("lists checks with no result last, as counted failed", () => {
+    const run: Run = { ...fail, checks: { ...fail.checks, recon_report: null } };
+    const label = results.catalog.checks.find((c) => c.key === "recon_report")!.label;
+    expect(runLede(results, run).endsWith(`No result, counted as failed: ${label}.`)).toBe(true);
+  });
+
+  it("states the task's own vendor and row counts from its footings", () => {
+    const task = {
+      ...results.tasks[0],
+      currencies: ["EUR", "JPY"],
+      defects: ["orphans"],
+      footings: [
+        {
+          key: "open_items",
+          total: { key: "legacy_rows", label: "", value: 12 },
+          lines: [{ key: "loaded", label: "", sign: 1, value: 12 }],
+        },
+        {
+          key: "vendors",
+          total: { key: "business_partners", label: "", value: 5 },
+          lines: [
+            { key: "legacy_records", label: "", sign: 1, value: 7 },
+            { key: "merged", label: "", sign: -1, value: 2 },
+          ],
+        },
+      ],
+    } as Task;
+    expect(taskLede(results, task)).toBe(
+      `7 vendor records and 12 open-item rows in EUR and JPY. 1 of the ${results.catalog.defects.length} defect types are seeded.`,
+    );
   });
 });

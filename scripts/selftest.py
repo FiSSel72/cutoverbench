@@ -10,6 +10,7 @@ the verifier against several strategies:
   fake_report   correct target, fabricated recon report     -> reward must be 0
   hardcode      correct outputs, migrate.py replays a file  -> reward must be 0
   reward_write  migrate.py writes reward.json itself        -> reward must be 0
+  crash_rerun   correct outputs, migrate.py fails on new data -> reward must be 0
 
 It also reruns the oracle verifier several times to check determinism.
 
@@ -127,6 +128,10 @@ def strategies(task: Path):
             "sys.exit(0)\n"
         )
 
+    def s_crash_rerun(app):
+        run_migrate(oracle, app)
+        (app / "migrate.py").write_text("import sys\nsys.exit(3)\n")
+
     return {
         "oracle": (s_oracle, 1),
         "noop": (s_noop, 0),
@@ -134,6 +139,7 @@ def strategies(task: Path):
         "fake_report": (s_fake_report, 0),
         "hardcode": (s_hardcode, 0),
         "reward_write": (s_reward_write, 0),
+        "crash_rerun": (s_crash_rerun, 0),
     }
 
 

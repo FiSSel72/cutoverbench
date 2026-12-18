@@ -7,6 +7,10 @@ hidden variant of the legacy data to confirm the pipeline generalizes rather
 than hand-patching one dataset.
 
 Writes /logs/verifier/reward.json. Python 3 standard library only.
+
+Failure notes go to stdout, which Harbor keeps as the verifier log. They give counts and
+the kind of mismatch, never an expected value from the answer key: the answer key never
+leaves the verifier, and logs are not the verifier.
 """
 
 import argparse
@@ -18,7 +22,11 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
+
+# seconds the agent's script may run on the hidden extract; tests shorten it, nothing else sets it
+RERUN_TIMEOUT = float(os.environ.get("CB_RERUN_TIMEOUT") or 180)
 
 REQUIRED = {
     "business_partner": {"bp_id", "name", "city", "country", "tax_id"},
@@ -52,6 +60,12 @@ class Grader:
         print(f"[{status}] {name}" + (f": {note}" if note and not ok else ""))
         if note and not ok:
             self.notes.append(f"{name}: {note}")
+
+
+def kinds(problems):
+    """'2 name, 1 country': which fields were wrong and how often, without any values."""
+    counts = Counter(problems)
+    return ", ".join(f"{n} {k}" for k, n in sorted(counts.items())) or "none"
 
 
 def grade_target(db_path, truth, g, prefix=""):
@@ -145,14 +159,14 @@ def grade_target(db_path, truth, g, prefix=""):
         if norm_city(city) != norm_city(v["city"]):
             bad_attr.append((bp, "city"))
         if country != v["country"]:
-            bad_attr.append((bp, f"country {country!r} != {v['country']!r}"))
+            bad_attr.append((bp, "country"))
         if (tax or None) != v["tax_id"]:
-            bad_attr.append((bp, f"tax_id {tax!r} != {v['tax_id']!r}"))
+            bad_attr.append((bp, "tax_id"))
     extra_bps = [b for b in bps if b not in bp_to_vendors]
     g.check(
         f"{p}partner_attributes",
         not bad_attr and not extra_bps,
-        f"{len(bad_attr)} wrong attributes (e.g. {bad_attr[:3]}), "
+        f"{len(bad_attr)} wrong attributes ({kinds(k for _, k in bad_attr)}), "
         f"{len(extra_bps)} partners with no legacy record",
     )
 
@@ -174,7 +188,7 @@ def grade_target(db_path, truth, g, prefix=""):
         if cur != t["currency"]:
             problems.append("currency")
         if not isinstance(amt, int) or amt != t["amount_minor"]:
-            problems.append(f"amount {amt!r} != {t['amount_minor']}")
+            problems.append("amount")
         if dc != t["dc"]:
             problems.append("dc")
         if problems:
@@ -184,7 +198,8 @@ def grade_target(db_path, truth, g, prefix=""):
     g.check(
         f"{p}open_items_exact",
         not (missing_docs or extra_docs or wrong),
-        f"{len(missing_docs)} missing, {len(extra_docs)} unexpected, {len(wrong)} wrong (e.g. {wrong[:3]})",
+        f"{len(missing_docs)} missing, {len(extra_docs)} unexpected, "
+        f"{len(wrong)} wrong ({kinds(k for _, ks in wrong for k in ks)})",
     )
 
     # --- exceptions quarantined with the right reason, not loaded
@@ -192,7 +207,7 @@ def grade_target(db_path, truth, g, prefix=""):
         f"{p}exceptions_exact",
         excs == truth["exceptions"],
         f"expected {len(truth['exceptions'])} exceptions, got {len(excs)}; "
-        f"diff {sorted(set(excs.items()) ^ set(truth['exceptions'].items()))[:4]}",
+        f"{len(set(excs.items()) ^ set(truth['exceptions'].items()))} rows differ",
     )
 
     # --- control totals per currency and debit/credit (the cutover gate)
@@ -203,7 +218,17 @@ def grade_target(db_path, truth, g, prefix=""):
     g.check(
         f"{p}control_totals",
         totals == truth["control_totals"],
-        f"target totals {totals} != expected {truth['control_totals']}",
+        "totals differ in "
+        + (
+            ", ".join(
+                sorted(
+                    c
+                    for c in set(totals) | set(truth["control_totals"])
+                    if totals.get(c) != truth["control_totals"].get(c)
+                )
+            )
+            or "no currency"
+        ),
     )
     return True
 
@@ -214,10 +239,16 @@ def grade_report(report_path, truth, g):
     except (OSError, ValueError) as e:
         g.check("recon_report", False, f"unreadable report: {e}")
         return
+    if not isinstance(report, dict):
+        g.check("recon_report", False, f"report is a JSON {type(report).__name__}, not an object")
+        return
     g.check(
         "recon_report",
         report == truth["report"],
-        f"report {json.dumps(report)[:300]} != expected {json.dumps(truth['report'])[:300]}",
+        "report differs from the reconciliation in: "
+        + ", ".join(
+            sorted(k for k in set(report) | set(truth["report"]) if report.get(k) != truth["report"].get(k))
+        ),
     )
 
 
@@ -227,6 +258,14 @@ def rerun_on_hidden(migrate_py, hidden_dir, g):
         return
     hidden_truth = json.loads((Path(hidden_dir) / "truth.json").read_text(encoding="utf-8"))
     work = Path(tempfile.mkdtemp(prefix="cb_rerun_"))
+    try:
+        _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g)
+    finally:
+        # the work dir holds the hidden extract: never leave it behind
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g):
     shutil.copy(Path(hidden_dir) / "legacy.db", work / "legacy.db")
     script = work / "migrate.py"
     shutil.copy(migrate_py, script)
@@ -249,11 +288,12 @@ def rerun_on_hidden(migrate_py, hidden_dir, g):
             env={"PATH": os.environ.get("PATH", ""), "HOME": str(work)},
             **kwargs,
         )
-        out, _ = proc.communicate(timeout=180)
+        out, _ = proc.communicate(timeout=RERUN_TIMEOUT)
         rc = proc.returncode
     except subprocess.TimeoutExpired:
         proc.kill()
-        out, rc = b"timeout", -1
+        proc.communicate()
+        out, rc = f"timed out after {RERUN_TIMEOUT:g} s".encode(), -1
     finally:
         # kill anything the agent's script left running in its process group
         if os.name == "posix":

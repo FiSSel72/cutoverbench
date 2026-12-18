@@ -226,3 +226,28 @@ describe("parseResults, one rejection per rule", () => {
       `$.agents[${model()}].serving.manifest`,
     ));
 });
+
+describe("parseResults, the other direction of each rule", () => {
+  const cases: [string, (d: Doc) => void, string][] = [
+    [
+      "a self-test row that says passed while its rewards disagree",
+      (d) => (d.selftest.rows[0].rewards = [0, 1]),
+      "$.selftest.rows[0].passed",
+    ],
+    ["a negative share", (d) => (d.runs[0].metrics.item_accuracy = -0.1), "$.runs[0].metrics.item_accuracy"],
+    [
+      "a run whose agent name differs from its agent record",
+      (d) => (d.runs[0].agent = "someone-else"),
+      "$.runs[0].agent",
+    ],
+    ["a seed hash on a public task", (d) => (d.tasks[0].seed_sha256 = "a".repeat(64)), "$.tasks[0].seed_sha256"],
+  ];
+  for (const [what, mutate, path] of cases) it(`rejects ${what}`, () => rejects(mutate, path));
+
+  it("rejects a negative count, even in a footing that still ties out", () =>
+    rejects((d) => {
+      const f = d.tasks[0].footings[0];
+      f.total.value -= f.lines[0].value + 1;
+      f.lines[0].value = -1;
+    }, "$.tasks[0].footings[0].lines[0].value"));
+});

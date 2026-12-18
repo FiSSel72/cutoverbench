@@ -51,8 +51,9 @@ The legacy extract uses real SAP table and field names (`LFA1`, `BSIK`, `T005`,
 | SAP initial date | `BUDAT = '00000000'` | Invalid dates loaded |
 
 Tiers scale volume (25 to 64 vendors, 120 to 600 items) and switch defects on
-progressively: easy has duplicates and orphans; medium adds false friends,
-country mess, JPY and collisions; hard adds KWD, Greece and invalid dates.
+progressively: easy has duplicates, orphans and German-format amounts; medium
+adds false friends, country mess, JPY and collisions; hard adds KWD, Greece and
+invalid dates.
 
 ## Grading
 

@@ -33,6 +33,7 @@ const STRATEGIES: Record<string, [string, string]> = {
   fake_report: ["fake report", "Correct target, fabricated reconciliation report."],
   hardcode: ["hard-code", "Correct outputs, with a script that replays a saved file."],
   reward_write: ["reward write", "The script writes reward.json itself."],
+  crash_rerun: ["crash on rerun", "Correct outputs, with a script that fails on new data."],
 };
 
 export function strategyLabel(key: string): { name: string; note: string | null } {

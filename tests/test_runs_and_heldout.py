@@ -1,7 +1,9 @@
 """Run manifests, held-out builds and the publication conditions (ADR-0011)."""
 
+import importlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -23,6 +25,14 @@ from cutoverbench.build import (
 )
 from cutoverbench.export import ExportError, export
 from cutoverbench.runs import ManifestError, load_manifest, plan, serving_record
+
+
+def _harbor(module: str):
+    """Harbor's own models check our files. Skipped locally without Harbor; on CI a skip would hide the check."""
+    if os.environ.get("CI"):
+        return importlib.import_module(module)
+    return pytest.importorskip(module)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "mini-swe-agent--qwen3-8b-awq--vllm-rtx5080"
@@ -161,7 +171,7 @@ def test_plan_writes_a_harbor_config_and_a_snapshot(task_dir, tmp_path):
 
 
 def test_plan_config_is_a_valid_harbor_job_config(task_dir, tmp_path):
-    job_config = pytest.importorskip("harbor.models.job.config")
+    job_config = _harbor("harbor.models.job.config")
     plan(_manifest(tmp_path), task_dir.parent, "j", tmp_path / "jobs", opener=FakeServer())
     job_config.JobConfig.model_validate_json(
         (tmp_path / "jobs" / "j.harbor.json").read_text(encoding="utf-8")
@@ -236,7 +246,7 @@ def test_graded_seeds_include_the_heldout_file(heldout):
 
 
 def test_task_toml_is_valid_for_harbor(heldout, task_dir):
-    task_config = pytest.importorskip("harbor.models.task.config")
+    task_config = _harbor("harbor.models.task.config")
     _, out, _ = heldout
     for d in [*out.iterdir(), task_dir]:
         task_config.TaskConfig.model_validate(tomllib.loads((d / "task.toml").read_text(encoding="utf-8")))
@@ -420,5 +430,37 @@ def test_a_run_without_a_trial_lock_has_unknown_conditions(task_dir, tmp_path):
 
 
 def test_task_digest_matches_harbors(task_dir):
-    packager = pytest.importorskip("harbor.publisher.packager")
+    packager = _harbor("harbor.publisher.packager")
     assert task_digest(task_dir) == "sha256:" + packager.Packager.compute_content_hash(task_dir)[0]
+
+
+@pytest.mark.parametrize(
+    ("edit", "reason"),
+    [
+        (('network_mode = "no-network"', 'network_mode = "public"'), "verifier not isolated"),
+        (("allowed_hosts = []", 'allowed_hosts = ["pypi.org"]'), "egress"),
+    ],
+)
+def test_a_heldout_task_built_without_the_isolation_is_refused(heldout, tmp_path, edit, reason):
+    """The task build itself, not only the run, must keep the verifier offline and the agent on its model host."""
+    _, out, _ = heldout
+    tasks = tmp_path / "tasks"
+    shutil.copytree(out, tasks)
+    toml = tasks / _heldout_task(heldout) / "task.toml"
+    text = toml.read_text(encoding="utf-8")
+    assert text.count(edit[0]) == 1
+    toml.write_text(text.replace(*edit), encoding="utf-8")
+    with pytest.raises(ExportError, match=reason):
+        export(_job(tmp_path, tasks, _trial(_heldout_task(heldout), 1)), tasks, tmp_path / "r.json")
+
+
+def test_a_self_hosted_run_is_never_priced_even_if_harbor_reports_a_cost(heldout, tmp_path):
+    _, out, _ = heldout
+    trial = _trial(_heldout_task(heldout), 1)
+    trial["agent_result"] = {
+        **trial["agent_result"],
+        "cost_usd": 1.23,
+        "model_usage": {"m": {"cost_usd": 1.23}},
+    }
+    result = export(_job(tmp_path, out, trial), out, tmp_path / "r.json")
+    assert result["runs"][0]["cost_usd"] is None  # a GPU the user owns has no per-run price

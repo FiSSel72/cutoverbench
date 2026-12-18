@@ -108,3 +108,20 @@ def test_easy_tier_injects_none_of_the_harder_defects():
         "initial_dates",
     ):
         assert truth["injected"][k] == 0
+
+
+# Written from the README's tier sentence and defect table, not printed from the generator:
+# every tier writes euro amounts in German format and has duplicates and orphans; medium adds
+# false friends, country mess, JPY (a TCURX shift) and BELNR collisions; hard adds KWD (also a
+# TCURX shift), Greek VAT and SAP initial dates.
+EASY = {"fuzzy_duplicates", "extract_duplicates", "orphans", "german_numbers"}
+MEDIUM = EASY | {"false_friends", "country_mess", "tcurx_shift", "belnr_collisions"}
+PROMISED = {"easy": EASY, "medium": MEDIUM, "hard": MEDIUM | {"greek_vat", "initial_dates"}}
+
+
+@pytest.mark.parametrize(
+    ("tier", "seed"), [("easy", 11), ("easy", 12), ("medium", 21), ("medium", 22), ("hard", 31), ("hard", 32)]
+)
+def test_every_release_task_injects_exactly_the_defects_its_tier_promises(tier, seed):
+    _, truth = generate(tier, seed)
+    assert {k for k, n in truth["injected"].items() if n > 0} == PROMISED[tier]
