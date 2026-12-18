@@ -34,8 +34,8 @@ export default function DefectsPage() {
       <h1 className="wp-title">The ways the extract is wrong</h1>
       <p className="wp-lede">
         Each defect is injected into a copy of the correct data, so the answer key is right by construction. Harder
-        tiers add more of them. A check can target several defects, so a passed check is evidence a defect was
-        handled, not proof on its own.
+        tiers add more of them. A check can target several defects, so a passed check is evidence a defect was handled,
+        not proof on its own.
       </p>
 
       <Section id="d1" sref="D-1" title="Defect register">

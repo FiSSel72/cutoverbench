@@ -37,8 +37,12 @@ describe("runLede", () => {
     expect(runLede(results, passing)).toMatch(/^Passed: [^.]+\.$/);
     const errored = results.runs.find((r) => r.reward === null)!;
     const n = familyChecks(errored).length;
-    expect(runLede(results, errored)).toBe(`No check produced a result because the run errored; all ${n} count as failed.`);
-    const mixed = results.runs.find((r) => familyChecks(r).some((c) => r.checks[c] === 1) && familyChecks(r).some((c) => r.checks[c] === 0))!;
+    expect(runLede(results, errored)).toBe(
+      `No check produced a result because the run errored; all ${n} count as failed.`,
+    );
+    const mixed = results.runs.find(
+      (r) => familyChecks(r).some((c) => r.checks[c] === 1) && familyChecks(r).some((c) => r.checks[c] === 0),
+    )!;
     const lede = runLede(results, mixed);
     expect(lede.indexOf("Passed:")).toBe(0);
     expect(lede.indexOf("Failed:")).toBeGreaterThan(0);
@@ -101,7 +105,10 @@ describe("honest metrics", () => {
   });
 
   it("words a no-merge run from the metric alone, never claiming how many copies a supplier has", () => {
-    const run = { ...withMetrics({ dedup_pair_precision: 1, dedup_pair_recall: 0 }), checks: { ...base.checks, dedup_exact: 0 as const } };
+    const run = {
+      ...withMetrics({ dedup_pair_precision: 1, dedup_pair_recall: 0 }),
+      checks: { ...base.checks, dedup_exact: 0 as const },
+    };
     const note = checkNote(results, run, "dedup_exact");
     expect(note?.metric).toBe("No duplicate pairs merged: pair recall 0.0%.");
     expect(note?.metric).not.toMatch(/twice|100\.0%/);
@@ -122,7 +129,11 @@ describe("taskLede", () => {
     const task = results.tasks[0];
     const lede = taskLede(results, task);
     for (const c of task.currencies) expect(lede).toContain(c);
-    expect(lede).toMatch(new RegExp(`(${task.defects.length} of the ${results.catalog.defects.length}|All ${task.defects.length}) defect types`));
+    expect(lede).toMatch(
+      new RegExp(
+        `(${task.defects.length} of the ${results.catalog.defects.length}|All ${task.defects.length}) defect types`,
+      ),
+    );
     expect(lede).not.toContain("tier");
   });
 });

@@ -12,7 +12,9 @@ describe("lookups", () => {
     expect(taskById(task.id)).toBe(task);
     expect(taskById("nope")).toBeUndefined();
     expect(agentByKey("oracle")?.calibration_role).toBe("ceiling");
-    expect(runsOf({ task: task.id, agent: "oracle" }).every((r) => r.task === task.id && r.agent_key === "oracle")).toBe(true);
+    expect(
+      runsOf({ task: task.id, agent: "oracle" }).every((r) => r.task === task.id && r.agent_key === "oracle"),
+    ).toBe(true);
     expect(runsOf({}).length).toBe(results.runs.length);
   });
   it("list each check once, in verifier order, and word the reward rule", () => {

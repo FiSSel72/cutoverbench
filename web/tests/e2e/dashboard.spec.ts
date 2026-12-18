@@ -31,7 +31,9 @@ test("the showcase exhibit marks dirty values and ties its footing", async ({ pa
   const exhibit = page.locator("section.exhibit");
   await expect(exhibit.getByRole("heading", { name: /One vendor, three spellings/ })).toBeVisible();
   await expect(exhibit.locator("td.dirty").first()).toBeVisible();
-  await expect(page.getByRole("table", { name: "Open-item rows (BSIK) must tie out" }).getByText("Footed")).toBeAttached();
+  await expect(
+    page.getByRole("table", { name: "Open-item rows (BSIK) must tie out" }).getByText("Footed"),
+  ).toBeAttached();
 });
 
 test("a visitor can drill from tasks to a single run", async ({ page }) => {
@@ -48,7 +50,10 @@ test("a visitor can drill from tasks to a single run", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("naive baseline on task hard-31");
   await expect(page.locator(".verdict")).toContainText(/Not reconciled: \d of 9 checks failed/);
   // a run page belongs to Tasks, without claiming to be the Tasks page
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Tasks" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await expect(page.getByRole("row", { name: /Duplicates merged.*exception/ })).toContainText("Targets in this task");
   await page.getByRole("link", { name: "Task hard-31" }).click();
   await expect(page).toHaveURL(/\/tasks\/ap-vendor-cutover-hard-31\/$/);

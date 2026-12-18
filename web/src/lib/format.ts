@@ -16,7 +16,10 @@ export function usd(x: number | null | undefined): string {
 }
 
 /** A run's model cost in words: scripted agents call no model, and a missing price is not $0. */
-export function costText(cost: number | null, agent: { model: string | null; serving: { access: string } | null }): string {
+export function costText(
+  cost: number | null,
+  agent: { model: string | null; serving: { access: string } | null },
+): string {
   if (agent.model === null) return "none (scripted agent)";
   if (agent.serving?.access === "self-hosted") return "self-hosted, not priced";
   return cost === null ? "not priced" : usd(cost);
@@ -33,7 +36,9 @@ export function costCell(c: Cost): { text: string; note?: string } {
         c.tokensIn === null ? null : `${Math.round(c.tokensIn / 1000)}k tokens in`,
         c.agentSec === null ? null : `${secs(c.agentSec)} agent time`,
       ].filter(Boolean);
-      return usage.length ? { text: "self-hosted, not priced", note: `${usage.join(", ")} a run` } : { text: "self-hosted, not priced" };
+      return usage.length
+        ? { text: "self-hosted, not priced", note: `${usage.join(", ")} a run` }
+        : { text: "self-hosted, not priced" };
     }
     case "not-reported":
       return { text: "not reported" };
@@ -71,12 +76,17 @@ export function allTrialsText(a: AllTrialsPass): string {
 /** Column header: "All 3 trials pass" when every agent ran the same number of trials, else "All trials pass". */
 export function allTrialsHeader(cells: AllTrialsPass[]): string {
   const counts = new Set(cells.flatMap((a) => (a.kind === "value" ? [a.trials] : [])));
-  return counts.size === 1 && cells.every((a) => a.kind === "value") ? `All ${[...counts][0]} trials pass` : "All trials pass";
+  return counts.size === 1 && cells.every((a) => a.kind === "value")
+    ? `All ${[...counts][0]} trials pass`
+    : "All trials pass";
 }
 
 /** A number of whole units with thousands separators, from minor units and the currency's decimals. */
 export function amountText(minor: number, decimals: number): string {
-  return (minor / 10 ** decimals).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return (minor / 10 ** decimals).toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 }
 
 /** "A", "A and B", "A, B and C". */

@@ -49,11 +49,17 @@ export function shownMetric(run: Run, key: string): number | null {
  * For a failed check: the defects in this task that it targets, and one sentence from
  * its metrics. Bespoke wording for known cases, else "Label: value". Nothing else.
  */
-export function checkNote(results: Results, run: Run, check: string): { targets: string[]; metric: string | null } | null {
+export function checkNote(
+  results: Results,
+  run: Run,
+  check: string,
+): { targets: string[]; metric: string | null } | null {
   if (run.checks[check] === 1) return null;
   const task = results.tasks.find((t) => t.id === run.task)!;
   // register order, the same order as the defects page
-  const targets = results.catalog.defects.filter((d) => d.checks.includes(check) && task.defects.includes(d.key)).map((d) => d.key);
+  const targets = results.catalog.defects
+    .filter((d) => d.checks.includes(check) && task.defects.includes(d.key))
+    .map((d) => d.key);
   const spec = results.catalog.checks.find((c) => c.key === check);
   const sentences: string[] = [];
   for (const key of spec?.metrics ?? []) {
@@ -101,9 +107,10 @@ export function taskLede(results: Results, task: Task): string {
   };
   const vendors = count("legacy_records");
   const rows = count("legacy_rows");
-  const sizes = [vendors === null ? null : `${vendors} vendor records`, rows === null ? null : `${rows} open-item rows`].filter(
-    (x): x is string => x !== null,
-  );
+  const sizes = [
+    vendors === null ? null : `${vendors} vendor records`,
+    rows === null ? null : `${rows} open-item rows`,
+  ].filter((x): x is string => x !== null);
   const total = results.catalog.defects.length;
   const n = task.defects.length;
   return [

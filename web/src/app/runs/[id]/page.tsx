@@ -105,7 +105,10 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   const errored = verdict.kind === "errored";
   const calibration = agent?.role === "calibration";
   const passed = checks.filter((c) => run.checks[c] === 1).length;
-  const tokens = run.tokens_in == null ? "not reported" : `${run.tokens_in.toLocaleString("en-US")} / ${(run.tokens_out ?? 0).toLocaleString("en-US")}`;
+  const tokens =
+    run.tokens_in == null
+      ? "not reported"
+      : `${run.tokens_in.toLocaleString("en-US")} / ${(run.tokens_out ?? 0).toLocaleString("en-US")}`;
 
   return (
     <>
@@ -117,7 +120,12 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         sub="Run"
         fields={[
           ["Agent", `${agent?.display_name ?? run.agent}${calibration ? ", calibration" : ""}`],
-          ["Task", <Link key="t" href={`/tasks/${task.id}/`}>{task.short}</Link>],
+          [
+            "Task",
+            <Link key="t" href={`/tasks/${task.id}/`}>
+              {task.short}
+            </Link>,
+          ],
           ["Harbor trial", run.trial],
           [
             "Time and cost",
@@ -168,12 +176,21 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         </ScrollRegion>
       </Section>
 
-      <Section id="c2" sref="C-2" title="Diagnostics" sub="Partial-credit numbers. They explain the exceptions; they never change the result.">
+      <Section
+        id="c2"
+        sref="C-2"
+        title="Diagnostics"
+        sub="Partial-credit numbers. They explain the exceptions; they never change the result."
+      >
         <KeyValue
           rows={[
             ...results.catalog.metrics
               .filter((m) => m.key !== "checks_passed")
-              .map((m): [string, string, string?] => [m.label, pct(shownMetric(run, m.key), 1), metricGap(run, m.key) ?? undefined]),
+              .map((m): [string, string, string?] => [
+                m.label,
+                pct(shownMetric(run, m.key), 1),
+                metricGap(run, m.key) ?? undefined,
+              ]),
             ["Tokens in / out", agent?.model ? tokens : "not applicable (scripted agent)"],
           ]}
         />

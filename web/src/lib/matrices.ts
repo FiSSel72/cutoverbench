@@ -38,6 +38,9 @@ export function taskCell(results: Results, agentKey: string, taskId: string): Ta
   return {
     k: runs.filter(isReconciled).length,
     n: runs.length,
-    gates: family.checks.map((check) => ({ check, passed: runs.length > 0 && runs.every((r) => r.checks[check] === 1) })),
+    gates: family.checks.map((check) => ({
+      check,
+      passed: runs.length > 0 && runs.every((r) => r.checks[check] === 1),
+    })),
   };
 }

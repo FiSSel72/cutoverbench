@@ -11,7 +11,11 @@ const noop = () => () => {};
  */
 export function MoreRows({ count, columns, children }: { count: number; columns: number; children: ReactNode }) {
   // false in the static HTML (rows shown), true once hydrated (rows folded until asked for)
-  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const [choice, setChoice] = useState<boolean | null>(null);
   const open = choice ?? !hydrated;
   const id = useId();
@@ -20,7 +24,14 @@ export function MoreRows({ count, columns, children }: { count: number; columns:
       <tbody>
         <tr>
           <td colSpan={columns} className="span-all">
-            <button type="button" className="more" hidden={!hydrated} aria-expanded={open} aria-controls={id} onClick={() => setChoice(!open)}>
+            <button
+              type="button"
+              className="more"
+              hidden={!hydrated}
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={() => setChoice(!open)}
+            >
               {open ? `Show the top 10 only` : `Show all: ${count} more compared agents`}
             </button>
           </td>

@@ -45,7 +45,10 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const models = runs.filter((r) => agentByKey(r.agent_key)?.role !== "calibration").length;
   // register order, as on the defects page
   const defects = results.catalog.defects.filter((d) => task.defects.includes(d.key)).map((d) => defectByKey(d.key)!);
-  const byAgent = [...new Set(runs.map((r) => r.agent_key))].map((key) => ({ key, runs: runs.filter((r) => r.agent_key === key) }));
+  const byAgent = [...new Set(runs.map((r) => r.agent_key))].map((key) => ({
+    key,
+    runs: runs.filter((r) => r.agent_key === key),
+  }));
   const heldout = task.split === "heldout";
 
   return (
@@ -67,7 +70,12 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
       <p className="wp-lede">{taskLede(results, task)}</p>
 
       <div className="cols">
-        <Section id="b1" sref="B-1" title="Counts the answer key expects" sub="Counts only. The answer key itself never leaves the verifier.">
+        <Section
+          id="b1"
+          sref="B-1"
+          title="Counts the answer key expects"
+          sub="Counts only. The answer key itself never leaves the verifier."
+        >
           <div className="stack-tables">
             {task.footings.map((f) => (
               <FootingTable key={f.key} footing={f} caption={f.label} />
@@ -75,7 +83,12 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           </div>
         </Section>
 
-        <Section id="b2" sref="B-2" title="Defects in this extract" sub="In register order, each with the checks that catch it.">
+        <Section
+          id="b2"
+          sref="B-2"
+          title="Defects in this extract"
+          sub="In register order, each with the checks that catch it."
+        >
           <table className="sched">
             <thead>
               <tr>

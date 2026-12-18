@@ -121,9 +121,7 @@ export function CurrencySlice({ item, german }: { item: ShowcaseItem; german: Sh
   const naive = raw.replace(/\./g, "").replace(",", ".");
   return (
     <div className="slice">
-      <h3>
-        {item.currency} stored with two decimals
-      </h3>
+      <h3>{item.currency} stored with two decimals</h3>
       <ItemTable item={item} rows={[["BELNR"], ["WAERS"], ["WRBTR"], ["SHKZG"]]} />
       <dl className="becomes">
         <dt>Answer key</dt>

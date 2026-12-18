@@ -1,13 +1,29 @@
 import { Kn, Tag } from "@/components/wp/Marks";
 import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { allTrialsHeader, allTrialsText, costCell, diagnosticCell, intervalText, pct } from "@/lib/format";
-import { type AgentSummary, type Leaderboard as Board, collidingNames, leaderboardRows, splitRanked } from "@/lib/stats";
+import {
+  type AgentSummary,
+  type Leaderboard as Board,
+  collidingNames,
+  leaderboardRows,
+  splitRanked,
+} from "@/lib/stats";
 import { MoreRows } from "./MoreRows";
 
 const ROLE_TAG = { ceiling: "ceiling", partial: "partial effort", floor: "floor" } as const;
 const COLUMNS = 8;
 
-function Diag({ cell, label, start, className }: { cell: { text: string; note?: string }; label: string; start?: boolean; className?: string }) {
+function Diag({
+  cell,
+  label,
+  start,
+  className,
+}: {
+  cell: { text: string; note?: string };
+  label: string;
+  start?: boolean;
+  className?: string;
+}) {
   return (
     <td className={["num diag", start && "diag-start", className].filter(Boolean).join(" ")} data-label={label}>
       {cell.text}
@@ -21,8 +37,7 @@ function AgentRow({ row, trialsHeader, showKey }: { row: AgentSummary; trialsHea
   return (
     <tr className={agent.role === "calibration" ? "ref" : undefined}>
       <th scope="row">
-        {agent.display_name}{" "}
-        {agent.calibration_role && <Tag variant="ref">{ROLE_TAG[agent.calibration_role]}</Tag>}
+        {agent.display_name} {agent.calibration_role && <Tag variant="ref">{ROLE_TAG[agent.calibration_role]}</Tag>}
         {row.errored > 0 && <Tag variant="fail">{row.errored} errored, counted as failed</Tag>}
         {showKey && <span className="sub">{agent.key}</span>}
         {agent.note && <span className="sub">{agent.note}</span>}
@@ -63,9 +78,9 @@ function EmptyState() {
     <tr className="empty">
       <td colSpan={COLUMNS} className="span-all">
         <div className="sched-empty">
-          <b>Awaiting first model run.</b> No language-model agent has been graded yet. Its row will appear here,
-          ranked by runs reconciled, once it has run on the held-out tasks with its network limited to the model
-          API. From a run manifest:
+          <b>Awaiting first model run.</b> No language-model agent has been graded yet. Its row will appear here, ranked
+          by runs reconciled, once it has run on the held-out tasks with its network limited to the model API. From a
+          run manifest:
           <pre className="cmd">
             <code>{`cutoverbench plan runs/<key>.toml --tasks <held-out tasks> --job <name>
 harbor run -c jobs/<name>.harbor.json --env-file .env

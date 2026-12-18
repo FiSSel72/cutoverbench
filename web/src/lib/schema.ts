@@ -99,7 +99,11 @@ function footing(v: unknown, path: string): Footing {
     };
   });
   const t = obj(f.total, `${path}.total`);
-  const total = { key: str(t.key, `${path}.total.key`), label: str(t.label, `${path}.total.label`), value: count(t.value, `${path}.total.value`) };
+  const total = {
+    key: str(t.key, `${path}.total.key`),
+    label: str(t.label, `${path}.total.label`),
+    value: count(t.value, `${path}.total.value`),
+  };
   const sum = lines.reduce((s, l) => s + l.sign * l.value, 0);
   if (sum !== total.value) fail(`${path}.total`, `lines add up to ${sum}, total says ${total.value}`);
   return { key: str(f.key, `${path}.key`), label: str(f.label, `${path}.label`), lines, total };
@@ -118,7 +122,10 @@ function parseServing(v: unknown, role: Agent["role"], model: string | null, p: 
     top_p: numOrNull(so.top_p, `${p}.sampling.top_p`),
     top_k: numOrNull(so.top_k, `${p}.sampling.top_k`),
     max_tokens: numOrNull(so.max_tokens, `${p}.sampling.max_tokens`),
-    reasoning: so.reasoning === null || typeof so.reasoning === "boolean" ? (so.reasoning as boolean | null) : fail(`${p}.sampling.reasoning`, "expected true, false or null"),
+    reasoning:
+      so.reasoning === null || typeof so.reasoning === "boolean"
+        ? (so.reasoning as boolean | null)
+        : fail(`${p}.sampling.reasoning`, "expected true, false or null"),
   };
   const ho = o.hardware === null ? null : obj(o.hardware, `${p}.hardware`);
   const serving: Serving = {
@@ -130,7 +137,11 @@ function parseServing(v: unknown, role: Agent["role"], model: string | null, p: 
     engine_version: strOrNull(o.engine_version, `${p}.engine_version`),
     quantization: strOrNull(o.quantization, `${p}.quantization`),
     max_model_len: numOrNull(o.max_model_len, `${p}.max_model_len`),
-    hardware: ho && { gpu: str(ho.gpu, `${p}.hardware.gpu`), count: num(ho.count, `${p}.hardware.count`), vram_gb: num(ho.vram_gb, `${p}.hardware.vram_gb`) },
+    hardware: ho && {
+      gpu: str(ho.gpu, `${p}.hardware.gpu`),
+      count: num(ho.count, `${p}.hardware.count`),
+      vram_gb: num(ho.vram_gb, `${p}.hardware.vram_gb`),
+    },
     sampling,
     manifest: str(o.manifest, `${p}.manifest`),
     manifest_sha256: str(o.manifest_sha256, `${p}.manifest_sha256`),
@@ -151,14 +162,23 @@ function parseSelfTest(v: unknown): SelfTest {
     const p = `$.selftest.rows[${i}]`;
     const o = obj(r, p);
     const expected = binaryOrNull(o.expected, `${p}.expected`) ?? fail(`${p}.expected`, "expected 0 or 1");
-    const rewards = arr(o.rewards, `${p}.rewards`).map((x, j) => binaryOrNull(x, `${p}.rewards[${j}]`) ?? fail(`${p}.rewards[${j}]`, "expected 0 or 1"));
+    const rewards = arr(o.rewards, `${p}.rewards`).map(
+      (x, j) => binaryOrNull(x, `${p}.rewards[${j}]`) ?? fail(`${p}.rewards[${j}]`, "expected 0 or 1"),
+    );
     const cp = obj(o.checks_passed, `${p}.checks_passed`);
     const min = num(cp.min, `${p}.checks_passed.min`);
     const max = num(cp.max, `${p}.checks_passed.max`);
     if (min < 0 || max > 1 || min > max) fail(`${p}.checks_passed`, "expected 0 ≤ min ≤ max ≤ 1");
     if (typeof o.passed !== "boolean") fail(`${p}.passed`, "expected true or false");
     if (o.passed !== rewards.every((x) => x === expected)) fail(`${p}.passed`, "disagrees with rewards and expected");
-    return { strategy: str(o.strategy, `${p}.strategy`), expected, rewards, tasks: num(o.tasks, `${p}.tasks`), passed: o.passed, checks_passed: { min, max } };
+    return {
+      strategy: str(o.strategy, `${p}.strategy`),
+      expected,
+      rewards,
+      tasks: num(o.tasks, `${p}.tasks`),
+      passed: o.passed,
+      checks_passed: { min, max },
+    };
   });
   return { repeats, rows };
 }
@@ -178,9 +198,16 @@ export function parseResults(raw: unknown): Results {
   const metrics = arr(cat.metrics, "$.catalog.metrics").map((m, i) => {
     const p = `$.catalog.metrics[${i}]`;
     const o = obj(m, p);
-    return { key: str(o.key, `${p}.key`), label: str(o.label, `${p}.label`), unit: oneOf(o.unit, ["share"] as const, `${p}.unit`) };
+    return {
+      key: str(o.key, `${p}.key`),
+      label: str(o.label, `${p}.label`),
+      unit: oneOf(o.unit, ["share"] as const, `${p}.unit`),
+    };
   });
-  const metricKeys = unique(metrics.map((m) => m.key), "$.catalog.metrics");
+  const metricKeys = unique(
+    metrics.map((m) => m.key),
+    "$.catalog.metrics",
+  );
   const checks = arr(cat.checks, "$.catalog.checks").map((c, i) => {
     const p = `$.catalog.checks[${i}]`;
     const o = obj(c, p);
@@ -195,7 +222,10 @@ export function parseResults(raw: unknown): Results {
       metrics: ms,
     };
   });
-  const checkKeys = unique(checks.map((c) => c.key), "$.catalog.checks");
+  const checkKeys = unique(
+    checks.map((c) => c.key),
+    "$.catalog.checks",
+  );
   const families = arr(cat.families, "$.catalog.families").map((f, i) => {
     const p = `$.catalog.families[${i}]`;
     const o = obj(f, p);
@@ -210,7 +240,10 @@ export function parseResults(raw: unknown): Results {
     return { key: str(o.key, `${p}.key`), label: str(o.label, `${p}.label`), checks: cs, tiers };
   });
   const familyByKey = new Map(families.map((f) => [f.key, f]));
-  unique(families.map((f) => f.key), "$.catalog.families");
+  unique(
+    families.map((f) => f.key),
+    "$.catalog.families",
+  );
   const defects = arr(cat.defects, "$.catalog.defects").map((d, i) => {
     const p = `$.catalog.defects[${i}]`;
     const o = obj(d, p);
@@ -224,7 +257,10 @@ export function parseResults(raw: unknown): Results {
       naive_does: str(o.naive_does, `${p}.naive_does`),
     };
   });
-  const defectKeys = unique(defects.map((d) => d.key), "$.catalog.defects");
+  const defectKeys = unique(
+    defects.map((d) => d.key),
+    "$.catalog.defects",
+  );
 
   // agents
   const agents: Agent[] = arr(root.agents, "$.agents").map((a, i) => {
@@ -234,7 +270,9 @@ export function parseResults(raw: unknown): Results {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(key)) fail(`${p}.key`, "expected a URL-safe key");
     const role = oneOf(o.role, ["calibration", "compared"] as const, `${p}.role`);
     const calibration_role =
-      o.calibration_role === null ? null : oneOf(o.calibration_role, ["ceiling", "partial", "floor"] as const, `${p}.calibration_role`);
+      o.calibration_role === null
+        ? null
+        : oneOf(o.calibration_role, ["ceiling", "partial", "floor"] as const, `${p}.calibration_role`);
     if ((role === "calibration") !== (calibration_role !== null)) {
       fail(`${p}.calibration_role`, "set exactly when role is calibration");
     }
@@ -249,9 +287,13 @@ export function parseResults(raw: unknown): Results {
       serving: parseServing(o.serving, role, strOrNull(o.model, `${p}.model`), `${p}.serving`),
     };
   });
-  unique(agents.map((a) => a.key), "$.agents");
+  unique(
+    agents.map((a) => a.key),
+    "$.agents",
+  );
   const agentByKey = new Map(agents.map((a) => [a.key, a]));
-  if (!agents.some((a) => a.calibration_role === "ceiling")) fail("$.agents", "needs a calibration agent with role ceiling");
+  if (!agents.some((a) => a.calibration_role === "ceiling"))
+    fail("$.agents", "needs a calibration agent with role ceiling");
 
   // tasks
   const tasks = arr(root.tasks, "$.tasks").map((t, i) => {
@@ -268,7 +310,12 @@ export function parseResults(raw: unknown): Results {
       if (missing.length) fail(`${p}.defects[${j}]`, `the family has no check ${missing.join(", ")}`);
     });
     const split = oneOf(o.split, ["public", "heldout"] as const, `${p}.split`);
-    const seed = split === "public" ? num(o.seed, `${p}.seed`) : o.seed === null ? null : fail(`${p}.seed`, "a held-out seed is never published");
+    const seed =
+      split === "public"
+        ? num(o.seed, `${p}.seed`)
+        : o.seed === null
+          ? null
+          : fail(`${p}.seed`, "a held-out seed is never published");
     const seed_sha256 =
       split === "heldout"
         ? /^[0-9a-f]{64}$/.test(String(o.seed_sha256))
@@ -291,7 +338,10 @@ export function parseResults(raw: unknown): Results {
     };
   });
   const taskById = new Map(tasks.map((t) => [t.id, t]));
-  unique(tasks.map((t) => t.id), "$.tasks");
+  unique(
+    tasks.map((t) => t.id),
+    "$.tasks",
+  );
 
   // runs
   const runs = arr(root.runs, "$.runs").map((r, i) => {
@@ -309,8 +359,10 @@ export function parseResults(raw: unknown): Results {
     if (got !== [...familyChecks].sort().join(",")) fail(`${p}.checks`, "must have exactly the family's checks");
     const runChecks = Object.fromEntries(familyChecks.map((c) => [c, binaryOrNull(co[c], `${p}.checks.${c}`)]));
     const reward = binaryOrNull(o.reward, `${p}.reward`);
-    if (reward === 1 && familyChecks.some((c) => runChecks[c] !== 1)) fail(`${p}.reward`, "reward 1 needs every check passed");
-    if (reward === 0 && familyChecks.every((c) => runChecks[c] === 1)) fail(`${p}.reward`, "reward 0 with every check passed");
+    if (reward === 1 && familyChecks.some((c) => runChecks[c] !== 1))
+      fail(`${p}.reward`, "reward 1 needs every check passed");
+    if (reward === 0 && familyChecks.every((c) => runChecks[c] === 1))
+      fail(`${p}.reward`, "reward 0 with every check passed");
     const mo = obj(o.metrics, `${p}.metrics`);
     const runMetrics = Object.fromEntries(
       Object.entries(mo).map(([k, v]) => {
@@ -323,9 +375,14 @@ export function parseResults(raw: unknown): Results {
     const eo = o.error === null ? null : obj(o.error, `${p}.error`);
     const cd = obj(o.conditions, `${p}.conditions`);
     const conditions = {
-      agent_egress: cd.agent_egress === null ? null : oneOf(cd.agent_egress, ["model-only", "open"] as const, `${p}.conditions.agent_egress`),
+      agent_egress:
+        cd.agent_egress === null
+          ? null
+          : oneOf(cd.agent_egress, ["model-only", "open"] as const, `${p}.conditions.agent_egress`),
       verifier_network:
-        cd.verifier_network === null ? null : oneOf(cd.verifier_network, ["no-network", "public"] as const, `${p}.conditions.verifier_network`),
+        cd.verifier_network === null
+          ? null
+          : oneOf(cd.verifier_network, ["no-network", "public"] as const, `${p}.conditions.verifier_network`),
     };
     if (agentRecord.role === "compared") {
       // ADR-0011 §4: a compared agent's run is published only under these conditions
@@ -335,7 +392,8 @@ export function parseResults(raw: unknown): Results {
       if (agentRecord.serving === null) fail(`${p}.agent_key`, "a compared agent needs a run manifest");
     }
     const cost_usd = numOrNull(o.cost_usd, `${p}.cost_usd`);
-    if (agentRecord.serving?.access === "self-hosted" && cost_usd !== null) fail(`${p}.cost_usd`, "self-hosted runs are not priced");
+    if (agentRecord.serving?.access === "self-hosted" && cost_usd !== null)
+      fail(`${p}.cost_usd`, "self-hosted runs are not priced");
     return {
       id: str(o.id, `${p}.id`),
       trial: str(o.trial, `${p}.trial`),
@@ -360,7 +418,10 @@ export function parseResults(raw: unknown): Results {
       conditions,
     };
   });
-  unique(runs.map((r) => r.id), "$.runs");
+  unique(
+    runs.map((r) => r.id),
+    "$.runs",
+  );
 
   // showcase: shape is checked where it matters for honesty; rows are passed through
   const sc = obj(root.showcase, "$.showcase");

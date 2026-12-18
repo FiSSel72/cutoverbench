@@ -7,8 +7,7 @@ import { type Leaderboard as Board, leaderboard, splitRanked } from "@/lib/stats
 import { Leaderboard } from "./Leaderboard";
 
 const html = (board: Board) => renderToStaticMarkup(<Leaderboard board={board} />);
-const rowNames = (markup: string) =>
-  [...markup.matchAll(/<th scope="row">([^<]+)/g)].map((m) => m[1].trim());
+const rowNames = (markup: string) => [...markup.matchAll(/<th scope="row">([^<]+)/g)].map((m) => m[1].trim());
 
 /** The synthetic board with its compared rows cloned to `n`, so the fold has something to fold. */
 function padded(n: number): Board {
@@ -33,7 +32,12 @@ describe("Leaderboard", () => {
     const board = leaderboard(parseResults(realRaw));
     expect(board.ranked).toHaveLength(0);
     const markup = html(board);
-    const order = ["Reference: ceiling", "Compared agents", "Awaiting first model run.", "Reference: partial effort and floor"];
+    const order = [
+      "Reference: ceiling",
+      "Compared agents",
+      "Awaiting first model run.",
+      "Reference: partial effort and floor",
+    ];
     const at = order.map((s) => markup.indexOf(s));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -75,6 +79,8 @@ describe("Leaderboard", () => {
 
   it("keeps the cost column narrow: detail goes on a second line in a wrapping cell", () => {
     const markup = html(leaderboard(parseResults(synthetic)));
-    expect(markup).toMatch(/<td class="num diag cost" data-label="Cost">self-hosted, not priced<span class="sub">\d+k tokens in/);
+    expect(markup).toMatch(
+      /<td class="num diag cost" data-label="Cost">self-hosted, not priced<span class="sub">\d+k tokens in/,
+    );
   });
 });

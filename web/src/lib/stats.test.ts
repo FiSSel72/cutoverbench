@@ -50,13 +50,18 @@ describe("the committed results", () => {
 
 describe("copy", () => {
   it("cost cells", () => {
-    expect(costCell({ kind: "self-hosted", tokensIn: null, agentSec: null })).toEqual({ text: "self-hosted, not priced" });
+    expect(costCell({ kind: "self-hosted", tokensIn: null, agentSec: null })).toEqual({
+      text: "self-hosted, not priced",
+    });
     expect(costCell({ kind: "self-hosted", tokensIn: 152_400, agentSec: 141 })).toEqual({
       text: "self-hosted, not priced",
       note: "152k tokens in, 2 min 21 s agent time a run",
     });
     expect(costCell({ kind: "not-reported" })).toEqual({ text: "not reported" });
-    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 3 })).toEqual({ text: "$1.23", note: "$0.41 a run" });
+    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 3 })).toEqual({
+      text: "$1.23",
+      note: "$0.41 a run",
+    });
     expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 4 })).toEqual({
       text: "$1.23",
       note: "$0.41 a run, 3 of 4 runs priced",
@@ -72,12 +77,12 @@ describe("copy", () => {
     const fail = results.runs.find((r) => r.reward === 0)!;
     expect(runVerdict(results, pass).text).toBe("All 9 checks passed.");
     expect(runVerdict(results, fail).text).toMatch(/^\d of 9 checks failed\.$/);
-    expect(runVerdict(results, { ...fail, reward: null, error: { type: "AgentTimeoutError", message: null } }).text).toBe(
-      "The run errored (AgentTimeoutError). It counts as a failure.",
-    );
-    expect(runVerdict(results, { ...fail, reward: null, error: { type: "NoVerifierResult", message: null } }).text).toBe(
-      "The verifier produced no result. It counts as a failure.",
-    );
+    expect(
+      runVerdict(results, { ...fail, reward: null, error: { type: "AgentTimeoutError", message: null } }).text,
+    ).toBe("The run errored (AgentTimeoutError). It counts as a failure.");
+    expect(
+      runVerdict(results, { ...fail, reward: null, error: { type: "NoVerifierResult", message: null } }).text,
+    ).toBe("The verifier produced no result. It counts as a failure.");
     expect(runVerdict(results, { ...pass, error: { type: "AgentTimeoutError", message: null } }).kind).toBe("errored");
   });
   it("a failed check names the defects it targets in this task and its metric", () => {
@@ -85,6 +90,12 @@ describe("copy", () => {
     const note = checkNote(results, { ...fail, metrics: { ...fail.metrics, dedup_pair_recall: 0 } }, "dedup_exact")!;
     expect(note.targets).toContain("fuzzy_duplicates");
     expect(note.metric).toMatch(/^No duplicate pairs merged/);
-    expect(checkNote(results, results.runs.find((r) => r.reward === 1)!, "dedup_exact")).toBeNull();
+    expect(
+      checkNote(
+        results,
+        results.runs.find((r) => r.reward === 1)!,
+        "dedup_exact",
+      ),
+    ).toBeNull();
   });
 });

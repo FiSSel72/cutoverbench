@@ -37,9 +37,9 @@ export default function TasksPage() {
       <h1 className="wp-title">Tasks</h1>
       <p className="wp-lede">
         {results.tasks.length} accounts-payable cutovers at {tiers.length} difficulty tiers. Each extract is generated
-        from a seed, so a task always has the same data and the same answer key.
-        {" "}Public tasks publish their seed, so results on them are calibration only; model agents are ranked on
-        held-out tasks, which publish no seed, so no agent can rebuild their answer keys.
+        from a seed, so a task always has the same data and the same answer key. Public tasks publish their seed, so
+        results on them are calibration only; model agents are ranked on held-out tasks, which publish no seed, so no
+        agent can rebuild their answer keys.
       </p>
       <Section id="b-list" title="Schedule of tasks" sub="Counts from each task's footing; runs reconciled per agent.">
         <ScrollRegion label="Tasks" sticky>
@@ -118,7 +118,9 @@ export default function TasksPage() {
         </ScrollRegion>
         {notes.length > 0 && (
           <>
-            <p className="wp-sub after">What each tier can contain; each task draws its own currencies and defects, shown on its page.</p>
+            <p className="wp-sub after">
+              What each tier can contain; each task draws its own currencies and defects, shown on its page.
+            </p>
             <dl className="tier-notes">
               {notes.map(([tier, note]) => (
                 <div key={tier}>

@@ -20,7 +20,10 @@ function figures(results: Results) {
   const checks = [...new Set(results.catalog.families.flatMap((f) => f.checks))];
   return {
     footings: Object.fromEntries(
-      results.tasks.map((t) => [t.id, Object.fromEntries(t.footings.map((f) => [f.key, [footingSum(f), f.total.value]]))]),
+      results.tasks.map((t) => [
+        t.id,
+        Object.fromEntries(t.footings.map((f) => [f.key, [footingSum(f), f.total.value]])),
+      ]),
     ),
     checkNotes: Object.fromEntries(
       results.runs.map((r) => {
@@ -34,27 +37,40 @@ function figures(results: Results) {
       scope: board.scope,
       taskIds: board.taskIds,
       order: rows.map((r) => r.agent.key),
-      rows: Object.fromEntries(
-        rows.map(({ agent, ...r }) => [agent.key, { ...r }]),
-      ),
+      rows: Object.fromEntries(rows.map(({ agent, ...r }) => [agent.key, { ...r }])),
     },
     checkCells: Object.fromEntries(
-      rows.map((r) => [r.agent.key, Object.fromEntries(checks.map((c) => {
-        const { k, n } = checkCell(results, r.agent.key, c, scope);
-        return [c, [k, n]];
-      }))]),
+      rows.map((r) => [
+        r.agent.key,
+        Object.fromEntries(
+          checks.map((c) => {
+            const { k, n } = checkCell(results, r.agent.key, c, scope);
+            return [c, [k, n]];
+          }),
+        ),
+      ]),
     ),
     defectCells: Object.fromEntries(
-      rows.map((r) => [r.agent.key, Object.fromEntries(results.catalog.defects.map((d) => {
-        const { k, n } = defectCell(results, r.agent.key, d.key, scope);
-        return [d.key, [k, n]];
-      }))]),
+      rows.map((r) => [
+        r.agent.key,
+        Object.fromEntries(
+          results.catalog.defects.map((d) => {
+            const { k, n } = defectCell(results, r.agent.key, d.key, scope);
+            return [d.key, [k, n]];
+          }),
+        ),
+      ]),
     ),
     taskCells: Object.fromEntries(
-      results.agents.map((a) => [a.key, Object.fromEntries(results.tasks.map((t) => {
-        const c = taskCell(results, a.key, t.id);
-        return [t.id, { k: c.k, n: c.n, gates: c.gates.map((g) => g.passed) }];
-      }))]),
+      results.agents.map((a) => [
+        a.key,
+        Object.fromEntries(
+          results.tasks.map((t) => {
+            const c = taskCell(results, a.key, t.id);
+            return [t.id, { k: c.k, n: c.n, gates: c.gates.map((g) => g.passed) }];
+          }),
+        ),
+      ]),
     ),
     verdicts: Object.fromEntries(
       results.runs.map((r) => {
@@ -93,7 +109,10 @@ function close(a: unknown, b: unknown, path = "$"): string | null {
 }
 
 describe("derived figures agree with the independent Python cross-check", () => {
-  for (const [name, raw] of [["results", real], ["synthetic", synthetic]] as const) {
+  for (const [name, raw] of [
+    ["results", real],
+    ["synthetic", synthetic],
+  ] as const) {
     it(`for ${name}`, () => {
       const got = JSON.parse(JSON.stringify(figures(parseResults(raw))));
       expect(close(got, (expected as Record<string, unknown>)[name])).toBeNull();
@@ -116,6 +135,9 @@ describe("derived figures agree with the independent Python cross-check", () => 
     const [partial, floor] = board.below;
     expect(floor.checksPassed).toBeLessThan(partial.checksPassed);
     // names that differ only in case sort by code point, not by locale
-    expect(board.ranked.slice(-2).map((r) => r.agent.display_name)).toEqual(["Tool F, Example Twin", "tool f, Example Twin"]);
+    expect(board.ranked.slice(-2).map((r) => r.agent.display_name)).toEqual([
+      "Tool F, Example Twin",
+      "tool f, Example Twin",
+    ]);
   });
 });

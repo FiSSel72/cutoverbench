@@ -29,7 +29,7 @@ export function wilson(k: number, n: number, z = Z95): [number, number] | null {
   const p = k / n;
   const z2 = z * z;
   const centre = (p + z2 / (2 * n)) / (1 + z2 / n);
-  const half = ((z / (1 + z2 / n)) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n)));
+  const half = (z / (1 + z2 / n)) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n));
   return [Math.max(0, centre - half), Math.min(1, centre + half)];
 }
 
@@ -150,7 +150,13 @@ export function leaderboard(results: Results): Leaderboard {
   const inScope = new Set(taskIds);
   const metricKeys = results.catalog.metrics.map((m) => m.key);
   const rows = results.agents
-    .map((a) => summarize(a, results.runs.filter((r) => r.agent_key === a.key && inScope.has(r.task)), metricKeys))
+    .map((a) =>
+      summarize(
+        a,
+        results.runs.filter((r) => r.agent_key === a.key && inScope.has(r.task)),
+        metricKeys,
+      ),
+    )
     .filter((s) => s.runs > 0);
   const band = (role: Agent["calibration_role"]) =>
     rows
@@ -177,7 +183,9 @@ export function leaderboardRows(board: Leaderboard): AgentSummary[] {
  * "Show all"; calibration rows always stay visible (design spec §3).
  */
 export function splitRanked<T>(ranked: T[], limit = 20, top = 10): { visible: T[]; more: T[] } {
-  return ranked.length > limit ? { visible: ranked.slice(0, top), more: ranked.slice(top) } : { visible: ranked, more: [] };
+  return ranked.length > limit
+    ? { visible: ranked.slice(0, top), more: ranked.slice(top) }
+    : { visible: ranked, more: [] };
 }
 
 /**

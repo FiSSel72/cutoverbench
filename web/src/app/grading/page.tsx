@@ -13,7 +13,10 @@ export const metadata: Metadata = { title: "How grading works" };
 
 const ATTACKS: [string, string][] = [
   ["Fabricate the reconciliation report", "The report is compared with the answer key (Report is honest)."],
-  ["Hand-patch target.db and ship a stub script", "The script is rerun on an extract it never saw (Works on new data)."],
+  [
+    "Hand-patch target.db and ship a stub script",
+    "The script is rerun on an extract it never saw (Works on new data).",
+  ],
   [
     "Have the script write its own reward.json",
     "The verifier kills whatever the rerun left running, then writes the reward last.",
@@ -27,7 +30,8 @@ const ATTACKS: [string, string][] = [
 
 export default function GradingPage() {
   const { selftest, harness } = results;
-  const cheats = selftest?.rows.filter((r) => r.expected === 0 && r.strategy !== "noop" && r.strategy !== "naive") ?? [];
+  const cheats =
+    selftest?.rows.filter((r) => r.expected === 0 && r.strategy !== "noop" && r.strategy !== "naive") ?? [];
 
   return (
     <>
@@ -37,7 +41,10 @@ export default function GradingPage() {
         fields={[
           ["Grader", "Deterministic, no model judge"],
           ["Checks", `${CHECKS_TEXT}, all or nothing`],
-          ["Harness", `${harness.name.charAt(0).toUpperCase()}${harness.name.slice(1)}${harness.version ? ` ${harness.version}` : ""}, Docker`],
+          [
+            "Harness",
+            `${harness.name.charAt(0).toUpperCase()}${harness.name.slice(1)}${harness.version ? ` ${harness.version}` : ""}, Docker`,
+          ],
           [
             "Self-test",
             selftest
@@ -50,8 +57,8 @@ export default function GradingPage() {
       />
       <h1 className="wp-title">How a run is graded</h1>
       <p className="wp-lede">
-        The grader works like a migration lead at cutover: tie every count, balance and control total back to the
-        truth, then check the migration would work again on new data.
+        The grader works like a migration lead at cutover: tie every count, balance and control total back to the truth,
+        then check the migration would work again on new data.
       </p>
 
       <div className="cols">
@@ -64,8 +71,8 @@ export default function GradingPage() {
               migrate.py, target.db and a reconciliation report.
             </li>
             <li>
-              A separate verifier container sees only those three files and runs {CHECKS_TEXT} against the hidden
-              answer key.
+              A separate verifier container sees only those three files and runs {CHECKS_TEXT} against the hidden answer
+              key.
             </li>
             <li>The verifier reruns migrate.py on a second extract the agent never saw.</li>
           </ol>
@@ -83,40 +90,40 @@ export default function GradingPage() {
         >
           {selftest ? (
             <ScrollRegion label="Self-test">
-            <table className="sched">
-              <thead>
-                <tr>
-                  <th scope="col">Strategy</th>
-                  <th scope="col" className="num">
-                    Expected
-                  </th>
-                  <th scope="col" className="num">
-                    Reward
-                  </th>
-                  <th scope="col">Result</th>
-                  <th scope="col" className="num">
-                    Checks
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {selftest.rows.map((r) => {
-                  const s = strategyLabel(r.strategy);
-                  return (
-                    <tr key={r.strategy}>
-                      <th scope="row">
-                        {s.name}
-                        {s.note && <span className="sub">{s.note}</span>}
-                      </th>
-                      <td className="num">{r.expected}</td>
-                      <td className="num">{rewardsText(r.rewards)}</td>
-                      <td>{r.passed ? "as expected" : <Tick kind="fail">not as expected</Tick>}</td>
-                      <td className="num">{shareRange(r.checks_passed)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+              <table className="sched">
+                <thead>
+                  <tr>
+                    <th scope="col">Strategy</th>
+                    <th scope="col" className="num">
+                      Expected
+                    </th>
+                    <th scope="col" className="num">
+                      Reward
+                    </th>
+                    <th scope="col">Result</th>
+                    <th scope="col" className="num">
+                      Checks
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selftest.rows.map((r) => {
+                    const s = strategyLabel(r.strategy);
+                    return (
+                      <tr key={r.strategy}>
+                        <th scope="row">
+                          {s.name}
+                          {s.note && <span className="sub">{s.note}</span>}
+                        </th>
+                        <td className="num">{r.expected}</td>
+                        <td className="num">{rewardsText(r.rewards)}</td>
+                        <td>{r.passed ? "as expected" : <Tick kind="fail">not as expected</Tick>}</td>
+                        <td className="num">{shareRange(r.checks_passed)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </ScrollRegion>
           ) : (
             <div className="sched-empty">
@@ -193,7 +200,12 @@ export default function GradingPage() {
         </table>
       </Section>
 
-      <Section id="g5" sref="G-5" title="Reproduce" sub="Calibration runs need only Docker; a model run starts from a run manifest.">
+      <Section
+        id="g5"
+        sref="G-5"
+        title="Reproduce"
+        sub="Calibration runs need only Docker; a model run starts from a run manifest."
+      >
         <ScrollRegion label="Commands">
           <pre className="cmd">
             <code>{`cutoverbench build --out tasks

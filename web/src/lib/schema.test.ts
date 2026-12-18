@@ -33,7 +33,8 @@ describe("parseResults", () => {
 
   it("rejects a run for an unknown task", () => rejects((d) => (d.runs[0].task = "nope"), "$.runs[0].task"));
 
-  it("rejects a run for an unknown agent", () => rejects((d) => (d.runs[0].agent_key = "ghost"), "$.runs[0].agent_key"));
+  it("rejects a run for an unknown agent", () =>
+    rejects((d) => (d.runs[0].agent_key = "ghost"), "$.runs[0].agent_key"));
 
   it("rejects a reward of 1 with a failed check", () =>
     rejects((d) => {
@@ -76,7 +77,14 @@ describe("parseResults, stricter checks", () => {
 
 /** A compared, self-hosted agent with one run on a held-out task that meets ADR-0011 §4. */
 function withModelRun(d: Doc): Doc {
-  const task = { ...structuredClone(d.tasks[0]), id: "ap-vendor-cutover-hard-h1", short: "hard-h1", split: "heldout", seed: null, seed_sha256: "a".repeat(64) };
+  const task = {
+    ...structuredClone(d.tasks[0]),
+    id: "ap-vendor-cutover-hard-h1",
+    short: "hard-h1",
+    split: "heldout",
+    seed: null,
+    seed_sha256: "a".repeat(64),
+  };
   d.tasks.push(task);
   d.agents.push({
     key: "mini-swe-agent--qwen3-8b-awq--vllm-rtx5080",
@@ -141,13 +149,19 @@ describe("parseResults, schema v2", () => {
     ));
 
   it("rejects a compared run whose agent could reach more than the model", () =>
-    rejectsModel((d) => (d.runs.at(-1).conditions.agent_egress = "open"), `$.runs[${fresh().runs.length}].conditions.agent_egress`));
+    rejectsModel(
+      (d) => (d.runs.at(-1).conditions.agent_egress = "open"),
+      `$.runs[${fresh().runs.length}].conditions.agent_egress`,
+    ));
 
   it("rejects a compared agent with no run manifest", () =>
     rejectsModel((d) => (d.agents.at(-1).serving = null), `$.runs[${fresh().runs.length}].agent_key`));
 
   it("rejects a self-hosted model that does not say how it was served", () =>
-    rejectsModel((d) => (d.agents.at(-1).serving.quantization = null), `$.agents[${fresh().agents.length}].serving.quantization`));
+    rejectsModel(
+      (d) => (d.agents.at(-1).serving.quantization = null),
+      `$.agents[${fresh().agents.length}].serving.quantization`,
+    ));
 
   it("rejects a price on a self-hosted run", () =>
     rejectsModel((d) => (d.runs.at(-1).cost_usd = 0), `$.runs[${fresh().runs.length}].cost_usd`));
@@ -165,10 +179,13 @@ describe("parseResults, review fixes", () => {
     }, "$.tasks[0].defects[0]"));
 
   it("rejects reward 0 with every check passed", () =>
-    rejects((d) => {
-      const i = d.runs.findIndex((x: any) => x.reward === 1);
-      d.runs[i].reward = 0;
-    }, `$.runs[${fresh().runs.findIndex((x: any) => x.reward === 1)}].reward`));
+    rejects(
+      (d) => {
+        const i = d.runs.findIndex((x: any) => x.reward === 1);
+        d.runs[i].reward = 0;
+      },
+      `$.runs[${fresh().runs.findIndex((x: any) => x.reward === 1)}].reward`,
+    ));
 
   it("rejects a footing count that is not a whole number", () =>
     rejects((d) => (d.tasks[0].footings[0].lines[0].value = 1.5), "$.tasks[0].footings[0].lines[0].value"));

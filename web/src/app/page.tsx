@@ -15,7 +15,9 @@ export default function Home() {
   const folded = board.ranked.length - splitRanked(board.ranked).visible.length;
   const wide = rows.length > 4;
   const heldoutOnly = board.scope === "heldout" ? " Held-out tasks only, like A-3." : "";
-  const foldNote = folded ? ` The top ${board.ranked.length - folded} compared agents; the other ${folded} are in A-3.` : "";
+  const foldNote = folded
+    ? ` The top ${board.ranked.length - folded} compared agents; the other ${folded} are in A-3.`
+    : "";
   const scope = new Set(board.taskIds);
   const heldout = results.tasks.filter((t) => t.split === "heldout").length;
   const publicTasks = results.tasks.length - heldout;
@@ -109,13 +111,18 @@ export default function Home() {
       >
         <Leaderboard board={board} />
         <p className="wp-sub after">
-          95% Wilson interval over runs, runs treated as independent. Trials of the same task are related, so read it
-          as a rough guide. Calibration agents are instruments, not competitors: they prove the grader pays for the full
+          95% Wilson interval over runs, runs treated as independent. Trials of the same task are related, so read it as
+          a rough guide. Calibration agents are instruments, not competitors: they prove the grader pays for the full
           job and nothing less.
         </p>
       </Section>
 
-      <Section id="a4" sref="A-4" title="Results by task" sub={heldoutOnly || foldNote ? `${heldoutOnly}${foldNote}`.trim() : undefined}>
+      <Section
+        id="a4"
+        sref="A-4"
+        title="Results by task"
+        sub={heldoutOnly || foldNote ? `${heldoutOnly}${foldNote}`.trim() : undefined}
+      >
         <ByTaskMatrix results={results} rows={rows} taskIds={board.taskIds} />
         <p className="wp-sub after">
           Each cell: runs reconciled on that task, then one block per check in verifier order. A tall blue block passed
