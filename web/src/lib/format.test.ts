@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allTrialsHeader, allTrialsText, amountText, costText, intervalText } from "./format";
+import { allTrialsHeader, allTrialsText, amountText, costText, intervalText, rewardsText, shareRange } from "./format";
+import { strategyLabel } from "./labels";
 
 describe("costText", () => {
   it("says a scripted agent calls no model", () => expect(costText(null, { model: null, serving: null })).toBe("none (scripted agent)"));
@@ -37,5 +38,22 @@ describe("results-table cells", () => {
     expect(amountText(39050, 0)).toBe("39,050");
     expect(amountText(749327, 2)).toBe("7,493.27");
     expect(amountText(1234, 3)).toBe("1.234");
+  });
+});
+
+describe("self-test cells", () => {
+  it("lists each distinct reward once, in order", () => {
+    expect(rewardsText([1, 1, 1])).toBe("1");
+    expect(rewardsText([1, 0, 1])).toBe("0, 1");
+  });
+
+  it("writes a share as two decimals, or a range when tasks differ", () => {
+    expect(shareRange({ min: 0.8889, max: 0.8889 })).toBe("0.89");
+    expect(shareRange({ min: 0.7778, max: 0.8889 })).toBe("0.78–0.89");
+  });
+
+  it("names the known strategies and falls back to the key for a new one", () => {
+    expect(strategyLabel("noop")).toEqual({ name: "no-op", note: "Does nothing." });
+    expect(strategyLabel("drop_table")).toEqual({ name: "drop table", note: null });
   });
 });

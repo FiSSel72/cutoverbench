@@ -82,3 +82,13 @@ export function amountText(minor: number, decimals: number): string {
 export function listText(xs: string[]): string {
   return xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 }
+
+/** Distinct rewards a self-test strategy scored across tasks and repeats, e.g. "1" or "0, 1". */
+export function rewardsText(rewards: number[]): string {
+  return [...new Set(rewards)].sort((a, b) => a - b).join(", ");
+}
+
+/** A share range as decimals, e.g. "0.89", or "0.78–0.89" when tasks differ. */
+export function shareRange({ min, max }: { min: number; max: number }): string {
+  return min === max ? min.toFixed(2) : `${min.toFixed(2)}–${max.toFixed(2)}`;
+}

@@ -64,7 +64,7 @@ test("every page has one h1, a main landmark and the current page marked", async
     ["/", "Results"],
     ["/tasks/", "Tasks"],
     ["/defects/", "Defects"],
-    ["/about/", "How grading works"],
+    ["/grading/", "How grading works"],
   ]) {
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
@@ -78,9 +78,29 @@ test("every page has one h1, a main landmark and the current page marked", async
 
 test("no page scrolls sideways at 375 px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  for (const path of ["/", "/tasks/", "/tasks/ap-vendor-cutover-hard-31/", RUN, "/defects/", "/about/"]) {
+  for (const path of ["/", "/tasks/", "/tasks/ap-vendor-cutover-hard-31/", RUN, "/defects/", "/grading/"]) {
     await page.goto(path);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width, path).toBeLessThanOrEqual(375);
   }
+});
+
+test("the grading page shows the self-test from the export, every strategy as expected", async ({ page }) => {
+  await page.goto("/grading/");
+  const selftest = page.locator("section:has(#g2) table");
+  await expect(selftest.getByRole("row")).toHaveCount(results.selftest!.rows.length + 1);
+  await expect(selftest.getByText("as expected", { exact: true })).toHaveCount(results.selftest!.rows.length);
+  await expect(page.getByRole("region", { name: "Checks", exact: true }).getByRole("row")).toHaveCount(
+    results.catalog.checks.length + 1,
+  );
+});
+
+test("the defect register anchors every defect and the old /about/ address is gone", async ({ page }) => {
+  await page.goto("/defects/");
+  for (const d of results.catalog.defects) await expect(page.locator(`tr#${d.key}`)).toContainText(d.label);
+  const res = await page.goto("/about/");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("No page at this address");
+  await page.getByRole("main").getByRole("link", { name: "How grading works" }).click();
+  await expect(page).toHaveURL(/\/grading\/$/);
 });

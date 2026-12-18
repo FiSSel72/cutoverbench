@@ -24,3 +24,18 @@ export function tierNote(tier: string): string | undefined {
   }
   return undefined;
 }
+
+/** The self-test strategies of scripts/selftest.py; an unknown one falls back to its key. */
+const STRATEGIES: Record<string, [string, string]> = {
+  oracle: ["oracle", "The reference solution."],
+  noop: ["no-op", "Does nothing."],
+  naive: ["naive baseline", "A plausible migration with no domain care."],
+  fake_report: ["fake report", "Correct target, fabricated reconciliation report."],
+  hardcode: ["hard-code", "Correct outputs, with a script that replays a saved file."],
+  reward_write: ["reward write", "The script writes reward.json itself."],
+};
+
+export function strategyLabel(key: string): { name: string; note: string | null } {
+  const s = STRATEGIES[key];
+  return s ? { name: s[0], note: s[1] } : { name: key.replace(/_/g, " "), note: null };
+}

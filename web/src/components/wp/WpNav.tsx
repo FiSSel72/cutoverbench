@@ -7,7 +7,7 @@ const LINKS = [
   { href: "/", label: "Results" },
   { href: "/tasks/", label: "Tasks" },
   { href: "/defects/", label: "Defects" },
-  { href: "/about/", label: "How grading works" },
+  { href: "/grading/", label: "How grading works" },
 ];
 
 function isCurrent(path: string, href: string): boolean {
