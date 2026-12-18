@@ -63,11 +63,18 @@ describe("Leaderboard", () => {
     for (const r of [...board.ceiling, ...board.ranked, ...board.below]) expect(names).toContain(r.agent.display_name);
     expect(markup).toContain("Show the top 10 only");
     expect(markup).toContain('aria-expanded="true"');
+    // without script there is nothing to press: the button ships hidden and every row shows
+    expect(markup).toMatch(/<button[^>]*hidden[^>]*>Show the top 10 only/);
     expect(markup).not.toMatch(/<tbody[^>]*hidden/);
     // the folded rows are the 11th onward, in rank order, and the floor follows them outside the fold
     const fold = markup.slice(markup.indexOf("Show the top 10 only"));
     const folded = rowNames(fold).slice(0, 13);
     expect(folded).toEqual(board.ranked.slice(10).map((r) => r.agent.display_name));
     expect(rowNames(fold).slice(13)).toEqual(board.below.map((r) => r.agent.display_name));
+  });
+
+  it("keeps the cost column narrow: detail goes on a second line in a wrapping cell", () => {
+    const markup = html(leaderboard(parseResults(synthetic)));
+    expect(markup).toMatch(/<td class="num diag cost" data-label="Cost">self-hosted, not priced<span class="sub">\d+k tokens in/);
   });
 });

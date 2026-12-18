@@ -9,9 +9,9 @@ import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
 import { agentByKey, defectByKey, familyOf, results, runsOf, taskById } from "@/lib/data";
 import { pct, secs } from "@/lib/format";
-import { checkName, tierNote } from "@/lib/labels";
-import { runVerdict } from "@/lib/notes";
-import { fileRuns, leaderboard } from "@/lib/stats";
+import { checkName } from "@/lib/labels";
+import { runVerdict, taskLede } from "@/lib/notes";
+import { fileRuns, isErrored, isReconciled, leaderboard } from "@/lib/stats";
 import type { Run } from "@/lib/types";
 
 export const dynamicParams = false;
@@ -43,7 +43,9 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const checks = familyOf(task).checks;
   const runs = fileRuns(leaderboard(results), runsOf({ task: id }));
   const models = runs.filter((r) => agentByKey(r.agent_key)?.role !== "calibration").length;
-  const defects = task.defects.map((k) => defectByKey(k)!);
+  // register order, as on the defects page
+  const defects = results.catalog.defects.filter((d) => task.defects.includes(d.key)).map((d) => defectByKey(d.key)!);
+  const byAgent = [...new Set(runs.map((r) => r.agent_key))].map((key) => ({ key, runs: runs.filter((r) => r.agent_key === key) }));
   const heldout = task.split === "heldout";
 
   return (
@@ -62,9 +64,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         ]}
       />
       <h1 className="wp-title">Task {task.short}</h1>
-      <p className="wp-lede">
-        {tierNote(task.tier)} {defects.length} defect types are present.
-      </p>
+      <p className="wp-lede">{taskLede(results, task)}</p>
 
       <div className="cols">
         <Section id="b1" sref="B-1" title="Counts the answer key expects" sub="Counts only. The answer key itself never leaves the verifier.">
@@ -75,7 +75,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           </div>
         </Section>
 
-        <Section id="b2" sref="B-2" title="Defects in this extract" sub="With the checks that catch each one, in verifier order.">
+        <Section id="b2" sref="B-2" title="Defects in this extract" sub="In register order, each with the checks that catch it.">
           <table className="sched">
             <thead>
               <tr>
@@ -137,38 +137,49 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {runs.map((r) => {
-                  const agent = agentByKey(r.agent_key);
-                  const passed = checks.filter((c) => r.checks[c] === 1).length;
-                  return (
-                    <tr key={r.id} className={agent?.role === "calibration" ? "ref" : undefined}>
-                      <th scope="row">
-                        <Link href={`/runs/${r.id}/`}>{agent?.display_name ?? r.agent}</Link>
-                        <span className="sub">
-                          trial {r.trial.split("__").at(-1)}
-                          {agent?.role === "calibration" && ", calibration"}
-                        </span>
+              {byAgent.map((g) => {
+                const agent = agentByKey(g.key);
+                const errored = g.runs.filter(isErrored).length;
+                return (
+                  <tbody key={g.key}>
+                    <tr className="group">
+                      <th colSpan={6} scope="colgroup">
+                        {agent?.display_name ?? g.key}: {g.runs.filter(isReconciled).length}/{g.runs.length} reconciled
+                        {errored > 0 && `, ${errored} errored`}
                       </th>
-                      <td data-label="Result">
-                        <Result run={r} />
-                      </td>
-                      <td data-label="Checks">
-                        <Gates checks={checks.map((c) => r.checks[c])} /> {passed}/{checks.length}
-                      </td>
-                      <td className="num diag diag-start" data-label="Open items correct">
-                        {pct(r.metrics.item_accuracy, 1)}
-                      </td>
-                      <td className="num diag" data-label="Unseen extract">
-                        {pct(r.metrics["hidden.item_accuracy"], 1)}
-                      </td>
-                      <td className="num diag" data-label="Time">
-                        {secs(r.duration_sec)}
-                      </td>
                     </tr>
-                  );
-                })}
-              </tbody>
+                    {g.runs.map((r) => {
+                      const passed = checks.filter((c) => r.checks[c] === 1).length;
+                      return (
+                        <tr key={r.id} className={agent?.role === "calibration" ? "ref" : undefined}>
+                          <th scope="row">
+                            <Link href={`/runs/${r.id}/`}>{agent?.display_name ?? r.agent}</Link>
+                            <span className="sub">
+                              trial {r.trial.split("__").at(-1)}
+                              {agent?.role === "calibration" && ", calibration"}
+                            </span>
+                          </th>
+                          <td data-label="Result">
+                            <Result run={r} />
+                          </td>
+                          <td data-label="Checks">
+                            <Gates checks={checks.map((c) => r.checks[c])} /> {passed}/{checks.length}
+                          </td>
+                          <td className="num diag diag-start" data-label="Open items correct">
+                            {pct(r.metrics.item_accuracy, 1)}
+                          </td>
+                          <td className="num diag" data-label="Unseen extract">
+                            {pct(r.metrics["hidden.item_accuracy"], 1)}
+                          </td>
+                          <td className="num diag" data-label="Time">
+                            {secs(r.duration_sec)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                );
+              })}
             </table>
           </ScrollRegion>
         )}

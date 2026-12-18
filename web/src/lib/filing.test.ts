@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import synthetic from "../../tests/fixtures/results.synthetic.json";
 import { listText } from "./format";
-import { runLede, runVerdict } from "./notes";
+import { checkNote, metricGap, runLede, runVerdict, shownMetric, taskLede } from "./notes";
 import { parseResults } from "./schema";
-import { fileRuns, isErrored, leaderboard } from "./stats";
+import { collidingNames, fileRuns, isErrored, leaderboard } from "./stats";
 import type { Run } from "./types";
 
 const results = parseResults(synthetic);
@@ -24,6 +24,7 @@ describe("runLede", () => {
   it("names every check of the run's family exactly once, under what happened to it", () => {
     for (const run of results.runs) {
       const lede = runLede(results, run);
+      if (lede.startsWith("No check produced a result")) continue; // covered below
       for (const key of familyChecks(run)) {
         const label = results.catalog.checks.find((c) => c.key === key)!.label;
         expect(lede.split(label).length - 1, `${run.id} ${label}`).toBe(1);
@@ -35,7 +36,8 @@ describe("runLede", () => {
     const passing = results.runs.find((r) => r.reward === 1 && !isErrored(r))!;
     expect(runLede(results, passing)).toMatch(/^Passed: [^.]+\.$/);
     const errored = results.runs.find((r) => r.reward === null)!;
-    expect(runLede(results, errored)).toMatch(/^Not run: [^.]+\.$/);
+    const n = familyChecks(errored).length;
+    expect(runLede(results, errored)).toBe(`No check produced a result because the run errored; all ${n} count as failed.`);
     const mixed = results.runs.find((r) => familyChecks(r).some((c) => r.checks[c] === 1) && familyChecks(r).some((c) => r.checks[c] === 0))!;
     const lede = runLede(results, mixed);
     expect(lede.indexOf("Passed:")).toBe(0);
@@ -77,5 +79,62 @@ describe("runVerdict on the synthetic fixture", () => {
     const errorPass = results.runs.find((r) => r.error !== null && r.reward === 1);
     expect(errorPass).toBeDefined();
     expect(runVerdict(results, errorPass!).kind).toBe("errored");
+  });
+});
+
+describe("honest metrics", () => {
+  const base = results.runs.find((r) => r.metrics.dedup_pair_recall !== undefined)!;
+  const withMetrics = (m: Record<string, number | null>): Run => ({ ...base, metrics: { ...base.metrics, ...m } });
+
+  it("hides precision when nothing was merged, and says why", () => {
+    const none = withMetrics({ dedup_pair_precision: 1, dedup_pair_recall: 0 });
+    expect(shownMetric(none, "dedup_pair_precision")).toBeNull();
+    expect(metricGap(none, "dedup_pair_precision")).toMatch(/No pairs were merged/);
+    expect(shownMetric(none, "dedup_pair_recall")).toBe(0);
+  });
+
+  it("keeps precision when pairs were merged, even if it is 1", () => {
+    const some = withMetrics({ dedup_pair_precision: 1, dedup_pair_recall: 0.5 });
+    expect(shownMetric(some, "dedup_pair_precision")).toBe(1);
+    expect(metricGap(some, "dedup_pair_precision")).toBeNull();
+    expect(shownMetric(withMetrics({ item_accuracy: null }), "item_accuracy")).toBeNull();
+  });
+
+  it("words a no-merge run from the metric alone, never claiming how many copies a supplier has", () => {
+    const run = { ...withMetrics({ dedup_pair_precision: 1, dedup_pair_recall: 0 }), checks: { ...base.checks, dedup_exact: 0 as const } };
+    const note = checkNote(results, run, "dedup_exact");
+    expect(note?.metric).toBe("No duplicate pairs merged: pair recall 0.0%.");
+    expect(note?.metric).not.toMatch(/twice|100\.0%/);
+  });
+
+  it("lists a check's targets in register order", () => {
+    const order = results.catalog.defects.map((d) => d.key);
+    for (const run of results.runs)
+      for (const check of familyChecks(run)) {
+        const t = checkNote(results, run, check)?.targets ?? [];
+        expect([...t].sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(t);
+      }
+  });
+});
+
+describe("taskLede", () => {
+  it("states only the task's own sizes, currencies and defect count", () => {
+    const task = results.tasks[0];
+    const lede = taskLede(results, task);
+    for (const c of task.currencies) expect(lede).toContain(c);
+    expect(lede).toMatch(new RegExp(`(${task.defects.length} of the ${results.catalog.defects.length}|All ${task.defects.length}) defect types`));
+    expect(lede).not.toContain("tier");
+  });
+});
+
+describe("collidingNames", () => {
+  it("flags names that differ only by case, and nothing else", () => {
+    const agents = [
+      { key: "a", display_name: "Tool F, Twin" },
+      { key: "b", display_name: "tool f, twin" },
+      { key: "c", display_name: "Tool G" },
+    ];
+    expect(collidingNames(agents)).toEqual(new Set(["a", "b"]));
+    expect(collidingNames(parseResults(synthetic).agents).size).toBeGreaterThan(0);
   });
 });

@@ -18,6 +18,7 @@ body {
 }
 a { color: var(--cb-link); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
+[hidden] { display: none !important; }   /* the stacked-row display rules must not unhide a folded tbody */
 :focus-visible { outline: 2px solid var(--cb-focus); outline-offset: 2px; border-radius: 2px; }
 h1, h2, h3 { text-wrap: balance; }
 p { max-width: var(--cb-measure); text-wrap: pretty; }
@@ -52,7 +53,7 @@ code {
 }
 .wp-nav .brand { font-weight: var(--cb-weight-bold); font-size: var(--cb-text-md); color: var(--cb-text); text-decoration: none; margin-right: auto; padding: var(--cb-space-3) 0; }
 .wp-nav a:not(.brand) { color: var(--cb-text); text-decoration: none; min-height: var(--cb-target); display: inline-flex; align-items: center; font-size: var(--cb-text-sm); }
-.wp-nav a[aria-current="page"] { box-shadow: inset 0 -2px var(--cb-pass); }
+.wp-nav a[aria-current="page"], .wp-nav a[aria-current="true"] { box-shadow: inset 0 -2px var(--cb-pass); }
 
 /* ---------- workpaper header: reference block + fields ---------- */
 .wp-head {
@@ -100,7 +101,21 @@ code {
 /* ---------- schedules (tables) ---------- */
 .sched { width: 100%; border-collapse: collapse; font-size: var(--cb-text-sm); }
 .sched-caption { caption-side: top; text-align: left; }
-.more { font: inherit; color: var(--cb-link); background: none; border: 0; padding: 0; min-height: 2.75rem; text-decoration: underline; cursor: pointer; }
+/* a control, not a mark: ink and a frame, never the pencil blue that means "agreed" */
+.more { font: inherit; font-size: var(--cb-text-sm); color: var(--cb-text); background: var(--cb-paper); border: var(--cb-border) solid var(--cb-rule-strong); border-radius: var(--cb-radius-sm); padding: 0 var(--cb-space-3); min-height: 2.75rem; margin: var(--cb-space-2) 0; cursor: pointer; }
+.more:hover { background: var(--cb-surface); }
+/* long cost wording wraps instead of widening the table */
+.sched td.cost { white-space: normal; min-width: 9rem; }
+/* headers and notes in number columns may wrap; the figures themselves never do */
+.sched thead th.num, .sched td.num .sub { white-space: normal; }
+.nowrap { white-space: nowrap; }
+.tier-notes { margin: 0; font-size: var(--cb-text-sm); display: grid; gap: var(--cb-space-1); }
+.tier-notes > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--cb-space-3); }
+.tier-notes dt { font-weight: var(--cb-weight-semibold); }
+.tier-notes dd { margin: 0; color: var(--cb-muted); }
+/* command sequences: one block, one command per line, scrolls rather than wraps */
+pre.cmd { margin: var(--cb-space-2) 0 0; padding: var(--cb-space-3) var(--cb-space-4); background: var(--cb-surface); border: var(--cb-border) solid var(--cb-rule); border-radius: var(--cb-radius-sm); font-size: var(--cb-text-sm); line-height: var(--cb-leading-body); white-space: pre; overflow-x: auto; max-width: 100%; }
+pre.cmd code { background: none; border: 0; padding: 0; font-size: inherit; }
 .runs-by-agent { list-style: none; margin: 0; padding: 0; }
 .runs-by-agent li { white-space: nowrap; }
 .sched th, .sched td { padding: var(--cb-space-2) var(--cb-space-3); text-align: left; vertical-align: top; border-bottom: var(--cb-border) solid var(--cb-rule); }
@@ -160,6 +175,7 @@ code {
 .raw { width: 100%; border-collapse: collapse; font-size: var(--cb-text-sm); }
 .raw th { text-align: left; font-weight: var(--cb-weight-medium); font-style: italic; color: var(--cb-muted); padding: var(--cb-space-1) var(--cb-space-3) var(--cb-space-1) 0; font-size: var(--cb-text-xs); white-space: nowrap; }
 .raw td { padding: var(--cb-space-1) var(--cb-space-3) var(--cb-space-1) 0; border-top: var(--cb-border) solid var(--cb-rule); white-space: nowrap; }
+.raw td.wrap { white-space: normal; }
 .dirty { box-shadow: inset 0 -2px var(--cb-fail); }
 .ws { font-style: italic; color: var(--cb-muted); }       /* "empty" marker */
 .sp { color: var(--cb-muted); }                            /* visible space dot */
@@ -213,7 +229,8 @@ code {
   .legend ul { grid-template-columns: minmax(0, 1fr); }
   /* matrices keep a readable first column and scroll inside .scroll--sticky */
   .sched--matrix { min-width: 34rem; }
-  .sched--matrix th:first-child { min-width: 9rem; }
+  .sched--matrix th:first-child { width: 9rem; min-width: 9rem; max-width: 9rem; }
+  .sched--matrix th[scope="row"] .sub { overflow-wrap: anywhere; }
 
   /* stacked rows: a table becomes labelled blocks; labels come from data-label */
   .stack thead { display: none; }
@@ -226,6 +243,9 @@ code {
   .stack td[data-label]::before { content: attr(data-label); display: block; font-size: var(--cb-text-xs); color: var(--cb-muted); font-weight: var(--cb-weight-regular); }
   .stack .num { text-align: left; }
   .stack .diag-start { border-left: none; }
+  /* the diagnostics start on their own line, under a rule, so they never read as rank figures */
+  .stack td.diag-start { grid-column: 1 / -1; border-top: var(--cb-border) solid var(--cb-rule); padding-top: var(--cb-space-2); margin-top: var(--cb-space-1); }
+  .stack td.diag-start[data-label]::before { content: "Diagnostics (never change the rank)" "\A" attr(data-label); white-space: pre-line; }
   .stack tr.ref { background: var(--cb-band); padding-left: var(--cb-space-2); padding-right: var(--cb-space-2); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -47,9 +47,10 @@ describe("self-test cells", () => {
     expect(rewardsText([1, 0, 1])).toBe("0, 1");
   });
 
-  it("writes a share as two decimals, or a range when tasks differ", () => {
-    expect(shareRange({ min: 0.8889, max: 0.8889 })).toBe("0.89");
-    expect(shareRange({ min: 0.7778, max: 0.8889 })).toBe("0.78–0.89");
+  it("writes a share as a whole percentage, or a range when tasks differ", () => {
+    expect(shareRange({ min: 0.8889, max: 0.8889 })).toBe("89%");
+    expect(shareRange({ min: 0.7778, max: 0.8889 })).toBe("78–89%");
+    expect(shareRange({ min: 0.884, max: 0.886 })).toBe("88–89%");
   });
 
   it("names the known strategies and falls back to the key for a new one", () => {

@@ -45,20 +45,22 @@ describe("the committed results", () => {
     expect(board.below.map((r) => r.agent.calibration_role)).toEqual(["partial", "floor"]);
   });
   it("never shows a scripted agent's cost as money", () =>
-    expect(costCell(board.ceiling[0].cost)).toBe("scripted, no cost"));
+    expect(costCell(board.ceiling[0].cost)).toEqual({ text: "scripted, no cost" }));
 });
 
 describe("copy", () => {
   it("cost cells", () => {
-    expect(costCell({ kind: "self-hosted", tokensIn: null, agentSec: null })).toBe("self-hosted, not priced");
-    expect(costCell({ kind: "self-hosted", tokensIn: 152_400, agentSec: 141 })).toBe(
-      "self-hosted, not priced (152k tokens in and 2 min 21 s agent time a run)",
-    );
-    expect(costCell({ kind: "not-reported" })).toBe("not reported");
-    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 3 })).toBe("$1.23 ($0.41 a run)");
-    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 4 })).toBe(
-      "$1.23 ($0.41 a run, 3 of 4 runs priced)",
-    );
+    expect(costCell({ kind: "self-hosted", tokensIn: null, agentSec: null })).toEqual({ text: "self-hosted, not priced" });
+    expect(costCell({ kind: "self-hosted", tokensIn: 152_400, agentSec: 141 })).toEqual({
+      text: "self-hosted, not priced",
+      note: "152k tokens in, 2 min 21 s agent time a run",
+    });
+    expect(costCell({ kind: "not-reported" })).toEqual({ text: "not reported" });
+    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 3 })).toEqual({ text: "$1.23", note: "$0.41 a run" });
+    expect(costCell({ kind: "priced", total: 1.234, perRun: 0.4113, m: 3, n: 4 })).toEqual({
+      text: "$1.23",
+      note: "$0.41 a run, 3 of 4 runs priced",
+    });
   });
   it("diagnostic cells say n/a, and how many runs they cover", () => {
     expect(diagnosticCell({ mean: null, m: 0, n: 3 })).toEqual({ text: "n/a" });

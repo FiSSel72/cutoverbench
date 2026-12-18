@@ -5,12 +5,17 @@ import { FootingTable } from "@/components/wp/FootingTable";
 import { Legend } from "@/components/wp/Legend";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { CHECKS_TEXT, EVERY_CHECK_TEXT, results } from "@/lib/data";
-import { leaderboard, leaderboardRows } from "@/lib/stats";
+import { CHECKS_PASS_TEXT, CHECKS_TEXT, EVERY_CHECK_TEXT, results } from "@/lib/data";
+import { leaderboard, splitRanked } from "@/lib/stats";
 
 export default function Home() {
   const board = leaderboard(results);
-  const rows = leaderboardRows(board);
+  // the matrices show the agents the folded table shows: reference rows and the top compared ones
+  const rows = [...board.ceiling, ...splitRanked(board.ranked).visible, ...board.below];
+  const folded = board.ranked.length - splitRanked(board.ranked).visible.length;
+  const wide = rows.length > 4;
+  const heldoutOnly = board.scope === "heldout" ? " Held-out tasks only, like A-3." : "";
+  const foldNote = folded ? ` The top ${board.ranked.length - folded} compared agents; the other ${folded} are in A-3.` : "";
   const scope = new Set(board.taskIds);
   const heldout = results.tasks.filter((t) => t.split === "heldout").length;
   const publicTasks = results.tasks.length - heldout;
@@ -96,7 +101,7 @@ export default function Home() {
         id="a3"
         sref="A-3"
         title="Results"
-        sub={`A run is reconciled only when ${EVERY_CHECK_TEXT} pass. The diagnostics never change the rank.${
+        sub={`Ranked by runs reconciled. The oracle sets the ceiling and the no-op agent sets the floor; model agents are ranked between them. A run is reconciled only when ${CHECKS_PASS_TEXT}, and the diagnostics never change the rank.${
           board.scope === "heldout"
             ? ` Ranked on the ${board.taskIds.length} held-out tasks, whose seeds are not published, so no agent can rebuild their answer keys.`
             : ""
@@ -110,7 +115,7 @@ export default function Home() {
         </p>
       </Section>
 
-      <Section id="a4" sref="A-4" title="Results by task">
+      <Section id="a4" sref="A-4" title="Results by task" sub={heldoutOnly || foldNote ? `${heldoutOnly}${foldNote}`.trim() : undefined}>
         <ByTaskMatrix results={results} rows={rows} taskIds={board.taskIds} />
         <p className="wp-sub after">
           Each cell: runs reconciled on that task, then one block per check in verifier order. A tall blue block passed
@@ -118,15 +123,21 @@ export default function Home() {
         </p>
       </Section>
 
-      <div className="cols">
-        <Section id="a5" sref="A-5" title="Exceptions by check" sub="Runs that passed each check. Each check names the defects it targets.">
+      {/* side by side while they are narrow; each full width once agents make them wide */}
+      <div className={wide ? undefined : "cols"}>
+        <Section
+          id="a5"
+          sref="A-5"
+          title="Exceptions by check"
+          sub={`Runs that passed each check. Each check names the defects it targets.${heldoutOnly}${foldNote}`}
+        >
           <CheckMatrix results={results} rows={rows} scope={scope} />
         </Section>
         <Section
           id="a6"
           sref="A-6"
           title="Defects handled"
-          sub="Runs in which every check that targets the defect passed, out of runs on tasks seeded with it."
+          sub={`Runs in which every check that targets the defect passed, out of runs on tasks seeded with it.${heldoutOnly}${foldNote}`}
         >
           <DefectMatrix results={results} rows={rows} scope={scope} />
         </Section>

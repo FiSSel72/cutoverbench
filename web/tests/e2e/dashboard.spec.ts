@@ -46,7 +46,9 @@ test("a visitor can drill from tasks to a single run", async ({ page }) => {
 
   await runs.getByRole("link", { name: "naive baseline" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("naive baseline on task hard-31");
-  await expect(page.getByRole("status")).toContainText(/Not reconciled: \d of 9 checks failed/);
+  await expect(page.locator(".verdict")).toContainText(/Not reconciled: \d of 9 checks failed/);
+  // a run page belongs to Tasks, without claiming to be the Tasks page
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "true");
   await expect(page.getByRole("row", { name: /Duplicates merged.*exception/ })).toContainText("Targets in this task");
   await page.getByRole("link", { name: "Task hard-31" }).click();
   await expect(page).toHaveURL(/\/tasks\/ap-vendor-cutover-hard-31\/$/);
@@ -103,4 +105,16 @@ test("the defect register anchors every defect and the old /about/ address is go
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("No page at this address");
   await page.getByRole("main").getByRole("link", { name: "How grading works" }).click();
   await expect(page).toHaveURL(/\/grading\/$/);
+});
+
+test("at 375 px the matrices keep a 9rem first column, so an agent column fits beside it", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  for (const name of ["Checks by agent", "Defects by agent"]) {
+    const region = page.getByRole("region", { name, exact: true });
+    const first = await region.locator("tbody th[scope=row]").first().boundingBox();
+    const box = await region.boundingBox();
+    expect(first!.width, name).toBeLessThanOrEqual(9 * 16 + 1);
+    expect(box!.width - first!.width, name).toBeGreaterThan(100);
+  }
 });

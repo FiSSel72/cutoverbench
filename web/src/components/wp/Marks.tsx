@@ -23,7 +23,7 @@ export function Kn({ cell }: { cell: Cell }) {
 
 /** Letter tickmarks: F footed, R recomputed by the verifier. */
 export function LetterMark({ letter }: { letter: "F" | "R" }) {
-  const title = letter === "F" ? "Footed" : "Recomputed by the verifier";
+  const title = letter === "F" ? "Footed" : "From the hidden answer key";
   return (
     <span className="tm" title={title}>
       {letter}

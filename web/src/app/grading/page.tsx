@@ -5,7 +5,7 @@ import { Tick } from "@/components/wp/Marks";
 import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { ALL_CHECKS, CHECKS_TEXT, checkByKey, EVERY_CHECK_TEXT, REPO_URL, results } from "@/lib/data";
+import { ALL_CHECKS, CHECKS_PASS_TEXT, CHECKS_TEXT, checkByKey, REPO_URL, results } from "@/lib/data";
 import { listText, rewardsText, shareRange } from "@/lib/format";
 import { strategyLabel } from "@/lib/labels";
 
@@ -37,7 +37,7 @@ export default function GradingPage() {
         fields={[
           ["Grader", "Deterministic, no model judge"],
           ["Checks", `${CHECKS_TEXT}, all or nothing`],
-          ["Harness", `${harness.name}${harness.version ? ` ${harness.version}` : ""}, Docker`],
+          ["Harness", `${harness.name.charAt(0).toUpperCase()}${harness.name.slice(1)}${harness.version ? ` ${harness.version}` : ""}, Docker`],
           [
             "Self-test",
             selftest
@@ -77,11 +77,12 @@ export default function GradingPage() {
           title="Calibration self-test"
           sub={
             selftest
-              ? `From scripts/selftest.py on every task, the oracle repeated ${selftest.repeats} times. Checks: share passed.`
+              ? `From scripts/selftest.py on every task, the oracle repeated ${selftest.repeats} times. Checks: share of checks passed.`
               : undefined
           }
         >
           {selftest ? (
+            <ScrollRegion label="Self-test">
             <table className="sched">
               <thead>
                 <tr>
@@ -92,6 +93,7 @@ export default function GradingPage() {
                   <th scope="col" className="num">
                     Reward
                   </th>
+                  <th scope="col">Result</th>
                   <th scope="col" className="num">
                     Checks
                   </th>
@@ -107,17 +109,15 @@ export default function GradingPage() {
                         {s.note && <span className="sub">{s.note}</span>}
                       </th>
                       <td className="num">{r.expected}</td>
-                      <td className="num">
-                        <Tick kind={r.passed ? "pass" : "fail"} sr={r.passed ? "as expected" : "not as expected"}>
-                          {rewardsText(r.rewards)}
-                        </Tick>
-                      </td>
+                      <td className="num">{rewardsText(r.rewards)}</td>
+                      <td>{r.passed ? "as expected" : <Tick kind="fail">not as expected</Tick>}</td>
                       <td className="num">{shareRange(r.checks_passed)}</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+            </ScrollRegion>
           ) : (
             <div className="sched-empty">
               <b>No self-test in this export.</b> Run <code>python scripts/selftest.py tasks --json selftest.json</code>{" "}
@@ -131,7 +131,7 @@ export default function GradingPage() {
         id="g3"
         sref="G-3"
         title="The checks"
-        sub={`Reward is 1 only if ${EVERY_CHECK_TEXT} pass. Item accuracy and duplicate precision and recall are diagnostics.`}
+        sub={`Reward is 1 only if ${CHECKS_PASS_TEXT}. Item accuracy and duplicate precision and recall are diagnostics.`}
       >
         <ScrollRegion label="Checks">
           <table className="sched">
@@ -195,7 +195,7 @@ export default function GradingPage() {
 
       <Section id="g5" sref="G-5" title="Reproduce" sub="Calibration runs need only Docker; a model run starts from a run manifest.">
         <ScrollRegion label="Commands">
-          <pre>
+          <pre className="cmd">
             <code>{`cutoverbench build --out tasks
 python scripts/selftest.py tasks
 harbor run -p tasks -a oracle -e docker -k 3

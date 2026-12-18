@@ -23,21 +23,22 @@ export function costText(cost: number | null, agent: { model: string | null; ser
 }
 
 /** The cost column of the results table (architecture §5). */
-export function costCell(c: Cost): string {
+/** The cost cell: a short main line, and the detail on a quieter second line so the column stays narrow. */
+export function costCell(c: Cost): { text: string; note?: string } {
   switch (c.kind) {
     case "scripted":
-      return "scripted, no cost";
+      return { text: "scripted, no cost" };
     case "self-hosted": {
       const usage = [
         c.tokensIn === null ? null : `${Math.round(c.tokensIn / 1000)}k tokens in`,
         c.agentSec === null ? null : `${secs(c.agentSec)} agent time`,
       ].filter(Boolean);
-      return usage.length ? `self-hosted, not priced (${usage.join(" and ")} a run)` : "self-hosted, not priced";
+      return usage.length ? { text: "self-hosted, not priced", note: `${usage.join(", ")} a run` } : { text: "self-hosted, not priced" };
     }
     case "not-reported":
-      return "not reported";
+      return { text: "not reported" };
     case "priced":
-      return `${usd(c.total)} (${usd(c.perRun)} a run${c.m < c.n ? `, ${c.m} of ${c.n} runs priced` : ""})`;
+      return { text: usd(c.total), note: `${usd(c.perRun)} a run${c.m < c.n ? `, ${c.m} of ${c.n} runs priced` : ""}` };
   }
 }
 
@@ -88,7 +89,8 @@ export function rewardsText(rewards: number[]): string {
   return [...new Set(rewards)].sort((a, b) => a - b).join(", ");
 }
 
-/** A share range as decimals, e.g. "0.89", or "0.78–0.89" when tasks differ. */
+/** A share range as whole percentages, e.g. "89%", or "78–89%" when tasks differ. */
 export function shareRange({ min, max }: { min: number; max: number }): string {
-  return min === max ? min.toFixed(2) : `${min.toFixed(2)}–${max.toFixed(2)}`;
+  const p = (x: number) => Math.round(x * 100);
+  return p(min) === p(max) ? `${p(min)}%` : `${p(min)}–${p(max)}%`;
 }

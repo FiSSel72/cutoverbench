@@ -33,14 +33,17 @@ export function runsOf({ task, agent }: { task?: string; agent?: string }): Run[
 /** Every check key, in verifier order, family by family, each once. */
 export const ALL_CHECKS: string[] = [...new Set(results.catalog.families.flatMap((f) => f.checks))];
 
-/** Site copy for the reward rule, true however many task families there are. */
-export const CHECKS_TEXT: string =
-  new Set(results.catalog.families.map((f) => f.checks.length)).size === 1
-    ? `${results.catalog.families[0].checks.length} checks`
-    : "every check of its task family";
+const UNIFORM = new Set(results.catalog.families.map((f) => f.checks.length)).size === 1;
+const N_CHECKS = results.catalog.families[0].checks.length;
 
-/** "all 9 checks", or "every check of its task family" when families differ: reads after "when … pass". */
-export const EVERY_CHECK_TEXT: string = CHECKS_TEXT.startsWith("every") ? CHECKS_TEXT : `all ${CHECKS_TEXT}`;
+/** Site copy for the reward rule, true however many task families there are: "9 checks". */
+export const CHECKS_TEXT: string = UNIFORM ? `${N_CHECKS} checks` : "a fixed set of checks for each task";
+
+/** "all 9 checks", or "every check for its task": reads after "means … passed". */
+export const EVERY_CHECK_TEXT: string = UNIFORM ? `all ${N_CHECKS} checks` : "every check for its task";
+
+/** A whole clause with its verb, so singular and plural agree: "all 9 checks pass". */
+export const CHECKS_PASS_TEXT: string = UNIFORM ? `all ${N_CHECKS} checks pass` : "every check for its task passes";
 
 export function footingValue(task: Pick<Task, "footings">, key: string): number | undefined {
   for (const f of task.footings) {

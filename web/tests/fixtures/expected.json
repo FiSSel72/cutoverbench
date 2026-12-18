@@ -121,22 +121,22 @@
    "04df1824-2c42-4783-be4d-5e7ae13b1393": {},
    "0f51bc4d-5e6c-483b-847f-4d8f4553ad39": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -160,8 +160,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -175,23 +175,23 @@
    "1bb78a19-1e13-4f57-874c-8a3735922545": {},
    "1fe79728-bc37-470e-a4cf-791d85244779": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -205,23 +205,23 @@
    "30968376-d8f9-457b-a6b1-70b21dc3d2e3": {},
    "33cdadaa-1289-4eb6-b828-5f4e329472ff": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -235,26 +235,26 @@
    "4b729fcd-e32f-4cb1-bdef-e07d712b29be": {},
    "4e9002dd-8aef-44ef-8c47-465e84323272": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -270,22 +270,22 @@
    "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2": {},
    "5df46b22-f6e6-4d4a-a67c-a016d375a8b8": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -311,8 +311,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -333,8 +333,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -347,12 +347,12 @@
    "7b79470b-6aa7-4185-aacc-6ad03515fb5d": {},
    "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
@@ -361,11 +361,11 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -380,12 +380,12 @@
    "8a465119-b458-4e46-9022-07ba5bb2f0c2": {},
    "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
@@ -394,11 +394,11 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -421,8 +421,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -436,26 +436,26 @@
    "d330d744-acac-4238-81c9-bbc874508bce": {},
    "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -1562,22 +1562,22 @@
    "04df1824-2c42-4783-be4d-5e7ae13b1393": {},
    "0f51bc4d-5e6c-483b-847f-4d8f4553ad39": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -1601,8 +1601,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -1616,23 +1616,23 @@
    "1bb78a19-1e13-4f57-874c-8a3735922545": {},
    "1fe79728-bc37-470e-a4cf-791d85244779": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -1646,23 +1646,23 @@
    "30968376-d8f9-457b-a6b1-70b21dc3d2e3": {},
    "33cdadaa-1289-4eb6-b828-5f4e329472ff": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -1676,26 +1676,26 @@
    "4b729fcd-e32f-4cb1-bdef-e07d712b29be": {},
    "4e9002dd-8aef-44ef-8c47-465e84323272": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -1711,22 +1711,22 @@
    "5404b0a7-4a72-42c1-842e-c58f6e5a2ce2": {},
    "5df46b22-f6e6-4d4a-a67c-a016d375a8b8": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -1752,8 +1752,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -1774,8 +1774,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -1788,12 +1788,12 @@
    "7b79470b-6aa7-4185-aacc-6ad03515fb5d": {},
    "7fb1c58a-38d8-4a5e-90cf-2cac6f48b478": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
@@ -1802,11 +1802,11 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -1821,12 +1821,12 @@
    "8a465119-b458-4e46-9022-07ba5bb2f0c2": {},
    "8e129dde-f651-4dcf-9e16-da7c3ecf3bd5": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
      "orphans"
@@ -1835,11 +1835,11 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess"
@@ -1862,8 +1862,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "extract_duplicates",
      "german_numbers",
+     "extract_duplicates",
      "orphans"
     ],
     "partner_attributes": [],
@@ -1877,26 +1877,26 @@
    "d330d744-acac-4238-81c9-bbc874508bce": {},
    "ef36ef8f-2d42-4ff0-a40f-dccf2ad75cec": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -1925,8 +1925,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -1949,8 +1949,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -1973,8 +1973,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -1994,8 +1994,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -2014,8 +2014,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -2034,8 +2034,8 @@
      "orphans"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -2048,26 +2048,26 @@
    "synthetic-012": {},
    "synthetic-013": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2081,26 +2081,26 @@
    },
    "synthetic-014": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2114,26 +2114,26 @@
    },
    "synthetic-015": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2147,23 +2147,23 @@
    },
    "synthetic-016": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2176,23 +2176,23 @@
    },
    "synthetic-017": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2205,23 +2205,23 @@
    },
    "synthetic-018": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2237,73 +2237,73 @@
    "synthetic-021": {},
    "synthetic-022": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": [],
     "schema": []
    },
    "synthetic-023": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": [],
     "schema": []
    },
    "synthetic-024": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": [],
     "schema": []
    },
    "synthetic-025": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": []
    },
    "synthetic-026": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": []
    },
    "synthetic-027": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": []
    },
@@ -2316,9 +2316,9 @@
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2331,9 +2331,9 @@
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2346,9 +2346,9 @@
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2360,9 +2360,9 @@
      "tcurx_shift"
     ],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2373,9 +2373,9 @@
      "tcurx_shift"
     ],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2386,9 +2386,9 @@
      "tcurx_shift"
     ],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2423,8 +2423,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "partner_attributes": [
      "greek_vat"
@@ -2435,16 +2435,16 @@
    },
    "synthetic-040": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
@@ -2461,22 +2461,22 @@
    "synthetic-041": {},
    "synthetic-042": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2510,36 +2510,36 @@
    "synthetic-053": {},
    "synthetic-054": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "rerun_generalizes": []
    },
    "synthetic-055": {},
    "synthetic-056": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": [],
     "schema": []
@@ -2550,16 +2550,16 @@
    "synthetic-060": {},
    "synthetic-061": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2567,13 +2567,13 @@
    },
    "synthetic-062": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": [],
     "schema": []
@@ -2584,9 +2584,9 @@
     ],
     "mapping_complete": [],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2596,18 +2596,18 @@
    "synthetic-065": {},
    "synthetic-066": {
     "exceptions_exact": [
-     "initial_dates",
-     "orphans"
+     "orphans",
+     "initial_dates"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "partner_attributes": [
      "country_mess",
@@ -2618,29 +2618,29 @@
    },
    "synthetic-067": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "dedup_exact": [
-     "false_friends",
-     "fuzzy_duplicates"
+     "fuzzy_duplicates",
+     "false_friends"
     ],
     "mapping_complete": [
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "belnr_collisions",
-     "extract_duplicates",
+     "tcurx_shift",
      "german_numbers",
-     "orphans",
-     "tcurx_shift"
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
     ],
     "rerun_generalizes": []
    },
    "synthetic-068": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "recon_report": [],
@@ -2648,29 +2648,29 @@
    },
    "synthetic-069": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "open_items_exact": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "recon_report": []
    },
    "synthetic-070": {
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "schema": []
    },
    "synthetic-071": {
     "mapping_complete": [],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "recon_report": [
      "extract_duplicates"
@@ -2694,8 +2694,8 @@
    "synthetic-073": {},
    "synthetic-074": {
     "control_totals": [
-     "german_numbers",
-     "tcurx_shift"
+     "tcurx_shift",
+     "german_numbers"
     ],
     "mapping_complete": [],
     "schema": []
@@ -2705,9 +2705,9 @@
      "tcurx_shift"
     ],
     "open_items_exact": [
-     "belnr_collisions",
+     "tcurx_shift",
      "extract_duplicates",
-     "tcurx_shift"
+     "belnr_collisions"
     ],
     "schema": []
    },
@@ -2722,8 +2722,8 @@
      "fuzzy_duplicates"
     ],
     "open_items_exact": [
-     "orphans",
-     "tcurx_shift"
+     "tcurx_shift",
+     "orphans"
     ],
     "rerun_generalizes": []
    },

@@ -1,22 +1,22 @@
 import { Kn, Tag } from "@/components/wp/Marks";
 import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { allTrialsHeader, allTrialsText, costCell, diagnosticCell, intervalText, pct } from "@/lib/format";
-import { type AgentSummary, type Leaderboard as Board, leaderboardRows, splitRanked } from "@/lib/stats";
+import { type AgentSummary, type Leaderboard as Board, collidingNames, leaderboardRows, splitRanked } from "@/lib/stats";
 import { MoreRows } from "./MoreRows";
 
 const ROLE_TAG = { ceiling: "ceiling", partial: "partial effort", floor: "floor" } as const;
 const COLUMNS = 8;
 
-function Diag({ cell, label, start }: { cell: { text: string; note?: string }; label: string; start?: boolean }) {
+function Diag({ cell, label, start, className }: { cell: { text: string; note?: string }; label: string; start?: boolean; className?: string }) {
   return (
-    <td className={start ? "num diag diag-start" : "num diag"} data-label={label}>
+    <td className={["num diag", start && "diag-start", className].filter(Boolean).join(" ")} data-label={label}>
       {cell.text}
       {cell.note && <span className="sub">{cell.note}</span>}
     </td>
   );
 }
 
-function AgentRow({ row, trialsHeader }: { row: AgentSummary; trialsHeader: string }) {
+function AgentRow({ row, trialsHeader, showKey }: { row: AgentSummary; trialsHeader: string; showKey: boolean }) {
   const { agent } = row;
   return (
     <tr className={agent.role === "calibration" ? "ref" : undefined}>
@@ -24,6 +24,7 @@ function AgentRow({ row, trialsHeader }: { row: AgentSummary; trialsHeader: stri
         {agent.display_name}{" "}
         {agent.calibration_role && <Tag variant="ref">{ROLE_TAG[agent.calibration_role]}</Tag>}
         {row.errored > 0 && <Tag variant="fail">{row.errored} errored, counted as failed</Tag>}
+        {showKey && <span className="sub">{agent.key}</span>}
         {agent.note && <span className="sub">{agent.note}</span>}
       </th>
       <td className="num" data-label="Reconciled">
@@ -41,7 +42,7 @@ function AgentRow({ row, trialsHeader }: { row: AgentSummary; trialsHeader: stri
       <Diag cell={{ text: pct(row.checksPassed) }} label="Checks passed" start />
       <Diag cell={diagnosticCell(row.metrics.item_accuracy)} label="Open items correct" />
       <Diag cell={diagnosticCell(row.metrics["hidden.item_accuracy"])} label="Unseen extract" />
-      <Diag cell={{ text: costCell(row.cost) }} label="Cost" />
+      <Diag cell={costCell(row.cost)} label="Cost" className="cost" />
     </tr>
   );
 }
@@ -65,10 +66,11 @@ function EmptyState() {
           <b>Awaiting first model run.</b> No language-model agent has been graded yet. Its row will appear here,
           ranked by runs reconciled, once it has run on the held-out tasks with its network limited to the model
           API. From a run manifest:
-          <br />
-          <code>cutoverbench plan runs/&lt;key&gt;.toml --tasks &lt;held-out tasks&gt; --job &lt;name&gt;</code>{" "}
-          <code>harbor run -c jobs/&lt;name&gt;.harbor.json --env-file .env</code>{" "}
-          <code>cutoverbench export --jobs jobs --tasks &lt;held-out tasks&gt;</code>
+          <pre className="cmd">
+            <code>{`cutoverbench plan runs/<key>.toml --tasks <held-out tasks> --job <name>
+harbor run -c jobs/<name>.harbor.json --env-file .env
+cutoverbench export --jobs jobs --tasks <held-out tasks>`}</code>
+          </pre>
         </div>
       </td>
     </tr>
@@ -79,7 +81,10 @@ function EmptyState() {
 export function Leaderboard({ board }: { board: Board }) {
   const trialsHeader = allTrialsHeader(leaderboardRows(board).map((r) => r.allTrialsPass));
   const { visible, more } = splitRanked(board.ranked);
-  const row = (r: AgentSummary) => <AgentRow key={r.agent.key} row={r} trialsHeader={trialsHeader} />;
+  const twins = collidingNames(leaderboardRows(board).map((r) => r.agent));
+  const row = (r: AgentSummary) => (
+    <AgentRow key={r.agent.key} row={r} trialsHeader={trialsHeader} showKey={twins.has(r.agent.key)} />
+  );
   return (
     <ScrollRegion label="Results table" sticky>
       <table className="sched stack">

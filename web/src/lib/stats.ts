@@ -199,3 +199,10 @@ export function fileRuns(board: Leaderboard, runs: Run[]): Run[] {
       byName(a.id, b.id),
   );
 }
+
+/** Keys of agents whose display names collide when case is ignored: they need their key shown too. */
+export function collidingNames(agents: Pick<Agent, "key" | "display_name">[]): Set<string> {
+  const count = new Map<string, number>();
+  for (const a of agents) count.set(a.display_name.toLowerCase(), (count.get(a.display_name.toLowerCase()) ?? 0) + 1);
+  return new Set(agents.filter((a) => count.get(a.display_name.toLowerCase())! > 1).map((a) => a.key));
+}

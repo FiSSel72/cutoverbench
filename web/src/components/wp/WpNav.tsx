@@ -10,8 +10,13 @@ const LINKS = [
   { href: "/grading/", label: "How grading works" },
 ];
 
-function isCurrent(path: string, href: string): boolean {
-  return href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, ""));
+/** "page" on the section's own page, "true" inside it (a task or run page belongs to Tasks). */
+function current(path: string, href: string): "page" | "true" | undefined {
+  const here = path.endsWith("/") ? path : `${path}/`;
+  if (here === href) return "page";
+  if (href === "/tasks/" && (here.startsWith("/tasks/") || here.startsWith("/runs/"))) return "true";
+  if (href !== "/" && here.startsWith(href)) return "true";
+  return undefined;
 }
 
 /** The only client code on most pages: marks the current section for assistive tech and the underline. */
@@ -23,7 +28,7 @@ export function WpNav() {
         CutoverBench
       </Link>
       {LINKS.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={isCurrent(path, href) ? "page" : undefined}>
+        <Link key={href} href={href} aria-current={current(path, href)}>
           {label}
         </Link>
       ))}

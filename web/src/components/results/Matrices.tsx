@@ -2,15 +2,17 @@ import Link from "next/link";
 import { Gates, Kn } from "@/components/wp/Marks";
 import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { checkCell, defectCell, taskCell } from "@/lib/matrices";
-import type { AgentSummary } from "@/lib/stats";
+import { type AgentSummary, collidingNames } from "@/lib/stats";
 import type { Results } from "@/lib/types";
 
 type Rows = AgentSummary[];
 
 function AgentHeads({ rows }: { rows: Rows }) {
+  const twins = collidingNames(rows.map((r) => r.agent));
   return rows.map((r) => (
     <th key={r.agent.key} scope="col" className="num">
       {r.agent.display_name}
+      {twins.has(r.agent.key) && <span className="sub">{r.agent.key}</span>}
     </th>
   ));
 }

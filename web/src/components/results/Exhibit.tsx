@@ -7,10 +7,10 @@ import type { Showcase, ShowcaseItem, ShowcaseRow } from "@/lib/types";
  * Extract slices from the showcase seed (never a graded task). Dirty values are underlined
  * in red pencil; extra spaces show as dots and an empty field says "empty".
  */
-function RawValue({ value, dirty }: { value: string; dirty: boolean }) {
+function RawValue({ value, dirty, wrap }: { value: string; dirty: boolean; wrap?: boolean }) {
   if (value === "") {
     return (
-      <td className={dirty ? "dirty" : undefined}>
+      <td className={[dirty && "dirty", wrap && "wrap"].filter(Boolean).join(" ") || undefined}>
         <span className="ws">empty</span>
       </td>
     );
@@ -19,7 +19,7 @@ function RawValue({ value, dirty }: { value: string; dirty: boolean }) {
   const parts = value.split(/( +)/).filter((p) => p !== "");
   const visible = (p: string, i: number) => p.startsWith(" ") && (p.length > 1 || i === 0 || i === parts.length - 1);
   return (
-    <td className={dirty ? "dirty" : undefined}>
+    <td className={[dirty && "dirty", wrap && "wrap"].filter(Boolean).join(" ") || undefined}>
       {parts.map((p, i) =>
         visible(p, i) ? (
           <span key={i} className="sp" aria-hidden="true">
@@ -180,7 +180,7 @@ export function CountrySlice({ rows }: { rows: Showcase["bad_countries"] }) {
           <tbody>
             {rows.map((r) => (
               <tr key={r.legacy.LIFNR}>
-                <RawValue value={r.legacy.NAME1 ?? ""} dirty={false} />
+                <RawValue value={r.legacy.NAME1 ?? ""} dirty={false} wrap />
                 <RawValue value={r.legacy.LAND1 ?? ""} dirty={r.dirty.includes("LAND1")} />
                 <RawValue value={r.legacy.STCD1 ?? ""} dirty={false} />
                 <td>

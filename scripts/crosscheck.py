@@ -177,12 +177,14 @@ def figures(d: dict) -> dict:
             failed = sum(r["checks"].get(c) != 1 for c in checks)
             verdicts[r["id"]] = {"kind": "failed", "total": len(checks), "failed": failed}
 
-    # failed checks: the task's defects that each one targets
+    # failed checks: the task's defects that each one targets, in catalog (register) order
     notes = {}
     for r in d["runs"]:
         t = task[r["task"]]
         failed = [c for c in family[t["family"]] if r["checks"].get(c) != 1]
-        notes[r["id"]] = {c: sorted(df for df in t["defects"] if c in defect_checks[df]) for c in failed}
+        notes[r["id"]] = {
+            c: [df for df in defect_checks if df in t["defects"] and c in defect_checks[df]] for c in failed
+        }
 
     footings = {
         t["id"]: {
