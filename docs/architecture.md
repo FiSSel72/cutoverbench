@@ -345,7 +345,7 @@ Components emit the class names of `base.css`; they hold no colour and no domain
 | Footer | `WpFoot` | all |
 | Exhibit and slices | `DuplicateSlice`, `CurrencySlice`, `OrphanSlice`, `CountrySlice` (AP family only, read `showcase`) | A-1, A-2 |
 | Footing | `FootingTable({ footing })` (generic) | A-2, B-1 |
-| Leaderboard | `Leaderboard`, `AgentRow`, `EmptyState`, `MoreRows` (client toggle, only when > 20 compared agents; top 10 visible, reference rows always visible, `<noscript>` shows all) | A-3 |
+| Leaderboard | `Leaderboard`, `AgentRow`, `EmptyState`, `MoreRows` (client toggle, only when > 20 compared agents; top 10 visible, reference rows always visible, the static HTML lists every row and the toggle folds them only after hydration, so without script all show) | A-3 |
 | Twin matrices | `CheckMatrix`, `DefectMatrix`, `ByTaskMatrix` | A-4–A-6, D-2 |
 | Task page | `TaskDefects` (B-2), `RunLog` (B-3) | B |
 | Task list | `TaskList` (schedule of tasks with tier, counts, reconciled per agent) | `/tasks/` |

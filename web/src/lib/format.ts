@@ -1,4 +1,4 @@
-import type { Cost, Diagnostic } from "./stats";
+import type { AllTrialsPass, Cost, Diagnostic } from "./stats";
 
 export function pct(x: number | null | undefined, digits = 0): string {
   if (x === null || x === undefined || Number.isNaN(x)) return "n/a";
@@ -45,4 +45,35 @@ export function costCell(c: Cost): string {
 export function diagnosticCell(d: Diagnostic | undefined, digits = 1): { text: string; note?: string } {
   if (!d || d.mean === null) return { text: "n/a" };
   return { text: pct(d.mean, digits), note: d.m < d.n ? `over ${d.m} of ${d.n} runs` : undefined };
+}
+
+/** A 95% interval as whole percentages, e.g. "82–100%". */
+export function intervalText(interval: [number, number] | null): string {
+  if (!interval) return "n/a";
+  return `${Math.round(interval[0] * 100)}–${Math.round(interval[1] * 100)}%`;
+}
+
+/** The "all trials pass" cell (architecture §5). */
+export function allTrialsText(a: AllTrialsPass): string {
+  switch (a.kind) {
+    case "value":
+      return `${a.passed}/${a.tasks} tasks`;
+    case "single":
+      return "1 trial per task";
+    case "uneven":
+      return "uneven trials";
+    case "none":
+      return "n/a";
+  }
+}
+
+/** Column header: "All 3 trials pass" when every agent ran the same number of trials, else "All trials pass". */
+export function allTrialsHeader(cells: AllTrialsPass[]): string {
+  const counts = new Set(cells.flatMap((a) => (a.kind === "value" ? [a.trials] : [])));
+  return counts.size === 1 && cells.every((a) => a.kind === "value") ? `All ${[...counts][0]} trials pass` : "All trials pass";
+}
+
+/** A number of whole units with thousands separators, from minor units and the currency's decimals. */
+export function amountText(minor: number, decimals: number): string {
+  return (minor / 10 ** decimals).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }

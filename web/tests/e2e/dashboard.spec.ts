@@ -2,11 +2,32 @@ import { expect, test } from "@playwright/test";
 
 test("results page shows calibration agents as reference rows", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("The books have to balance");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("every count and total still ties out");
   const oracle = page.getByRole("rowheader", { name: /^oracle/ }).first();
   await expect(oracle).toContainText("ceiling");
-  await expect(page.getByRole("region", { name: "Checks by agent", exact: true })).toBeVisible();
+  for (const ref of ["A-1", "A-2", "A-3", "A-4", "A-5", "A-6"]) {
+    await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${ref} `) })).toBeVisible();
+  }
+  for (const name of ["Results table", "Results by task", "Checks by agent", "Defects by agent"]) {
+    await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
+  }
   await expect(page.getByRole("heading", { name: "Tickmarks" })).toBeVisible();
+});
+
+test("with no model agent graded, the results table says so where the row will land", async ({ page }) => {
+  await page.goto("/");
+  const table = page.getByRole("region", { name: "Results table", exact: true });
+  await expect(table.getByText("Awaiting first model run.")).toBeVisible();
+  await expect(table.getByText("cutoverbench export --jobs jobs")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+});
+
+test("the showcase exhibit marks dirty values and ties its footing", async ({ page }) => {
+  await page.goto("/");
+  const exhibit = page.locator("section.exhibit");
+  await expect(exhibit.getByRole("heading", { name: /One vendor, three spellings/ })).toBeVisible();
+  await expect(exhibit.locator("td.dirty").first()).toBeVisible();
+  await expect(page.getByRole("table", { name: "Open-item rows (BSIK) must tie out" }).getByText("Footed")).toBeAttached();
 });
 
 test("a visitor can drill from tasks to a single run", async ({ page }) => {

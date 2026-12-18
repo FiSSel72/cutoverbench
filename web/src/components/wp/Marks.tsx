@@ -13,7 +13,7 @@ export function Tick({ kind, children, sr }: { kind: TickKind; children?: ReactN
 
 /** k of n runs, marked by how many passed. */
 export function Kn({ cell }: { cell: Cell }) {
-  if (cell.n === 0) return <Tick kind="none">n/a</Tick>;
+  if (cell.n === 0) return <Tick kind="none">not run</Tick>;
   return (
     <Tick kind={tickKind(cell)} sr={tickWords(cell)}>
       {cell.k}/{cell.n}

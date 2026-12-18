@@ -1,27 +1,22 @@
-import Link from "next/link";
+import { CountrySlice, CurrencySlice, DuplicateSlice, OrphanSlice } from "@/components/results/Exhibit";
+import { Leaderboard } from "@/components/results/Leaderboard";
+import { ByTaskMatrix, CheckMatrix, DefectMatrix } from "@/components/results/Matrices";
+import { FootingTable } from "@/components/wp/FootingTable";
 import { Legend } from "@/components/wp/Legend";
-import { Kn, Tag } from "@/components/wp/Marks";
-import { ScrollRegion } from "@/components/wp/ScrollRegion";
 import { Section } from "@/components/wp/Section";
 import { WpHead } from "@/components/wp/WpHead";
-import { ALL_CHECKS, CHECKS_TEXT, results } from "@/lib/data";
-import { costCell, diagnosticCell, pct } from "@/lib/format";
-import { checkName } from "@/lib/labels";
-import { checkCell } from "@/lib/matrices";
+import { CHECKS_TEXT, EVERY_CHECK_TEXT, results } from "@/lib/data";
 import { leaderboard, leaderboardRows } from "@/lib/stats";
-
-const ROLE_TAG = { ceiling: "ceiling", partial: "partial effort", floor: "floor" } as const;
 
 export default function Home() {
   const board = leaderboard(results);
   const rows = leaderboardRows(board);
   const scope = new Set(board.taskIds);
-  const heldoutCount = results.tasks.filter((t) => t.split === "heldout").length;
-  const publicCount = results.tasks.length - heldoutCount;
-  const taskCountText = heldoutCount
-    ? `${heldoutCount} held-out and ${publicCount} public tasks`
-    : `${publicCount} public tasks`;
-  const compared = results.agents.filter((a) => a.role === "compared");
+  const heldout = results.tasks.filter((t) => t.split === "heldout").length;
+  const publicTasks = results.tasks.length - heldout;
+  const taskText = heldout ? `${heldout} held-out and ${publicTasks} public tasks` : `${publicTasks} tasks`;
+  const graded = board.ranked.length;
+  const { showcase } = results;
 
   return (
     <>
@@ -30,107 +25,112 @@ export default function Home() {
         sub="Results"
         fields={[
           ["Prepared by", "Deterministic verifier, no model judge"],
-          ["Evidence", `${results.runs.length} Harbor runs on ${taskCountText}`],
+          ["Evidence", `${results.runs.length} Harbor runs on ${taskText}`],
           ["As of", results.generated_at.slice(0, 10)],
-          ["Model agents tested", compared.length ? String(compared.length) : "None yet"],
+          ["Model agents tested", graded ? String(graded) : "None yet"],
         ]}
       />
-      <h1 className="wp-title">AI agents migrate a legacy ERP. The books have to balance afterwards.</h1>
-      <p className="wp-lede">
-        Each task gives an agent an SAP-style extract of vendors and unpaid invoices, seeded with the defects that
-        break real cutovers: duplicate suppliers, yen stored with two decimals, documents for vendors that no
-        longer exist. The agent writes a migration script. The verifier reconciles its output against a hidden
-        answer key, then reruns the script on an extract it has never seen.
-      </p>
+
+      <div className="cols cols--hero">
+        <div>
+          <h1 className="wp-title">Can an AI agent migrate a legacy ERP so every count and total still ties out?</h1>
+          <p className="wp-lede">
+            Each task gives an agent an SAP-style extract of vendors and open payables, full of the defects that break
+            real cutovers. The agent writes a migration script. A separate verifier checks the result against a hidden
+            answer key, {CHECKS_TEXT}, all or nothing, then reruns the script on an extract the agent never saw.
+          </p>
+          <ul className="wp-facts">
+            <li>
+              <b>{results.runs.length} runs</b> on {taskText}
+              {graded ? "." : ", all from calibration agents."}
+            </li>
+            <li>
+              {graded ? (
+                <>
+                  <b>
+                    {graded} language-model agent{graded === 1 ? "" : "s"}
+                  </b>{" "}
+                  ranked on {board.taskIds.length} held-out tasks, whose seeds are not published.
+                </>
+              ) : (
+                <>
+                  <b>No language-model agent</b> has been graded yet.
+                </>
+              )}
+            </li>
+            <li>
+              <b>Reconciled</b> means {EVERY_CHECK_TEXT} passed. Nothing else changes the rank.
+            </li>
+          </ul>
+        </div>
+        <Section
+          id="a1"
+          sref="A-1"
+          title="What the agent receives"
+          sub={`Real rows from a showcase extract (seed ${showcase.seed}, not one of the graded tasks). Red underline: a dirty value.`}
+          className="exhibit"
+        >
+          <DuplicateSlice showcase={showcase} />
+        </Section>
+      </div>
+
+      <Section
+        id="a2"
+        sref="A-2"
+        title="Three more traps, and the footing"
+        sub="The same showcase extract. Whatever the agent does, the counts must tie out to the answer key."
+      >
+        <div className="cols cols--3">
+          <CurrencySlice item={showcase.tcurx_item} german={showcase.german_item} />
+          <OrphanSlice orphan={showcase.orphan} />
+          <CountrySlice rows={showcase.bad_countries} />
+        </div>
+        <div className="cols footings">
+          {showcase.footings.map((f) => (
+            <FootingTable key={f.key} footing={f} caption={f.label} />
+          ))}
+        </div>
+      </Section>
 
       <Section
         id="a3"
         sref="A-3"
         title="Results"
-        sub={`A run is reconciled only when all ${CHECKS_TEXT} pass. The other columns are diagnostics.${
+        sub={`A run is reconciled only when ${EVERY_CHECK_TEXT} pass. The diagnostics never change the rank.${
           board.scope === "heldout"
             ? ` Ranked on the ${board.taskIds.length} held-out tasks, whose seeds are not published, so no agent can rebuild their answer keys.`
             : ""
         }`}
       >
-        <table className="sched stack">
-          <thead>
-            <tr>
-              <th scope="col">Agent</th>
-              <th scope="col" className="num">Runs reconciled</th>
-              <th scope="col" className="num">Checks passed</th>
-              <th scope="col" className="num">Open items correct</th>
-              <th scope="col" className="num">On unseen extract</th>
-              <th scope="col" className="num">Model cost</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const { agent } = r;
-              const items = diagnosticCell(r.metrics.item_accuracy);
-              const hidden = diagnosticCell(r.metrics["hidden.item_accuracy"]);
-              return (
-                <tr key={agent.key} className={agent.role === "calibration" ? "ref" : undefined}>
-                  <th scope="row">
-                    {agent.display_name}{" "}
-                    {agent.calibration_role && <Tag variant="ref">{ROLE_TAG[agent.calibration_role]}</Tag>}
-                    {agent.note && <span className="sub">{agent.note}</span>}
-                  </th>
-                  <td className="num" data-label="Runs reconciled">
-                    <Kn cell={{ k: r.reconciled, n: r.runs }} />
-                  </td>
-                  <td className="num" data-label="Checks passed">{pct(r.checksPassed)}</td>
-                  <td className="num diag" data-label="Open items correct">
-                    {items.text}
-                    {items.note && <span className="sub">{items.note}</span>}
-                  </td>
-                  <td className="num diag" data-label="On unseen extract">
-                    {hidden.text}
-                    {hidden.note && <span className="sub">{hidden.note}</span>}
-                  </td>
-                  <td className="num diag" data-label="Model cost">{costCell(r.cost)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {compared.length === 0 && (
-          <p className="wp-note">
-            No language-model agent has been scored yet. The rows above are calibration agents: they show the
-            grader rewards the full job and nothing less.
-          </p>
-        )}
-      </Section>
-
-      <Section id="a5" sref="A-5" title="Checks by agent" sub="How many runs passed each check, in the order the verifier runs them.">
-        <ScrollRegion label="Checks by agent" sticky>
-          <table className="sched sched--matrix">
-            <thead>
-              <tr>
-                <th scope="col">Check</th>
-                {rows.map((r) => (
-                  <th key={r.agent.key} scope="col">{r.agent.display_name}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {ALL_CHECKS.map((c) => (
-                <tr key={c}>
-                  <th scope="row">{checkName(c)}</th>
-                  {rows.map((r) => (
-                    <td key={r.agent.key}>
-                      <Kn cell={checkCell(results, r.agent.key, c, scope)} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </ScrollRegion>
-        <p className="wp-sub">
-          Every run is listed on its <Link href="/tasks/">task page</Link>.
+        <Leaderboard board={board} />
+        <p className="wp-sub after">
+          95% Wilson interval over runs, runs treated as independent. Trials of the same task are related, so read it
+          as a rough guide. Calibration agents are instruments, not competitors: they prove the grader pays for the full
+          job and nothing less.
         </p>
       </Section>
+
+      <Section id="a4" sref="A-4" title="Results by task">
+        <ByTaskMatrix results={results} rows={rows} taskIds={board.taskIds} />
+        <p className="wp-sub after">
+          Each cell: runs reconciled on that task, then one block per check in verifier order. A tall blue block passed
+          on every run; a short red outline failed on at least one.
+        </p>
+      </Section>
+
+      <div className="cols">
+        <Section id="a5" sref="A-5" title="Exceptions by check" sub="Runs that passed each check. Each check names the defects it targets.">
+          <CheckMatrix results={results} rows={rows} scope={scope} />
+        </Section>
+        <Section
+          id="a6"
+          sref="A-6"
+          title="Defects handled"
+          sub="Runs in which every check that targets the defect passed, out of runs on tasks seeded with it."
+        >
+          <DefectMatrix results={results} rows={rows} scope={scope} />
+        </Section>
+      </div>
 
       <Legend />
     </>

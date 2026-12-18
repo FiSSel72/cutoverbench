@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { costText } from "./format";
+import { allTrialsHeader, allTrialsText, amountText, costText, intervalText } from "./format";
 
 describe("costText", () => {
   it("says a scripted agent calls no model", () => expect(costText(null, { model: null, serving: null })).toBe("none (scripted agent)"));
@@ -8,4 +8,34 @@ describe("costText", () => {
   it("says a paid run without a known price is not priced, not $0", () =>
     expect(costText(null, { model: "m", serving: { access: "api" } })).toBe("not priced"));
   it("shows a known price in dollars", () => expect(costText(0.4213, { model: "m", serving: { access: "api" } })).toBe("$0.42"));
+});
+
+describe("results-table cells", () => {
+  const value = (trials: number, passed: number) => ({ kind: "value" as const, trials, tasks: 6, passed });
+
+  it("rounds an interval to whole percentages and says n/a without one", () => {
+    expect(intervalText([0.8238, 1])).toBe("82–100%");
+    expect(intervalText([0, 0.3903])).toBe("0–39%");
+    expect(intervalText(null)).toBe("n/a");
+  });
+
+  it("words every all-trials-pass case", () => {
+    expect(allTrialsText(value(3, 4))).toBe("4/6 tasks");
+    expect(allTrialsText({ kind: "single" })).toBe("1 trial per task");
+    expect(allTrialsText({ kind: "uneven" })).toBe("uneven trials");
+    expect(allTrialsText({ kind: "none" })).toBe("n/a");
+  });
+
+  it("names the trial count in the header only when every row shares it", () => {
+    expect(allTrialsHeader([value(3, 6), value(3, 0)])).toBe("All 3 trials pass");
+    expect(allTrialsHeader([value(3, 6), value(5, 0)])).toBe("All trials pass");
+    expect(allTrialsHeader([value(3, 6), { kind: "single" }])).toBe("All trials pass");
+    expect(allTrialsHeader([])).toBe("All trials pass");
+  });
+
+  it("writes minor units in whole units with the currency's decimals", () => {
+    expect(amountText(39050, 0)).toBe("39,050");
+    expect(amountText(749327, 2)).toBe("7,493.27");
+    expect(amountText(1234, 3)).toBe("1.234");
+  });
 });

@@ -78,6 +78,9 @@ code {
 .wp-facts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--cb-space-1); font-size: var(--cb-text-sm); color: var(--cb-muted); }
 .wp-facts b { color: var(--cb-text); font-weight: var(--cb-weight-semibold); }
 .wp-section { margin-top: var(--cb-space-10); }
+.wp-section.exhibit { margin-top: 0; }
+.wp-sub.after { margin-top: var(--cb-space-2); }
+.cols.footings { margin-top: var(--cb-space-6); }
 .wp-h { font-size: var(--cb-text-lg); font-weight: var(--cb-weight-bold); margin: 0 0 var(--cb-space-1); line-height: var(--cb-leading-snug); }
 .wp-sref { color: var(--cb-pass); font-weight: 800; margin-right: var(--cb-space-2); }
 .wp-sub { color: var(--cb-muted); font-size: var(--cb-text-sm); margin: 0 0 var(--cb-space-3); }
@@ -95,6 +98,8 @@ code {
 
 /* ---------- schedules (tables) ---------- */
 .sched { width: 100%; border-collapse: collapse; font-size: var(--cb-text-sm); }
+.sched-caption { caption-side: top; text-align: left; }
+.more { font: inherit; color: var(--cb-link); background: none; border: 0; padding: 0; min-height: 2.75rem; text-decoration: underline; cursor: pointer; }
 .sched th, .sched td { padding: var(--cb-space-2) var(--cb-space-3); text-align: left; vertical-align: top; border-bottom: var(--cb-border) solid var(--cb-rule); }
 .sched thead th { font-size: var(--cb-text-xs); font-weight: var(--cb-weight-semibold); color: var(--cb-muted); border-bottom: 2px solid var(--cb-rule-strong); vertical-align: bottom; }
 .sched th[scope="row"] { font-weight: var(--cb-weight-semibold); }

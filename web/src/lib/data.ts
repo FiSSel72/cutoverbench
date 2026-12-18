@@ -39,6 +39,9 @@ export const CHECKS_TEXT: string =
     ? `${results.catalog.families[0].checks.length} checks`
     : "every check of its task family";
 
+/** "all 9 checks", or "every check of its task family" when families differ: reads after "when … pass". */
+export const EVERY_CHECK_TEXT: string = CHECKS_TEXT.startsWith("every") ? CHECKS_TEXT : `all ${CHECKS_TEXT}`;
+
 export function footingValue(task: Pick<Task, "footings">, key: string): number | undefined {
   for (const f of task.footings) {
     if (f.total.key === key) return f.total.value;

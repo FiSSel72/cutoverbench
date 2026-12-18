@@ -171,3 +171,11 @@ export function leaderboard(results: Results): Leaderboard {
 export function leaderboardRows(board: Leaderboard): AgentSummary[] {
   return [...board.ceiling, ...board.ranked, ...board.below];
 }
+
+/**
+ * Past `limit` compared agents, the table shows the top `top` and puts the rest behind
+ * "Show all"; calibration rows always stay visible (design spec §3).
+ */
+export function splitRanked<T>(ranked: T[], limit = 20, top = 10): { visible: T[]; more: T[] } {
+  return ranked.length > limit ? { visible: ranked.slice(0, top), more: ranked.slice(top) } : { visible: ranked, more: [] };
+}

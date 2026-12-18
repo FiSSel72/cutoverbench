@@ -6,16 +6,19 @@ export function Section({
   sref,
   title,
   sub,
+  className,
   children,
 }: {
   id: string;
   sref?: string;
   title: ReactNode;
   sub?: ReactNode;
+  /** e.g. "exhibit"; added to wp-section. */
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="wp-section" aria-labelledby={id}>
+    <section className={className ? `wp-section ${className}` : "wp-section"} aria-labelledby={id}>
       <h2 className="wp-h" id={id}>
         {sref && <span className="wp-sref">{sref}</span>}
         {sref && " "}
