@@ -1,0 +1,16 @@
+.kv {
+  width: 100%;
+  max-width: 34rem;
+  border-collapse: collapse;
+  font-size: var(--cb-text-sm);
+
+  td {
+    padding: var(--cb-space-2) 0;
+    border-bottom: var(--cb-border) solid var(--cb-rule);
+  }
+  td + td {
+    text-align: right;
+    white-space: nowrap;
+    padding-left: var(--cb-space-3);
+  }
+}

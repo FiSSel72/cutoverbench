@@ -54,7 +54,7 @@ One command per stage:
 | N agents, tasks, checks, families without component changes | Domain vocabulary (check names, defect text, footing lines, agent roles) moves from TypeScript into the export's catalog ([ADR-0008](adr/0008-extensibility-data-config-code.md)). |
 | Numbers must be trustworthy | Pure derivations, tested against figures from an independent Python implementation ([ADR-0005](adr/0005-derived-numbers-pure-ts-and-crosscheck.md)). |
 | Static export, Next 16.5 | No redirects, headers or runtime; everything prerendered; data never shipped to the client ([ADR-0006](adr/0006-routes-and-static-rendering.md)). |
-| Approved design is CSS-first (`tokens.css`, `base.css`) | Components emit the mockup's markup and classes; Tailwind only for small layout ([ADR-0007](adr/0007-styling-tokens-base-css-tailwind.md)). |
+| Approved design is CSS-first | Components emit the mockup's markup and classes, styled by SCSS partials under `web/src/styles/`; no utility framework ([ADR-0012](adr/0012-scss-design-system-without-tailwind.md)). |
 | Small project, one maintainer | No new runtime dependencies; dev dependencies only where they buy a gate ([ADR-0009](adr/0009-quality-gates-and-ci.md)). |
 
 ## 3. Modules
@@ -329,7 +329,7 @@ Static-export rules from `web/node_modules/next/dist/docs/app/guides/static-expo
 
 ### 6.2 Components (spec §5 → React)
 
-Components emit the class names of `base.css`; they hold no colour and no domain wording.
+Components emit the class names defined in `web/src/styles/` (one partial per primitive); they hold no colour and no domain wording.
 
 | Spec section | Component | Used on |
 |---|---|---|
@@ -359,7 +359,7 @@ Components emit the class names of `base.css`; they hold no colour and no domain
 
 ### 6.3 Styling and fonts
 
-`globals.css` imports Tailwind **without preflight** (the mockup was tuned without it; `base.css` is the reset), loads `tokens.css` unlayered and `base.css` into the `components` layer so utilities can still override it, removes Tailwind's default palette so raw colours cannot be used, and maps tokens with `@theme inline` as in spec §9 ([ADR-0007](adr/0007-styling-tokens-base-css-tailwind.md)). Public Sans comes from `next/font/google` (self-hosted at build; no browser request to Google), `variable: "--font-public-sans"`, and `globals.css` sets `--cb-font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif` on `html`, because next/font renames the family and the literal `"Public Sans"` in `tokens.css` would not match.
+`web/src/styles/main.scss` is the only stylesheet entry ([ADR-0012](adr/0012-scss-design-system-without-tailwind.md)). `abstracts/` holds `rem()`, `fluid-size()` and the breakpoint mixins (`sm` 360 to `2xl` 1440); `tokens/` emits every token as a `--cb-*` custom property; `base/`, `layout/`, `components/` and `utilities/` hold one partial per concern, each with its own responsive, forced-colours and print rules. Sizes the design sets per device (title, lede, gutters) are fluid between 360 and 1200 px and returned in rem. Public Sans comes from `next/font/google` (self-hosted at build; no browser request to Google), `variable: "--font-public-sans"`, and `main.scss` sets `--cb-font-sans: var(--font-public-sans), …` on `html`, because next/font renames the family and the literal `"Public Sans"` in the type tokens would not match.
 
 ### 6.4 Known Windows issue
 
@@ -409,7 +409,7 @@ The Python side is AP-specific today (`generate.py`, `oracle_migrate.py`, `verif
 | Calibration holds | `scripts/selftest.py --repeats 3` (unchanged gate), plus `--json` output parsed by the export test. |
 | Oracle written only from `instruction.md` | Review rule (grader-reviewer), not automatable. |
 | Honest UI | Vitest: errored runs count in n; nulls render "n/a"; calibration agents never ranked; empty state when no compared agent. Playwright: reference rows carry role tags; an errored-run fixture shows "counted as failed". |
-| Design code | `npm run lint:tokens` fails on a hex colour in `src/components` or `src/app`; Tailwind palette removed; axe on every route; 375 px no page-level horizontal scroll on every route; keyboard: skip link and scroll regions focusable. |
+| Design code | `npm run lint:tokens` fails on a raw colour anywhere in `src/` outside `styles/tokens/_color.scss`; axe on every route; 375 px no page-level horizontal scroll on every route; keyboard: skip link and scroll regions focusable. |
 
 ### 9.2 Layers
 
@@ -516,8 +516,9 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 | [0004](adr/0004-build-time-validation-hand-written-parser.md) | Hand-written typed parser fails `next build`; no Zod |
 | [0005](adr/0005-derived-numbers-pure-ts-and-crosscheck.md) | Pure TS derivations checked against an independent Python cross-check |
 | [0006](adr/0006-routes-and-static-rendering.md) | Routes, `/grading/` replaces `/about/` without redirect, server-only rendering |
-| [0007](adr/0007-styling-tokens-base-css-tailwind.md) | `tokens.css`/`base.css` as design code; Tailwind v4 without preflight; Public Sans via next/font |
+| [0007](adr/0007-styling-tokens-base-css-tailwind.md) | Superseded by 0012. `tokens.css`/`base.css` as design code; Tailwind v4 without preflight; Public Sans via next/font |
 | [0008](adr/0008-extensibility-data-config-code.md) | Families, checks, defects, agents are data; family package deferred |
 | [0009](adr/0009-quality-gates-and-ci.md) | pytest, leak check, cross-check, coverage, axe, 375 px, budgets, Prettier, Lighthouse |
 | [0010](adr/0010-hosting-recommendation.md) | Vercel with root `web/` (recommendation; deploy postponed) |
 | [0011](adr/0011-self-hosted-models-and-run-manifests.md) | Proposed: run manifests, self-hosted serving facts, schema v2, publication conditions for paid and self-hosted runs |
+| [0012](adr/0012-scss-design-system-without-tailwind.md) | SCSS partials, breakpoint mixins and fluid sizes; Tailwind removed (supersedes 0007) |

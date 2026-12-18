@@ -1,0 +1,24 @@
+// Emits every token as a --cb-* custom property. Components read the properties, never
+// the Sass maps, so a token changes in one place and forced-colours and print still work.
+@use "sass:map";
+@use "color";
+@use "type";
+@use "space";
+@use "shape";
+
+@mixin -emit($prefix, $map) {
+  @each $key, $value in $map {
+    --cb-#{$prefix}#{$key}: #{$value};
+  }
+}
+
+:root {
+  color-scheme: light;
+  @include -emit("", color.$colors);
+  --cb-font-sans: #{type.$font-sans};
+  @include -emit("text-", map.merge(type.$text, type.$text-fluid));
+  @include -emit("leading-", type.$leading);
+  @include -emit("weight-", type.$weight);
+  @include -emit("space-", map.merge(space.$space, space.$space-fluid));
+  @include -emit("", shape.$shape);
+}

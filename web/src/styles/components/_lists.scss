@@ -1,0 +1,42 @@
+// Numbered procedure, tier notes, runs listed by agent.
+.proc {
+  margin: var(--cb-space-2) 0 0;
+  padding-left: 1.3em;
+  font-size: var(--cb-text-sm);
+
+  li {
+    margin-bottom: var(--cb-space-2);
+  }
+  li::marker {
+    font-weight: var(--cb-weight-bold);
+    color: var(--cb-muted);
+  }
+}
+.tier-notes {
+  margin: 0;
+  font-size: var(--cb-text-sm);
+  display: grid;
+  gap: var(--cb-space-1);
+
+  > div {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--cb-space-3);
+  }
+  dt {
+    font-weight: var(--cb-weight-semibold);
+  }
+  dd {
+    margin: 0;
+    color: var(--cb-muted);
+  }
+}
+.runs-by-agent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    white-space: nowrap;
+  }
+}

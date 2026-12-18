@@ -1,0 +1,30 @@
+// The stylesheet's only entry, imported by app/layout.tsx (ADR-0012). Order is cascade order:
+// tokens, then the reset and elements, then layout, components and helpers.
+// Breakpoints and fluid sizes live in abstracts/; colours only in tokens/_color.scss.
+@use "tokens";
+@use "base/reset";
+@use "base/typography";
+@use "base/a11y";
+@use "layout/workpaper";
+@use "layout/columns";
+@use "components/schedule";
+@use "components/lists";
+@use "components/more";
+@use "components/command";
+@use "components/tickmarks";
+@use "components/tag";
+@use "components/gates";
+@use "components/exhibit";
+@use "components/key-value";
+@use "components/verdict";
+@use "components/legend";
+@use "components/banner";
+@use "components/scroll-region";
+@use "components/matrix";
+@use "components/stack";
+@use "utilities/helpers";
+
+// next/font renames the family, so point the token at its variable.
+html {
+  --cb-font-sans: var(--font-public-sans), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}

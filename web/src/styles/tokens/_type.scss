@@ -1,0 +1,45 @@
+@use "../abstracts" as *;
+
+// One variable family, tabular figures. next/font renames the family, so main.scss points
+// --cb-font-sans at its variable on <html>.
+$font-sans: ("Public Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif);
+
+// The fixed scale: tables, notes and body text keep one size at every width.
+$text: (
+  xs: rem(13px),
+  // table heads, footnotes
+  sm: rem(14px),
+  // sub-labels, notes
+  base: rem(16px),
+  // body, tables
+  md: rem(18px),
+  // brand
+  lg: rem(21px),
+  // schedule titles
+  xl: rem(28px),
+  2xl: rem(38px),
+);
+
+// Fluid roles: the sizes the design sets differently on a phone and a desktop.
+// They grow from the phone value at 360 px to the desktop value at 1200 px.
+$text-fluid: (
+  title: fluid-size(28px, 38px),
+  // page title
+  lede: fluid-size(16px, 18px),
+  // the paragraph under it
+  ref: fluid-size(21px, 28px), // workpaper reference block
+);
+
+$leading: (
+  tight: 1.15,
+  snug: 1.35,
+  body: 1.55,
+);
+
+$weight: (
+  regular: 400,
+  medium: 500,
+  semibold: 650,
+  bold: 750,
+  heavy: 800, // references: workpaper and schedule refs, letter tickmarks
+);

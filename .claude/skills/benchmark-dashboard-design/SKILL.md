@@ -42,7 +42,7 @@ Ground truth for numbers: `web/data/results.json` (from `cutoverbench export`). 
 
 ## 4. Visual system
 
-- Tokens as CSS custom properties in `web/src/app/globals.css` (`@theme`): surface, text, muted, rule, accent, pass, fail, partial, agent-1..n; type scale; spacing (4 px base); radius.
+- Tokens as `--cb-*` custom properties emitted from `web/src/styles/tokens/`: surface, text, muted, rule, pass, fail, partial; type scale (fixed, plus fluid roles via `fluid-size()`); spacing (4 px base); radius. Breakpoints only through the `min-*`/`max-*` mixins in `abstracts/`.
 - WCAG AA: text ≥ 4.5:1, large text and UI ≥ 3:1, in every theme offered.
 - One web font family maximum (variable font OK). Inline SVG icons, no icon fonts.
 - Restraint: one bold element per page; hierarchy by size/weight before colour.
@@ -58,4 +58,4 @@ Ground truth for numbers: `web/data/results.json` (from `cutoverbench export`). 
 - [ ] Works for 3 agents and for 15; for 6 tasks and for 60.
 - [ ] 375 px: no page-level horizontal scroll; matrices usable.
 - [ ] AA contrast, focus visible, keyboard reachable, reduced motion.
-- [ ] Feasible as a Next.js static export with Tailwind v4 and inline SVG.
+- [ ] Feasible as a Next.js static export with SCSS partials and inline SVG.

@@ -1,0 +1,17 @@
+// "Show all": a control, not a mark: ink and a frame, never the pencil blue that means "agreed".
+.more {
+  font: inherit;
+  font-size: var(--cb-text-sm);
+  color: var(--cb-text);
+  background: var(--cb-paper);
+  border: var(--cb-border) solid var(--cb-rule-strong);
+  border-radius: var(--cb-radius-sm);
+  padding: 0 var(--cb-space-3);
+  min-height: var(--cb-target);
+  margin: var(--cb-space-2) 0;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cb-surface);
+  }
+}

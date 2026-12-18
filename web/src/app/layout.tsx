@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Public_Sans } from "next/font/google";
 import { WpFoot } from "@/components/wp/WpFoot";
 import { WpNav } from "@/components/wp/WpNav";
-import "./globals.css";
+import "@/styles/main.scss";
 
 const publicSans = Public_Sans({
   subsets: ["latin"],

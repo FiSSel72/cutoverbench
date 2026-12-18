@@ -1,0 +1,31 @@
+// The only file allowed to hold colour values (npm run lint:tokens). Light only; every
+// text/background pair is AA (see _workspace/docs/design/spec.md).
+$colors: (
+  // paper and ink
+  surface: #f3f6f9,
+  // page backdrop around the workpaper; schedule head tint
+  paper: #ffffff,
+  // the workpaper
+  band: #eef2f7,
+  // reference rows (calibration agents)
+  highlight: #e4ecfa,
+  // the figure under discussion
+  text: #262a31,
+  // graphite
+  muted: #59626e,
+  // pencil grey: secondary text, diagnostics
+  rule: #bfc8d2,
+  // ruling between rows (decorative)
+  rule-strong: #262a31,
+  // header rule, totals, frames
+  // tickmarks: always paired with a glyph shape and text
+  pass: #1e4fc2,
+  // blue pencil: agreed to the answer key
+  fail: #be2a22,
+  // red pencil: exception
+  partial: #8a5300,
+  // brown pencil: passed on some runs only
+  link: #1e4fc2,
+  // links are always underlined
+  focus: #1e4fc2,
+);

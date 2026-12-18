@@ -1,0 +1,110 @@
+// Schedules: the workpaper's tables. Blue inside a schedule always means "agreed".
+.sched {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cb-text-sm);
+
+  th,
+  td {
+    padding: var(--cb-space-2) var(--cb-space-3);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: var(--cb-border) solid var(--cb-rule);
+  }
+  thead th {
+    font-size: var(--cb-text-xs);
+    font-weight: var(--cb-weight-semibold);
+    color: var(--cb-muted);
+    border-bottom: 2px solid var(--cb-rule-strong);
+    vertical-align: bottom;
+  }
+  th[scope="row"] {
+    font-weight: var(--cb-weight-semibold);
+  }
+  // links stay ink-coloured (underlined), so blue in a table always means "agreed"
+  a {
+    color: inherit;
+  }
+  .sub {
+    display: block;
+    font-weight: var(--cb-weight-regular);
+    color: var(--cb-muted);
+    font-size: var(--cb-text-xs);
+    line-height: var(--cb-leading-snug);
+  }
+
+  // figures: right-aligned and never broken; their headers and notes may wrap
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  thead th.num,
+  td.num .sub {
+    white-space: normal;
+  }
+  // long cost wording wraps instead of widening the table
+  td.cost {
+    white-space: normal;
+    min-width: 9rem;
+  }
+
+  // diagnostics: muted, after a rule, under their own group header
+  .diag {
+    color: var(--cb-muted);
+  }
+  .diag-start {
+    border-left: var(--cb-border) solid var(--cb-rule);
+  }
+  thead .diag-group {
+    text-align: center;
+    border-bottom: var(--cb-border) solid var(--cb-rule);
+    font-weight: var(--cb-weight-medium);
+  }
+
+  // row kinds
+  tr.ref > * {
+    background: var(--cb-band);
+  }
+  tr.group > * {
+    background: var(--cb-paper);
+    border-bottom: none;
+    padding-top: var(--cb-space-4);
+    font-size: var(--cb-text-xs);
+    font-weight: var(--cb-weight-semibold);
+    color: var(--cb-muted);
+  }
+  tr.total > * {
+    border-top: var(--cb-border) solid var(--cb-rule-strong);
+    border-bottom: 3px double var(--cb-rule-strong);
+    font-weight: var(--cb-weight-bold);
+  }
+  tr.is-current > * {
+    background: var(--cb-highlight);
+  }
+}
+.sched-caption {
+  caption-side: top;
+  text-align: left;
+}
+.sched-empty {
+  border: var(--cb-border-strong) dashed var(--cb-muted);
+  padding: var(--cb-space-3) var(--cb-space-4);
+  font-size: var(--cb-text-sm);
+  background: var(--cb-paper);
+
+  b {
+    display: block;
+    font-size: var(--cb-text-base);
+    margin-bottom: var(--cb-space-1);
+  }
+  code {
+    display: inline-block;
+    margin: var(--cb-space-1) var(--cb-space-1) 0 0;
+  }
+}
+.interval {
+  display: block;
+  color: var(--cb-muted);
+  font-size: var(--cb-text-xs);
+  font-weight: var(--cb-weight-regular);
+}

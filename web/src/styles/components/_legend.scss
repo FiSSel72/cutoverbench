@@ -1,0 +1,42 @@
+@use "../abstracts" as *;
+
+// The legend: three columns of marks, two below lg, one below md.
+.legend {
+  margin-top: var(--cb-space-10);
+  border-top: 2px solid var(--cb-rule-strong);
+  padding-top: var(--cb-space-3);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--cb-space-3) var(--cb-space-8);
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cb-space-2) var(--cb-space-6);
+    font-size: var(--cb-text-sm);
+  }
+  li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .tm {
+    margin: 0.125rem 0 0;
+  }
+
+  @include max-lg {
+    grid-template-columns: minmax(0, 1fr);
+
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @include max-md {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

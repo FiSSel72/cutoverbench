@@ -1,0 +1,12 @@
+@use "../abstracts" as *;
+
+$shape: (
+  radius-sm: 3px,
+  radius-md: 4px,
+  border: 1px,
+  border-strong: 1.5px,
+  measure: 68ch,
+  page-max: rem(1160px),
+  // the workpaper
+  target: rem(44px), // minimum touch target
+);

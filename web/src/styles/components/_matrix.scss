@@ -1,0 +1,18 @@
+@use "../abstracts" as *;
+
+// Matrices (checks or defects by agent): below md they keep a readable 9rem first column
+// and scroll inside .scroll--sticky.
+.sched--matrix {
+  @include max-md {
+    min-width: 34rem;
+
+    th:first-child {
+      width: 9rem;
+      min-width: 9rem;
+      max-width: 9rem;
+    }
+    th[scope="row"] .sub {
+      overflow-wrap: anywhere;
+    }
+  }
+}

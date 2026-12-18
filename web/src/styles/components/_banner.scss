@@ -1,0 +1,9 @@
+.banner {
+  border: 2px dashed var(--cb-fail);
+  padding: var(--cb-space-3) var(--cb-space-4);
+  margin: var(--cb-space-5) 0;
+
+  b {
+    color: var(--cb-fail);
+  }
+}

@@ -1,0 +1,74 @@
+@use "sass:map";
+
+/// The only breakpoints. min-* applies from the width up; max-* below it, never at it.
+/// Range syntax, not max-width: N - 0.01px: Chromium measures widths in 1/64 px steps, so
+/// max-width: 1023.99px still matches at exactly 1024 px and both rules would apply there.
+$breakpoints: (
+  sm: 360px,
+  ms: 576px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1200px,
+  2xl: 1440px,
+);
+
+@mixin min-sm() {
+  @media screen and (width >= map.get($breakpoints, sm)) {
+    @content;
+  }
+}
+@mixin max-sm() {
+  @media screen and (width < map.get($breakpoints, sm)) {
+    @content;
+  }
+}
+@mixin min-ms() {
+  @media screen and (width >= map.get($breakpoints, ms)) {
+    @content;
+  }
+}
+@mixin max-ms() {
+  @media screen and (width < map.get($breakpoints, ms)) {
+    @content;
+  }
+}
+@mixin min-md() {
+  @media screen and (width >= map.get($breakpoints, md)) {
+    @content;
+  }
+}
+@mixin max-md() {
+  @media screen and (width < map.get($breakpoints, md)) {
+    @content;
+  }
+}
+@mixin min-lg() {
+  @media screen and (width >= map.get($breakpoints, lg)) {
+    @content;
+  }
+}
+@mixin max-lg() {
+  @media screen and (width < map.get($breakpoints, lg)) {
+    @content;
+  }
+}
+@mixin min-xl() {
+  @media screen and (width >= map.get($breakpoints, xl)) {
+    @content;
+  }
+}
+@mixin max-xl() {
+  @media screen and (width < map.get($breakpoints, xl)) {
+    @content;
+  }
+}
+@mixin min-2xl() {
+  @media screen and (width >= map.get($breakpoints, 2xl)) {
+    @content;
+  }
+}
+@mixin max-2xl() {
+  @media screen and (width < map.get($breakpoints, 2xl)) {
+    @content;
+  }
+}

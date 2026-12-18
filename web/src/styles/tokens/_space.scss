@@ -1,0 +1,24 @@
+@use "../abstracts" as *;
+
+// 4 px base. Fixed, so the schedules keep their rhythm at every width.
+$space: (
+  1: rem(4px),
+  2: rem(8px),
+  3: rem(12px),
+  4: rem(16px),
+  5: rem(20px),
+  6: rem(24px),
+  8: rem(32px),
+  10: rem(40px),
+  12: rem(48px),
+  16: rem(64px),
+);
+
+// Fluid roles: the page's own margins, which the design sets per device.
+$space-fluid: (
+  gutter: fluid-size(16px, 40px),
+  // workpaper side padding
+  gutter-end: fluid-size(24px, 32px),
+  // workpaper bottom padding
+  inset: fluid-size(12px, 20px), // exhibit frame padding
+);

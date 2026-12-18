@@ -1,6 +1,6 @@
 # ADR-0007: `tokens.css` and `base.css` are the design code; Tailwind v4 without preflight
 
-Status: accepted · 2026-12-17 (direction C, light only, Public Sans and the blue/red/brown pencil colours were decided by the user)
+Status: superseded by [ADR-0012](0012-scss-design-system-without-tailwind.md) · was accepted 2026-12-17 (direction C, light only, Public Sans and the blue/red/brown pencil colours were decided by the user)
 
 ## Context
 

@@ -53,8 +53,8 @@ A migration is signed off at cutover when every count and total ties out to evid
 
 ## Visual system
 
-- **Tokens.** `web/src/styles/tokens.css` holds plain CSS custom properties with a `--cb-` prefix: colours, type scale, 4 px spacing, radius. Tailwind maps them in `globals.css` with `@theme inline`, so components use semantic names and never raw hex.
-- **Primitives.** `web/src/styles/base.css` holds the shared classes:
+- **Tokens.** `web/src/styles/tokens/` holds Sass maps emitted as `--cb-*` custom properties: colours (the only place a colour value may appear), type scale, 4 px spacing, radius. The few sizes the design sets per device (page title, lede, page gutters) are fluid between 360 and 1200 px. Breakpoints are used only through the `min-*`/`max-*` mixins.
+- **Primitives.** One SCSS partial per primitive under `web/src/styles/components/` and `layout/`:
   - workpaper frame and header;
   - schedule tables with reference, group and total rows;
   - tickmarks, drawn as CSS masks, so the markup is only text;
@@ -80,7 +80,7 @@ A migration is signed off at cutover when every count and total ties out to evid
 
 ## Accessibility
 
-- WCAG AA contrast for every text and background pair. The lowest text pair is red pencil on the highlight row, at 4.99:1. Ratios are computed from `tokens.css`.
+- WCAG AA contrast for every text and background pair. The lowest text pair is red pencil on the highlight row, at 4.99:1. Ratios are computed from `tokens/_color.scss`.
 - Colour is never the only signal: glyph shape plus text for every state, a legend, and screen-reader text for counts.
 - Keyboard: a visible focus ring, a skip link, and focusable scroll regions.
 - 375 px wide with no page-level horizontal scroll:

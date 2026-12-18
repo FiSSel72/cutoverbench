@@ -1,0 +1,27 @@
+// The run page's verdict box: red frame unless the run reconciled.
+.verdict {
+  display: inline-block;
+  border: 2px solid var(--cb-fail);
+  padding: var(--cb-space-3) var(--cb-space-4);
+  margin: var(--cb-space-1) 0 var(--cb-space-4);
+
+  b {
+    display: block;
+    color: var(--cb-fail);
+    font-size: var(--cb-text-lg);
+  }
+  .verdict-error {
+    display: block;
+    margin-top: var(--cb-space-1);
+    color: var(--cb-muted);
+    font-size: var(--cb-text-sm);
+    overflow-wrap: anywhere;
+  }
+}
+.verdict--pass {
+  border-color: var(--cb-pass);
+
+  b {
+    color: var(--cb-pass);
+  }
+}

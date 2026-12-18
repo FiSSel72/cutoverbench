@@ -1,0 +1,72 @@
+@use "../abstracts" as *;
+
+// Stacked rows: below md a .stack table becomes labelled blocks; labels come from data-label.
+.stack {
+  @include max-md {
+    thead {
+      display: none;
+    }
+    &,
+    tbody,
+    tr,
+    td,
+    th {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--cb-space-1) var(--cb-space-3);
+      padding: var(--cb-space-3) 0;
+      border-bottom: var(--cb-border) solid var(--cb-rule);
+    }
+    tr.group,
+    tr.empty {
+      display: block;
+      padding: var(--cb-space-3) 0 0;
+      border-bottom: none;
+    }
+    td,
+    th {
+      border: none;
+      padding: 0;
+      text-align: left;
+    }
+    th[scope="row"] {
+      grid-column: 1 / -1;
+    }
+    // long notes take the full row
+    .span-all {
+      grid-column: 1 / -1;
+    }
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--cb-text-xs);
+      color: var(--cb-muted);
+      font-weight: var(--cb-weight-regular);
+    }
+    .num {
+      text-align: left;
+    }
+    .diag-start {
+      border-left: none;
+    }
+    // the diagnostics start on their own line, under a rule, so they never read as rank figures
+    td.diag-start {
+      grid-column: 1 / -1;
+      border-top: var(--cb-border) solid var(--cb-rule);
+      padding-top: var(--cb-space-2);
+      margin-top: var(--cb-space-1);
+    }
+    td.diag-start[data-label]::before {
+      content: "Diagnostics (never change the rank)" "\A" attr(data-label);
+      white-space: pre-line;
+    }
+    tr.ref {
+      background: var(--cb-band);
+      padding-left: var(--cb-space-2);
+      padding-right: var(--cb-space-2);
+    }
+  }
+}

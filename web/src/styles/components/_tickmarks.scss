@@ -1,0 +1,67 @@
+// Tickmarks: glyph shape + colour + text, never colour alone.
+@use "sass:map";
+
+$-glyphs: (
+  pass:
+    "%3Cpath d='M2 9l4 4 8-10' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E",
+  fail:
+    "%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.7'/%3E%3Cpath d='M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4' stroke='black' stroke-width='1.8'/%3E",
+  partial:
+    "%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.7'/%3E%3Cpath d='M8 1.4a6.6 6.6 0 0 1 0 13.2z' fill='black'/%3E",
+  error:
+    "%3Cpath d='M8 1.5l7 12.5H1z' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M8 6v4' stroke='black' stroke-width='1.8'/%3E%3Ccircle cx='8' cy='12' r='1' fill='black'/%3E",
+);
+$-colors: (
+  pass: pass,
+  fail: fail,
+  partial: partial,
+  error: fail,
+);
+
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  font-weight: var(--cb-weight-semibold);
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    -webkit-mask: var(--tick-glyph) center / contain no-repeat;
+    mask: var(--tick-glyph) center / contain no-repeat;
+  }
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}
+@each $kind, $paths in $-glyphs {
+  .tick--#{$kind} {
+    color: var(--cb-#{map.get($-colors, $kind)});
+    --tick-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E#{$paths}%3C/svg%3E");
+  }
+}
+.tick--none {
+  color: var(--cb-muted);
+  font-weight: var(--cb-weight-regular);
+
+  &::before {
+    display: none;
+  }
+}
+
+// letter tickmarks: F footed, R recomputed by the verifier
+.tm {
+  display: inline-block;
+  margin-left: var(--cb-space-2);
+  font-weight: var(--cb-weight-heavy);
+  font-size: var(--cb-text-xs);
+  color: var(--cb-pass);
+  line-height: 1;
+}

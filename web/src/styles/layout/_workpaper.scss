@@ -1,0 +1,190 @@
+@use "../abstracts" as *;
+
+// The workpaper: frame, navigation, header block, title, sections and footer.
+.wp {
+  max-width: var(--cb-page-max);
+  margin: var(--cb-space-6) auto;
+  background: var(--cb-paper);
+  border: var(--cb-border) solid var(--cb-rule);
+  border-radius: var(--cb-radius-md);
+  padding: 0 var(--cb-space-gutter) var(--cb-space-gutter-end);
+
+  // on a phone the paper is the page: no frame around it
+  @include max-md {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+  @media print {
+    border: none;
+    margin: 0;
+  }
+}
+
+.wp-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--cb-space-6);
+  border-bottom: var(--cb-border) solid var(--cb-rule);
+
+  .brand {
+    font-weight: var(--cb-weight-bold);
+    font-size: var(--cb-text-md);
+    color: var(--cb-text);
+    text-decoration: none;
+    margin-right: auto;
+    padding: var(--cb-space-3) 0;
+  }
+  a:not(.brand) {
+    color: var(--cb-text);
+    text-decoration: none;
+    min-height: var(--cb-target);
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--cb-text-sm);
+  }
+  a[aria-current="page"],
+  a[aria-current="true"] {
+    box-shadow: inset 0 -2px var(--cb-pass);
+  }
+  @media print {
+    display: none;
+  }
+}
+
+// header: reference block + fields
+.wp-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  border: var(--cb-border-strong) solid var(--cb-rule-strong);
+  margin: var(--cb-space-6) 0 var(--cb-space-2);
+
+  @include max-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.wp-ref {
+  background: var(--cb-text);
+  color: var(--cb-paper);
+  font-weight: var(--cb-weight-heavy);
+  font-size: var(--cb-text-ref);
+  line-height: 1;
+  padding: var(--cb-space-3) var(--cb-space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 5.5rem;
+
+  small {
+    font-size: var(--cb-text-xs);
+    font-weight: var(--cb-weight-medium);
+    margin-top: var(--cb-space-1);
+  }
+  @include max-md {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--cb-space-2);
+  }
+}
+.wp-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+
+  > div {
+    padding: var(--cb-space-2) var(--cb-space-3);
+    border-left: var(--cb-border) solid var(--cb-rule);
+  }
+  dt {
+    font-size: var(--cb-text-xs);
+    color: var(--cb-muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: var(--cb-weight-semibold);
+    font-size: var(--cb-text-sm);
+    line-height: var(--cb-leading-snug);
+  }
+  @include max-lg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @include max-md {
+    > div {
+      border-left: none;
+      border-top: var(--cb-border) solid var(--cb-rule);
+    }
+  }
+}
+
+// title, lede and facts
+.wp-title {
+  font-size: var(--cb-text-title);
+  line-height: var(--cb-leading-tight);
+  font-weight: var(--cb-weight-bold);
+  letter-spacing: -0.015em;
+  margin: var(--cb-space-6) 0 var(--cb-space-3);
+  max-width: 24ch;
+}
+.wp-lede {
+  font-size: var(--cb-text-lede);
+  margin: 0 0 var(--cb-space-4);
+}
+.wp-facts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--cb-space-1);
+  font-size: var(--cb-text-sm);
+  color: var(--cb-muted);
+
+  b {
+    color: var(--cb-text);
+    font-weight: var(--cb-weight-semibold);
+  }
+}
+
+// sections: a reference (A-3), a title and a muted sub-line
+.wp-section {
+  margin-top: var(--cb-space-10);
+
+  &.exhibit {
+    margin-top: 0;
+  }
+}
+.wp-h {
+  font-size: var(--cb-text-lg);
+  font-weight: var(--cb-weight-bold);
+  margin: 0 0 var(--cb-space-1);
+  line-height: var(--cb-leading-snug);
+}
+.wp-sref {
+  color: var(--cb-pass);
+  font-weight: var(--cb-weight-heavy);
+  margin-right: var(--cb-space-2);
+}
+.wp-sub {
+  color: var(--cb-muted);
+  font-size: var(--cb-text-sm);
+  margin: 0 0 var(--cb-space-3);
+
+  &.after {
+    margin-top: var(--cb-space-2);
+  }
+}
+.wp-note {
+  font-style: italic;
+  color: var(--cb-muted);
+  font-size: var(--cb-text-sm);
+}
+.wp-foot {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-text-sm);
+  color: var(--cb-muted);
+}
+.crumb {
+  font-size: var(--cb-text-sm);
+  color: var(--cb-muted);
+  margin: var(--cb-space-4) 0 0;
+}

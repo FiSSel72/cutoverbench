@@ -1,0 +1,24 @@
+@use "sass:math";
+
+$root-font-size: 16px;
+
+/// px to rem, so every size follows the reader's browser font-size setting.
+@function rem($px) {
+  @return math.div($px, $root-font-size) * 1rem;
+}
+
+/// A size that grows linearly from $min at $min-vw to $max at $max-vw and is clamped outside.
+/// Written in px, returned in rem: a px-only clamp() would ignore the reader's font-size setting
+/// (WCAG 1.4.4). The default range runs from the sm breakpoint to the xl breakpoint.
+@function fluid-size($min, $max, $min-vw: 360px, $max-vw: 1200px) {
+  $slope: math.div($max - $min, $max-vw - $min-vw);
+  $y-axis-intercept: $min - $slope * $min-vw;
+
+  $fluid: calc(#{rem($y-axis-intercept)} + #{$slope * 100}vw);
+
+  @if $min < $max {
+    @return clamp(#{rem($min)}, #{$fluid}, #{rem($max)});
+  } @else {
+    @return clamp(#{rem($max)}, #{$fluid}, #{rem($min)});
+  }
+}

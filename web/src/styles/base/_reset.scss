@@ -1,0 +1,34 @@
+// The reset (no preflight, ADR-0012): only what the workpaper needs.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--cb-surface);
+  color: var(--cb-text);
+  font-family: var(--cb-font-sans);
+  font-size: var(--cb-text-base);
+  line-height: var(--cb-leading-body);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+// the stacked-row display rules must not unhide a folded tbody
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  body {
+    background: var(--cb-paper);
+  }
+}

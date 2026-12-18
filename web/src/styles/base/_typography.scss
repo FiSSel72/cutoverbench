@@ -1,0 +1,27 @@
+a {
+  color: var(--cb-link);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  max-width: var(--cb-measure);
+  text-wrap: pretty;
+}
+code {
+  font-family: var(--cb-font-sans);
+  font-size: var(--cb-text-sm);
+  background: var(--cb-surface);
+  border: var(--cb-border) solid var(--cb-rule);
+  border-radius: var(--cb-radius-sm);
+  padding: 0.0625rem var(--cb-space-2);
+  overflow-wrap: anywhere;
+}

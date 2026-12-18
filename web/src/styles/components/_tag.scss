@@ -1,0 +1,19 @@
+// Tags: tier, role, errored, illustrative.
+.tag {
+  display: inline-block;
+  font-size: var(--cb-text-xs);
+  font-weight: var(--cb-weight-semibold);
+  color: var(--cb-text);
+  border: var(--cb-border) solid var(--cb-rule);
+  border-radius: var(--cb-radius-sm);
+  padding: 0 var(--cb-space-2);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.tag--fail {
+  color: var(--cb-fail);
+  border-color: var(--cb-fail);
+}
+.tag--ref {
+  background: var(--cb-band);
+}

@@ -1,0 +1,23 @@
+// Scroll container with an optional sticky first column. position: relative keeps
+// .sr-only children clipped.
+.scroll {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &:focus-visible {
+    outline-offset: 0;
+  }
+}
+.scroll--sticky {
+  th:first-child,
+  td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--cb-paper);
+  }
+  tr.ref > :first-child {
+    background: var(--cb-band);
+  }
+}

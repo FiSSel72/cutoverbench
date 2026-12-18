@@ -4,7 +4,7 @@ A Harbor-format benchmark where AI agents migrate an SAP-ECC-style extract (vend
 
 ## Stack
 
-Python 3.12 package `src/cutoverbench/` (stdlib only at runtime; ruff) · Harbor 0.28 + Docker for real runs · `web/`: Next.js 16 (static export) · TypeScript strict · Tailwind v4 · Vitest · Playwright. CI: `.github/workflows/ci.yml`. Read `web/AGENTS.md` before writing Next.js code: this Next version differs from training data; its docs are in `web/node_modules/next/dist/docs/`.
+Python 3.12 package `src/cutoverbench/` (stdlib only at runtime; ruff) · Harbor 0.28 + Docker for real runs · `web/`: Next.js 16 (static export) · TypeScript strict · SCSS (Sass 1.x) · Vitest · Playwright. CI: `.github/workflows/ci.yml`. Read `web/AGENTS.md` before writing Next.js code: this Next version differs from training data; its docs are in `web/node_modules/next/dist/docs/`.
 
 ## Non-negotiable rules
 
@@ -15,7 +15,7 @@ Python 3.12 package `src/cutoverbench/` (stdlib only at runtime; ruff) · Harbor
 - **Calibration holds.** `scripts/selftest.py`: oracle = 1 on every task and repeat; no-op, naive and every exploit strategy = 0. Any change to generator, rules, oracle or verifier reruns it.
 - **The oracle is written only from `instruction.md`.** If the oracle needs knowledge the instruction doesn't give, the instruction is wrong.
 - **Be honest in the UI.** Calibration agents are labelled as such; no model claims without runs; errored runs count as failures, never dropped.
-- **Design code:** dashboard components use the semantic tokens in `web/src/styles/tokens.css` and the primitives in `web/src/styles/base.css` (mapped into Tailwind in `globals.css`, ADR-0007) — no raw hex in components. WCAG AA, colour never the only signal, keyboard navigable, 375 px without page-level horizontal scroll, reduced motion respected.
+- **Design code:** dashboard components use the `--cb-*` tokens and the primitives in the SCSS partials under `web/src/styles/` (entry `main.scss`, ADR-0012): colours only in `tokens/_color.scss`, breakpoints only through the `min-*`/`max-*` mixins, per-device sizes through `fluid-size()`. WCAG AA, colour never the only signal, keyboard navigable, 375 px without page-level horizontal scroll, reduced motion respected.
 
 ## Agents
 

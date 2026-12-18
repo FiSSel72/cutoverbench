@@ -1,0 +1,31 @@
+:focus-visible {
+  outline: 2px solid var(--cb-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+
+  &:focus {
+    left: var(--cb-space-4);
+    top: var(--cb-space-4);
+    z-index: 10;
+    background: var(--cb-paper);
+    padding: var(--cb-space-2) var(--cb-space-3);
+  }
+  @media print {
+    display: none;
+  }
+}

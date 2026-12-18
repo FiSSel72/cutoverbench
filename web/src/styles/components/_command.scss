@@ -1,0 +1,21 @@
+// Command sequences: one block, one command per line. Never its own scroller: wrap it in a
+// ScrollRegion, which keyboard users can reach.
+pre.cmd {
+  margin: var(--cb-space-2) 0 0;
+  padding: var(--cb-space-3) var(--cb-space-4);
+  background: var(--cb-surface);
+  border: var(--cb-border) solid var(--cb-rule);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-text-sm);
+  line-height: var(--cb-leading-body);
+  white-space: pre;
+  width: max-content;
+  min-width: 100%;
+
+  code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+  }
+}
