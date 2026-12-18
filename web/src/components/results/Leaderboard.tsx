@@ -81,11 +81,13 @@ function EmptyState() {
           <b>Awaiting first model run.</b> No language-model agent has been graded yet. Its row will appear here, ranked
           by runs reconciled, once it has run on the held-out tasks with its network limited to the model API. From a
           run manifest:
-          <pre className="cmd">
-            <code>{`cutoverbench plan runs/<key>.toml --tasks <held-out tasks> --job <name>
+          <ScrollRegion label="Commands for the first model run">
+            <pre className="cmd">
+              <code>{`cutoverbench plan runs/<key>.toml --tasks <held-out tasks> --job <name>
 harbor run -c jobs/<name>.harbor.json --env-file .env
 cutoverbench export --jobs jobs --tasks <held-out tasks>`}</code>
-          </pre>
+            </pre>
+          </ScrollRegion>
         </div>
       </td>
     </tr>

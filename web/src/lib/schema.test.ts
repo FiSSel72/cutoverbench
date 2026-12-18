@@ -190,3 +190,39 @@ describe("parseResults, review fixes", () => {
   it("rejects a footing count that is not a whole number", () =>
     rejects((d) => (d.tasks[0].footings[0].lines[0].value = 1.5), "$.tasks[0].footings[0].lines[0].value"));
 });
+
+describe("parseResults, one rejection per rule", () => {
+  const model = () => fresh().agents.length; // index of the compared agent withModelRun appends
+  const cases: [string, (d: Doc) => void, string][] = [
+    ["a run that is not an object", (d) => (d.runs[0] = "run"), "$.runs[0]"],
+    ["runs that are not a list", (d) => (d.runs = {}), "$.runs"],
+    ["a run id that is not a string", (d) => (d.runs[0].id = 7), "$.runs[0].id"],
+    ["a check value other than 0, 1 or null", (d) => (d.runs[0].checks.schema = 0.5), "$.runs[0].checks.schema"],
+    ["an unknown agent role", (d) => (d.agents[0].role = "judge"), "$.agents[0].role"],
+    ["two agents with one key", (d) => (d.agents[1].key = d.agents[0].key), "$.agents[1]"],
+    ["an agent key that is not URL-safe", (d) => (d.agents[0].key = "Not Safe"), "$.agents[0].key"],
+    [
+      "a calibration agent without its role",
+      (d) => (d.agents[0].calibration_role = null),
+      "$.agents[0].calibration_role",
+    ],
+    ["a task of an unknown family", (d) => (d.tasks[0].family = "payroll"), "$.tasks[0].family"],
+    ["an unknown metric", (d) => (d.runs[0].metrics.vibes = 0.5), "$.runs[0].metrics.vibes"],
+    ["a generated_at that is not a time", (d) => (d.generated_at = "yesterday"), "$.generated_at"],
+    [
+      "a self-test verdict that is not a boolean",
+      (d) => (d.selftest.rows[0].passed = "yes"),
+      "$.selftest.rows[0].passed",
+    ],
+  ];
+  for (const [what, mutate, path] of cases) it(`rejects ${what}`, () => rejects(mutate, path));
+
+  it("rejects a serving model id that differs from the agent's model", () =>
+    rejectsModel((d) => (d.agents.at(-1).serving.model_id = "other/model"), `$.agents[${model()}].serving.model_id`));
+
+  it("rejects a serving manifest outside runs/", () =>
+    rejectsModel(
+      (d) => (d.agents.at(-1).serving.manifest = "../secret.toml"),
+      `$.agents[${model()}].serving.manifest`,
+    ));
+});

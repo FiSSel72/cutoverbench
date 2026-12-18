@@ -41,11 +41,16 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - name: Lint and typecheck
-        run: npm run lint && npm run typecheck
+      - name: Lint, format and typecheck
+        run: npm run lint && npm run format:check && npm run typecheck
       - name: Unit tests, cross-check and coverage gate
         run: npm test
       - name: Build static site
+        timeout-minutes: 2
         run: npm run build
-      - name: End-to-end tests
+      - name: Budgets (page weight, no data in client JS, client components)
+        run: npm run check:build
+      - name: End-to-end tests, axe and 375 px (no retries)
         run: npx playwright install --with-deps chromium && npm run test:e2e
+      - name: Lighthouse (desktop, median of 3)
+        run: npm run lighthouse

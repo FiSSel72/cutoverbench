@@ -1,9 +1,6 @@
 import { expect, test } from "@playwright/test";
 import results from "../../data/results.json";
 
-/** A naive-baseline run: its page has the longest notes, so it is the one most likely to overflow. */
-const RUN = `/runs/${results.runs.find((r) => r.agent_key.startsWith("naive"))!.id}/`;
-
 test("results page shows calibration agents as reference rows", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("every count and total still ties out");
@@ -80,15 +77,6 @@ test("every page has one h1, a main landmark and the current page marked", async
       "aria-current",
       "page",
     );
-  }
-});
-
-test("no page scrolls sideways at 375 px", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
-  for (const path of ["/", "/tasks/", "/tasks/ap-vendor-cutover-hard-31/", RUN, "/defects/", "/grading/"]) {
-    await page.goto(path);
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(width, path).toBeLessThanOrEqual(375);
   }
 });
 

@@ -10,7 +10,7 @@ export default defineConfig({
       // the derivations and the parser: every number and verdict on the site comes from here
       include: ["src/lib/**/*.ts"],
       exclude: ["src/lib/**/*.test.ts", "src/lib/types.ts"],
-      thresholds: { lines: 90, branches: 85, functions: 90, statements: 90 },
+      thresholds: { lines: 95, branches: 90, functions: 95, statements: 95 },
     },
   },
 });

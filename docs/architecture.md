@@ -450,7 +450,7 @@ Measured on the current draft build: 180 KB gzip of first-load JS on `/` (Next a
 | Fonts | ≤ 80 KB woff2 (Public Sans latin, roman, variable weight) | `check-build.mjs` |
 | HTML per page (gzip) | `/` ≤ 40 KB; others ≤ 20 KB | `check-build.mjs` |
 | `results.json` | ≤ 1 MB (about 1,000 runs at today's 0.9 KB per run) before splitting is considered | `check_export.py` |
-| Lighthouse (desktop) | performance ≥ 0.90, accessibility 1.0, best practices ≥ 0.95, CLS ≤ 0.02 | `lighthouserc.json` |
+| Lighthouse (desktop) | performance ≥ 0.90, accessibility 1.0, best practices ≥ 0.95, CLS ≤ 0.02 | `web/lighthouserc.cjs` (JS, so its run and task ids come from the data) |
 | `next build` | ≤ 2 min in CI | CI timeout |
 
 ## 12. Security
@@ -483,7 +483,7 @@ Each step keeps CI green and is one reviewable commit (the user commits).
 | 6 | `feat(web): results page` | `/`: A-1 to A-6, empty state, "Show all" path tested with the synthetic fixture. |
 | 7 | `feat(web): task and run pages` | `/tasks/`, `/tasks/[id]/`, `/runs/[id]/`. |
 | 8 | `feat(web): defects and grading pages` | `/defects/`, `/grading/`; `/about/` removed; `not-found.tsx`. |
-| 9 | `ci: axe, 375 px, budgets, prettier and lighthouse` | e2e rewrite, `@axe-core/playwright`, `check-build.mjs`, prettier, `lighthouserc.json`, Playwright `retries: 0`. |
+| 9 | `ci: axe, 375 px, budgets, prettier and lighthouse` | e2e rewrite, `@axe-core/playwright`, `check-build.mjs`, prettier, `lighthouserc.cjs`, Playwright `retries: 0`. |
 | 10 | `docs: README and web README for schema v1` | commands, screenshots by the ui-designer, schema link. |
 
 Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer against the mockups at 1280 and 375) and after 9 (qa-auditor).

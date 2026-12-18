@@ -326,8 +326,9 @@ pre.cmd {
   font-size: var(--cb-text-sm);
   line-height: var(--cb-leading-body);
   white-space: pre;
-  overflow-x: auto;
-  max-width: 100%;
+  /* never its own scroller: wrap it in a ScrollRegion, which keyboard users can reach */
+  width: max-content;
+  min-width: 100%;
 }
 pre.cmd code {
   background: none;

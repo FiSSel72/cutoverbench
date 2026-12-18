@@ -44,3 +44,6 @@ next-env.d.ts
 /.claude/
 /test-results/
 /playwright-report/
+
+# Lighthouse CI
+/.lighthouseci/

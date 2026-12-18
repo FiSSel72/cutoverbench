@@ -5,9 +5,10 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // no retries anywhere: on Linux a flaky test is a real bug (ADR-0009)
+  retries: 0,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: "http://localhost:3200", trace: "on-first-retry" },
+  use: { baseURL: "http://localhost:3200", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },

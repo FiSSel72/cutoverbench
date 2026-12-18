@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import synthetic from "../../tests/fixtures/results.synthetic.json";
+import { checksCopy } from "./data";
 import { listText } from "./format";
 import { checkNote, metricGap, runLede, runVerdict, shownMetric, taskLede } from "./notes";
 import { parseResults } from "./schema";
@@ -147,5 +148,45 @@ describe("collidingNames", () => {
     ];
     expect(collidingNames(agents)).toEqual(new Set(["a", "b"]));
     expect(collidingNames(parseResults(synthetic).agents).size).toBeGreaterThan(0);
+  });
+});
+
+describe("edge cases the committed data does not reach", () => {
+  it("says a check-less run produced nothing without blaming an error it did not have", () => {
+    const base = results.runs.find((r) => r.reward === 1 && !isErrored(r))!;
+    const blank: Run = {
+      ...base,
+      checks: Object.fromEntries(familyChecks(base).map((c) => [c, null])) as Run["checks"],
+    };
+    expect(runLede(results, blank)).toBe(
+      `No check produced a result; all ${familyChecks(base).length} count as failed.`,
+    );
+  });
+
+  it("names a task's currencies even when it publishes no sizes, and counts every defect when all are seeded", () => {
+    const task = { ...results.tasks[0], footings: [], defects: results.catalog.defects.map((d) => d.key) };
+    expect(taskLede(results, task)).toBe(
+      `Amounts in ${listText(task.currencies)}. All ${results.catalog.defects.length} defect types are seeded.`,
+    );
+  });
+
+  it("files runs of the same agent with no start time by id, and an unknown agent last", () => {
+    const [a, b] = results.runs.filter((r) => r.agent_key === results.runs[0].agent_key);
+    const ghost = { ...a, id: "zz-ghost", agent_key: "not-on-the-board" };
+    const runs = [ghost, { ...b, id: "b", started_at: null }, { ...a, id: "a", started_at: null }];
+    expect(fileRuns(board, runs).map((r) => r.id)).toEqual(["a", "b", "zz-ghost"]);
+  });
+});
+
+describe("checksCopy", () => {
+  it("uses the number when every family has the same checks, and no number when they differ", () => {
+    expect(checksCopy([{ checks: ["a", "b"] }, { checks: ["c", "d"] }])).toEqual({
+      checks: "2 checks",
+      every: "all 2 checks",
+      pass: "all 2 checks pass",
+    });
+    const mixed = checksCopy([{ checks: ["a"] }, { checks: ["b", "c"] }]);
+    expect(Object.values(mixed).join(" ")).not.toMatch(/\d/);
+    expect(mixed.pass).toBe("every check for its task passes");
   });
 });
