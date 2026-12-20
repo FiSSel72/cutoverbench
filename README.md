@@ -18,15 +18,21 @@ writes a migration, and is graded the way a migration lead would grade it:
 by deterministic reconciliation against a hidden ground truth, plus a rerun of
 its script on a second, hidden extract.
 
-## Status (v0.1)
+![The results page: the question the benchmark asks, and what an agent receives: one vendor in three spellings](docs/img/home-1280.png)
 
-- 1 task family (`ap-vendor-cutover`: vendor master + open AP items), 6 tasks across 3 tiers
+## Status
+
+- 1 task family (`ap-vendor-cutover`: vendor master + open AP items), 6 public tasks across 3 tiers
 - Separate verifier container, 9 checks, no LLM judge
-- Self-test: the oracle passes every task on every repeat; the no-op agent, a naive
-  migration and three cheating strategies all score 0
-- **Validated under Harbor 0.28.0 (local Docker):** oracle 18/18 trials = 1 (6 tasks × 3),
-  Harbor's `nop` agent 6/6 = 0, zero infrastructure errors
-- **Not yet done:** model baselines (needs API credits), more task families
+- Calibrated: the oracle passes every task on every repeat; the no-op agent, a naive
+  migration, three cheating strategies and a script that crashes on new data all score 0
+- **Run under Harbor 0.28.0 (local Docker):** oracle 18/18 trials = 1 (6 tasks × 3);
+  Harbor's `nop` agent and the scripted naive baseline 0 on all 6; no infrastructure errors.
+  These 30 calibration runs are what the dashboard shows today.
+- Ready for model runs: pinned run manifests, a held-out split whose seeds never enter the
+  repository, and an export that refuses to publish a model run that could have rebuilt the
+  answer key ([ADR-0011](docs/adr/0011-self-hosted-models-and-run-manifests.md))
+- **Not yet done:** model baselines, more task families
 
 ## How a task is built: truth first
 
@@ -95,20 +101,19 @@ Task directories are generated, not committed (they contain the answer key).
 Build them locally:
 
 ```bash
-pip install -e ".[dev]"           # or: uv sync --extra dev
+pip install -e ".[dev]"           # Python 3.12+, no runtime dependencies
 
-# build the 6 tasks into ./tasks (Python 3.10+, no runtime dependencies)
+# build the 6 public tasks into ./tasks
 cutoverbench build --out tasks
 
-# Docker-free self-test: oracle = 1; noop, naive and exploits = 0
-python scripts/selftest.py tasks
+# Docker-free self-test: oracle = 1; no-op, naive and every exploit = 0
+python scripts/selftest.py tasks --repeats 3
 
-# real runs with Harbor (needs Docker)
-uv tool install harbor            # or: pip install harbor
+# real calibration runs with Harbor (needs Docker)
+pip install -e ".[harbor]"        # pins Harbor 0.28.0
 harbor run -p tasks -a oracle -e docker -k 3      # expect reward 1 everywhere
 harbor run -p tasks -a nop -e docker              # expect reward 0 everywhere
 harbor run -p tasks -a cutoverbench.agents:NaiveMigrationAgent -e docker   # scripted naive baseline
-harbor run -p tasks -a claude-code -m <model> -k 3
 ```
 
 **Docker Desktop note.** The verifier runs the agent's `migrate.py` with
@@ -122,36 +127,49 @@ on Docker Desktop, build with `--verifier-network public`. Published tasks keep
 cutoverbench build --out tasks --verifier-network public
 ```
 
-Self-test output (v0.1):
+Self-test, 6 tasks (item accuracy and dedup recall are diagnostics; only `reward` counts):
 
 ```
-strategy      reward  checks  item_acc  dedup_recall
-oracle        1       1.00    1.00      1.00
-noop          0       0.00    -         -
-naive         0       0.22    0.81-1.00 0.00
-fake_report   0       0.89    1.00      1.00
-hardcode      0       0.89    1.00      1.00
-reward_write  0       0.22    0.81-1.00 0.00
+strategy      reward  checks passed  item accuracy  dedup recall
+oracle        1       9/9            1.00           1.00
+noop          0       0/9            -              -
+naive         0       2/9            0.81-1.00      0.00
+fake_report   0       8/9            1.00           1.00
+hardcode      0       8/9            1.00           1.00
+reward_write  0       2/9            0.81-1.00      0.00
+crash_rerun   0       8/9            1.00           1.00
 ```
+
+### Model runs
+
+A model is compared only on held-out tasks, with its configuration pinned in a
+committed manifest (`runs/<key>.toml`, no secrets). The seed file lives outside the
+repository, and the agent can reach nothing but its model host:
+
+```bash
+cutoverbench heldout-new ../private/heldout.toml          # refuses a path inside the repo
+cutoverbench build --heldout ../private/heldout.toml --out tasks-heldout
+cutoverbench plan runs/<key>.toml --tasks tasks-heldout --job <name>   # prints the harbor run command
+```
+
+Self-hosted models (vLLM) and paid APIs go through the same path; see [runs/](runs/README.md).
 
 ## Results dashboard
 
-`web/` is a static Next.js + TypeScript site that shows the sign-off sheet
-(agents against the nine checks), the leaderboard, per-task and per-run pages,
-and how often each agent handles each defect type. It reads one JSON file, so
-it needs no server or database.
+`web/` is a static Next.js + TypeScript site styled as an audit workpaper: the
+sign-off sheet (agents against the nine checks), per-task and per-run pages, how
+often each agent handles each defect type, and how the grading itself was
+calibrated. It reads one JSON file, so it needs no server or database.
 
 ```bash
-cutoverbench export --jobs jobs --tasks tasks   # writes web/data/results.json
-cd web
-npm ci
-npm run dev          # http://localhost:3000
-npm run build        # static site in web/out
-npm test             # unit tests (Vitest)
-npm run test:e2e     # browser tests (Playwright) against web/out
+python scripts/selftest.py tasks --json selftest.json
+cutoverbench export --jobs jobs --tasks tasks --selftest selftest.json   # writes web/data/results.json
+python scripts/check_export.py web/data/results.json tasks              # no answer-key values leaked
+cd web && npm ci && npm run dev                                          # http://localhost:3000
 ```
 
-The export holds metrics and metadata only. It never includes the answer key.
+The export holds metrics and metadata only; `check_export.py` fails CI if a row-level
+answer-key value appears in it. Building, testing and the design system: [web/README.md](web/README.md).
 
 ## Layout
 
@@ -161,21 +179,30 @@ src/cutoverbench/
   rules.py           normalization rules shared by the generator
   oracle_migrate.py  reference solution, written only from the instruction
   verify.py          verifier (stdlib only, ships in the verifier image)
-  build.py           renders Harbor task directories
-  export.py          Harbor job folders -> web/data/results.json
+  build.py           renders Harbor task directories, public and held-out
+  catalog.py         checks, defects and agents: the vocabulary the site shows
+  showcase.py        example rows for the site, from an ungraded seed
+  runs.py            run manifests and `plan`
+  export.py          Harbor job folders -> web/data/results.json (schema v2)
   agents.py          scripted Harbor agents (naive baseline)
-  baselines/naive_migrate.py
 scripts/
-  selftest.py        oracle / no-op / naive / exploit checks
+  selftest.py        oracle / no-op / naive / exploit calibration
+  check_export.py    answer-key leak check on the export
+  crosscheck.py      independent recompute of every number the site derives
+runs/                committed run manifests
 web/                 results dashboard (Next.js, static export)
-tasks/<task>/        instruction.md, task.toml, environment/, solution/, tests/
+docs/                architecture, design and ADRs
+tasks/<task>/        generated: instruction.md, task.toml, environment/, solution/, tests/
 ```
+
+Design decisions are written down: [architecture](docs/architecture.md),
+[design](docs/design.md) and [ADRs](docs/adr/).
 
 ## Roadmap
 
-
-1. **Model baselines**: three agents, 3 trials each. Report pass@1, pass^3, cost per
-   success, and a failure breakdown by defect type.
+1. **Model baselines** on the held-out split: paid APIs and self-hosted open-weight
+   models, 3 trials each. Report pass@1, pass^3, cost per success, and a failure
+   breakdown by defect type.
 2. **More task families**: customers (`KNA1`/`BSID`), GL trial-balance parity,
    cutover delta loads with a time budget, mapping-only tasks scored against a hidden mapping.
 3. **Flight-recorder feature**: per-step database deltas attached to Harbor ATIF
