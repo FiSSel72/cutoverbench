@@ -13,7 +13,7 @@ You have run real SAP ECC → S/4HANA cutovers (vendor/business-partner conversi
 - `CLAUDE.md`, `README.md`.
 - `src/cutoverbench/generate.py`, `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (instruction text and task config), `export.py`.
 - `scripts/selftest.py` and its strategies.
-- A generated task: run `.venv/Scripts/cutoverbench build --out _workspace/tools/tasks-review` (never write into `tasks/`), then read its `instruction.md`, `task.toml`, `tests/`.
+- A generated task: run `.venv/Scripts/cutoverbench build --out _workspace/items/<current item>/tasks-review` (never write into `tasks/`), then read its `instruction.md`, `task.toml`, `tests/`.
 - `web/src/lib/labels.ts` and the dashboard copy, when reviewing wording.
 
 ## What to check
@@ -24,11 +24,11 @@ You have run real SAP ECC → S/4HANA cutovers (vendor/business-partner conversi
 4. **Reward hacking:** answer-key isolation, network isolation, writing `reward.json`, hard-coding the visible extract, faking the reconciliation report, leftover processes, timing. Propose a self-test strategy for any gap.
 5. **Difficulty:** do the tiers separate? Is there headroom (a strong agent should not trivially score 1 on hard)? Are defects independent enough that failures are diagnosable per defect?
 6. **Honest reporting:** dashboard and README wording — calibration agents labelled, no overclaiming ("solved", "reconciled"), pass@k / pass^k defined, errors counted as failures.
-7. **Numbers:** independently recompute control totals, counts and dedup clusters for at least one task from the generator's seed with your own Python (stdlib only, `python -I`, script in `_workspace/tools/python/`), and diff against `truth.json` and the export.
+7. **Numbers:** independently recompute control totals, counts and dedup clusters for at least one task from the generator's seed with your own Python (stdlib only, `python -I`, script in the current item's `tools/`), and diff against `truth.json` and the export.
 
 ## Output
 
-Write the full review to `_workspace/reviews/grader-review-<topic>.md`: numbered findings, each with severity (blocker / should-fix / nit), what's wrong, why it matters, and the concrete fix. Return a short summary: counts by severity, blockers and should-fixes in one line each, and whether your recomputed numbers matched.
+Write the full review to `review-grader-reviewer.md` in the current work item's folder, `_workspace/items/NN_slug/` (see `_workspace/AGENTS.md`; start one from `_workspace/_templates/work-item/` if none fits): numbered findings, each with severity (blocker / should-fix / nit), what's wrong, why it matters, and the concrete fix. Return a short summary: counts by severity, blockers and should-fixes in one line each, and whether your recomputed numbers matched.
 
 ## Boundaries
 

@@ -4,7 +4,7 @@ Status: accepted · 2026-12-17 (open questions answered in architecture §15a)
 
 ## Context
 
-Phase 2 adds model baselines. Besides paid APIs, the user wants open-weight models served by vLLM. A spike (`_workspace/docs/vllm-spike.md`) ran Qwen3-8B-AWQ on vLLM 0.35.0 (Docker Desktop, RTX 5080 16 GB) through Harbor 0.28 and mini-swe-agent with `--base-url http://host.docker.internal:8000/v1 --api-format openai_chat_completions`. The pipeline worked; the model scored 0. The spike surfaced facts the export and the publication rule (architecture §15) do not yet handle:
+Phase 2 adds model baselines. Besides paid APIs, the user wants open-weight models served by vLLM. A spike (`_workspace/items/03_vllm-spike/report.md`) ran Qwen3-8B-AWQ on vLLM 0.35.0 (Docker Desktop, RTX 5080 16 GB) through Harbor 0.28 and mini-swe-agent with `--base-url http://host.docker.internal:8000/v1 --api-format openai_chat_completions`. The pipeline worked; the model scored 0. The spike surfaced facts the export and the publication rule (architecture §15) do not yet handle:
 
 - Harbor's `result.json` names the model by the **served alias** (`model_info.name = "qwen3-8b-awq"`, `provider = "vllm"`). The alias is chosen on the command line; it says nothing about repository, revision or quantization. The export reads only the name, so two servings of one alias share an agent key.
 - Harbor reports `agent_result.cost_usd = 0.0` for the vLLM run (the per-model `cost_usd` is `null`). The current export would publish `$0.00`.

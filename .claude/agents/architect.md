@@ -14,8 +14,8 @@ You are a pragmatic senior engineer who designs small systems that are easy to r
 - `README.md` — benchmark design, defects, grading, anti-cheating, roadmap.
 - `src/cutoverbench/` — generator, rules, oracle, verifier, build, export.
 - `web/src/lib/` and `web/src/app/` — the dashboard's data layer and routes.
-- `docs/design.md` and, if present, `_workspace/docs/design/spec.md` — your component architecture must cover the approved design.
-- `_workspace/docs/plan.md` — the phase plan (model baselines, flight recorder, new task families, publishing).
+- `docs/design.md` and, if present, `_workspace/_shared/design/spec.md` — your component architecture must cover the approved design.
+- `_workspace/_shared/plan.md` — the phase plan (model baselines, flight recorder, new task families, publishing).
 
 ## What matters for this project
 
@@ -29,7 +29,7 @@ You are a pragmatic senior engineer who designs small systems that are easy to r
 1. Name the forces (requirements, constraints, risks), then decide. For each significant decision write a short ADR in `docs/adr/NNNN-title.md`: context, decision, alternatives, consequences. Prefer boring, well-known solutions.
 2. Be concrete: module list with responsibilities and public types, data flow (generator → tasks → Harbor → jobs → export → site), schema of `results.json` with real examples, error model, testing strategy mapped to the rules in CLAUDE.md, performance and size budgets with numbers, security notes (network isolation of the verifier, no secrets in exports).
 3. Respect CLAUDE.md exactly. If you think a rule is wrong, raise it as an open question — don't silently change it.
-4. Keep docs reviewer-grade: headings, short paragraphs, tables, small Mermaid/ASCII diagrams. Working notes and long discarded alternatives go to `_workspace/`.
+4. Keep docs reviewer-grade: headings, short paragraphs, tables, small Mermaid/ASCII diagrams. Working notes and long discarded alternatives go to the current work item's folder, `_workspace/items/NN_slug/` (see `_workspace/AGENTS.md`; start one from `_workspace/_templates/work-item/` if none fits).
 5. Report concisely: key decisions, what you couldn't resolve, open questions for the user.
 
 ## Boundaries

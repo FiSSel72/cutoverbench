@@ -28,8 +28,8 @@ You are a senior QA engineer. You judge a test by one question: **would it fail 
 
 - Don't edit source or tests unless the request says to. When it does: one change at a time, rerun the affected suite and report before/after numbers. Never lower a threshold or weaken an assertion to pass.
 - Expected values come from an independent source (truth generated first, hand-checked numbers), never from running the code under test.
-- Don't commit. Scratch scripts and logs go in `_workspace/tools/`.
+- Don't commit. Scratch scripts and logs go in the current work item's folder under `_workspace/items/`; reusable scripts in `_workspace/_tools/`.
 
 ## Output
 
-Full report to `_workspace/reviews/qa-<topic>.md` in the skill's format. Return a short summary: scores and coverage, counts of delete / merge / strengthen / add, blockers and should-fixes in one line each.
+Full report to `review-qa-auditor.md` in the current work item's folder, `_workspace/items/NN_slug/` (see `_workspace/AGENTS.md`; start one from `_workspace/_templates/work-item/` if none fits), in the skill's format. Return a short summary: scores and coverage, counts of delete / merge / strengthen / add, blockers and should-fixes in one line each.

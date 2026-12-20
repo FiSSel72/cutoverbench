@@ -4,7 +4,7 @@ Status: accepted · 2026-12-17 (Wilson interval, its label and the task count be
 
 ## Context
 
-The site's claim is that its numbers can be trusted. Every figure beyond a raw run field is derived: reconciled k/n, the 95% Wilson interval, pass^k, rank, diagnostic means, check × agent, defect × agent and agent × task matrices, footings and run notes. Tests whose expected values are computed by the code under test, or copied from its output, prove nothing. The design phase already has an independent implementation of most of these figures in `_workspace/tools/python/cbdata.py`.
+The site's claim is that its numbers can be trusted. Every figure beyond a raw run field is derived: reconciled k/n, the 95% Wilson interval, pass^k, rank, diagnostic means, check × agent, defect × agent and agent × task matrices, footings and run notes. Tests whose expected values are computed by the code under test, or copied from its output, prove nothing. The design phase already has an independent implementation of most of these figures in `_workspace/items/01_dashboard-design/tools/cbdata.py`.
 
 ## Decision
 
