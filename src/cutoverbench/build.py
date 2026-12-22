@@ -56,6 +56,8 @@ def task_fingerprint(task_dir: Path) -> str:
     h = hashlib.sha256()
     for rel in (
         "environment/legacy.db",
+        "tests/Dockerfile",
+        "tests/test.sh",
         "tests/verify.py",
         "tests/truth.json",
         "tests/hidden/legacy.db",
@@ -286,15 +288,23 @@ TESTS_DOCKERFILE = """\
 FROM python:3.12-slim
 WORKDIR /app
 COPY . /tests/
-RUN chmod +x /tests/test.sh
+# migrate.py is rerun here as another user, which must not read the answer key
+RUN chmod +x /tests/test.sh && chmod 700 /tests
 """
 
 TEST_SH = """\
 #!/bin/bash
 # {canary}
 mkdir -p /logs/verifier
-python3 /tests/verify.py --app-dir /app --tests-dir /tests --logs-dir /logs/verifier \\
-  || echo '{{"reward": 0}}' > /logs/verifier/reward.json
+python3 /tests/verify.py --app-dir /app --tests-dir /tests --logs-dir /logs/verifier --isolate
+code=$?
+# 3: isolation is not in force. No reward, so Harbor records an error instead of a grade.
+if [ $code -ne 0 ] && [ $code -ne 3 ]; then
+  # the verifier died, perhaps with the agent's script still running
+  python3 /tests/verify.py --kill-sandbox && killed=1
+  rm -rf /logs/verifier/reward*
+  [ -n "$killed" ] && echo '{{"reward": 0}}' > /logs/verifier/reward.json
+fi
 """
 
 SOLVE_SH = """\

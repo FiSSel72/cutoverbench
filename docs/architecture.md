@@ -39,7 +39,7 @@ One command per stage:
 | Stage | Command | Output |
 |---|---|---|
 | Build tasks | `cutoverbench build --out tasks` (held-out: `--heldout FILE --out tasks-heldout`, ADR-0011) | `tasks/` (git-ignored, holds the answer key) |
-| Calibrate | `python scripts/selftest.py tasks --json jobs/selftest.json` | exit code, summary |
+| Calibrate | `python scripts/selftest.py tasks --docker --json jobs/selftest.json` | exit code, summary |
 | Plan a model run (ADR-0011) | `cutoverbench plan runs/<key>.toml --tasks tasks-heldout --job <name>` | `jobs/<name>.harbor.json`, `jobs/<name>.cutoverbench.json`, the `harbor run -c` command |
 | Run | scripted: `harbor run -p tasks -a <agent> -e docker -k 3`; models: `harbor run -c jobs/<name>.harbor.json` | `jobs/` (git-ignored) |
 | Export | `cutoverbench export --jobs jobs --tasks tasks --selftest jobs/selftest.json` | `web/data/results.json` (committed) |
@@ -73,7 +73,7 @@ One command per stage:
 | `showcase.py` (new) | Builds the public showcase block from a non-graded seed; refuses graded seeds | `SHOWCASE = ShowcaseSpec("medium", 907)`, `build_showcase(spec) -> dict`, `ShowcaseSeedError` |
 | `export.py` | Harbor jobs + task counts + catalog + showcase + self-test → schema v1 (v2 with ADR-0011: joins `jobs/<job>.cutoverbench.json` snapshots, reads each task's network policy, enforces the publication conditions unless `--preview`) | `SCHEMA_VERSION = 1`, `export(jobs_dir, tasks_dir, out, selftest=None) -> dict`, `ExportError` |
 | `agents.py`, `baselines/` | Scripted Harbor agents | `NaiveMigrationAgent` |
-| `scripts/selftest.py` | Docker-free calibration gate. **Change:** `--json PATH` writes the summary that page G-2 shows (today those numbers are hand-copied). | CLI, exit code |
+| `scripts/selftest.py` | Calibration gate; `--docker` grades in the verifier image (ADR-0013). **Change:** `--json PATH` writes the summary that page G-2 shows (today those numbers are hand-copied). | CLI, exit code |
 | `scripts/crosscheck.py` (new) | Independent recomputation of every derived figure, from the definitions in §5, sharing no code with `web/src/lib` | `python -I scripts/crosscheck.py [--check]` |
 | `scripts/check_export.py` (new) | Leak and contract check of the committed `results.json` against freshly built tasks | `python -I scripts/check_export.py web/data/results.json tasks` |
 
@@ -406,7 +406,7 @@ The Python side is AP-specific today (`generate.py`, `oracle_migrate.py`, `verif
 | Answer key never leaves the verifier | `tests/test_export.py`: export from fixture jobs contains only allowlisted keys; `scripts/check_export.py` (CI): no graded task's tax id, doc id, partner name+city pair or `amount_minor` appears anywhere outside `showcase`; no absolute path, `file://`, or token-like string anywhere. `tests/test_build.py`: `truth.json` only under `tests/`. |
 | Truth first | `tests/test_generate.py`: same seed gives byte-identical legacy and truth; truth's report foots; `injected[d] > 0` iff the dirty extract contains instances (checked from the legacy tables, not from the oracle). |
 | Deterministic, model-free, all-or-nothing | `tests/test_verify.py`: verify twice on the same app gives identical `reward.json`; reward = 1 iff all checks are 1; check names equal `catalog` family order. |
-| Calibration holds | `scripts/selftest.py --repeats 3` (unchanged gate), plus `--json` output parsed by the export test. |
+| Calibration holds | `scripts/selftest.py --docker --repeats 3`, plus `--json` output parsed by the export test. |
 | Oracle written only from `instruction.md` | Review rule (grader-reviewer), not automatable. |
 | Honest UI | Vitest: errored runs count in n; nulls render "n/a"; calibration agents never ranked; empty state when no compared agent. Playwright: reference rows carry role tags; an errored-run fixture shows "counted as failed". |
 | Design code | `npm run lint:tokens` fails on a raw colour anywhere in `src/` outside `styles/tokens/_color.scss`; axe on every route; 375 px no page-level horizontal scroll on every route; keyboard: skip link and scroll regions focusable. |
@@ -431,7 +431,7 @@ python job                                  web job
   ruff check + ruff format --check            npm ci
   pytest                                      prettier --check, eslint, tsc, lint:tokens
   cutoverbench build --out tasks              vitest --coverage (src/lib: 95 lines/stmts/funcs, 90 branches)
-  selftest.py tasks --repeats 3               next build   (parseResults runs here)
+  selftest.py tasks --docker                   next build   (parseResults runs here)
   check_export.py web/data/results.json tasks node scripts/check-build.mjs  (budgets, no data in client JS)
   crosscheck.py --check                       playwright (e2e + axe + 375 px), retries 0
                                               lhci autorun (median of 3)
@@ -455,7 +455,7 @@ Measured on the current draft build: 180 KB gzip of first-load JS on `/` (Next a
 
 ## 12. Security
 
-- **Verifier isolation.** Separate container, sees only the three artifacts, reruns `migrate.py` with `network_mode = "no-network"` (published tasks) so the hidden extract cannot leave; writes `reward.json` last, after killing the script's process group.
+- **Verifier isolation.** Separate container, sees only the three artifacts, reruns `migrate.py` with `network_mode = "no-network"` (published tasks) so the hidden extract cannot leave; runs the script as an unprivileged user that cannot read `/tests`, and writes `reward.json` last, after killing every process of that user ([ADR-0013](adr/0013-isolate-the-rerun-by-user.md)).
 - **No secrets or local paths in exports.** Harbor's `result.json` carries `trial_uri` (`file:///C:/Users/...`), Windows task paths and agent config (API key names, base URLs). Export copies only allowlisted fields and never the `config` object; `check_export.py` rejects absolute paths, `file://` and token-like strings.
 - **The public site.** No user input, no fetch, no cookies, no third-party requests (fonts self-hosted). Headers recommended at the host: `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'` (`'unsafe-inline'` is needed for Next's inline RSC payload scripts; acceptable with no user content), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
 - **Open risk, outside this document's authority.** The agent container has public network access (it needs the model API), and the generator, `RELEASE` seeds and `HIDDEN_SEED_OFFSET` are public. An agent could rebuild the graded answer keys from the repository. See open question 2.
@@ -522,3 +522,4 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 | [0010](adr/0010-hosting-recommendation.md) | Vercel with root `web/` (recommendation; deploy postponed) |
 | [0011](adr/0011-self-hosted-models-and-run-manifests.md) | Proposed: run manifests, self-hosted serving facts, schema v2, publication conditions for paid and self-hosted runs |
 | [0012](adr/0012-scss-design-system-without-tailwind.md) | SCSS partials, breakpoint mixins and fluid sizes; Tailwind removed (supersedes 0007) |
+| [0013](adr/0013-isolate-the-rerun-by-user.md) | The agent's script is rerun as an unprivileged user inside the verifier |

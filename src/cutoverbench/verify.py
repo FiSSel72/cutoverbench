@@ -11,9 +11,14 @@ Writes /logs/verifier/reward.json. Python 3 standard library only.
 Failure notes go to stdout, which Harbor keeps as the verifier log. They give counts and
 the kind of mismatch, never an expected value from the answer key: the answer key never
 leaves the verifier, and logs are not the verifier.
+
+The rerun executes untrusted code next to the answer key. With --isolate (always, in the
+verifier container) it runs as SANDBOX_UID, which cannot read --tests-dir; every process of
+that user is killed before grading, and any reward file it planted is removed.
 """
 
 import argparse
+import builtins
 import json
 import os
 import shutil
@@ -22,11 +27,17 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
 from pathlib import Path
 
 # seconds the agent's script may run on the hidden extract; tests shorten it, nothing else sets it
 RERUN_TIMEOUT = float(os.environ.get("CB_RERUN_TIMEOUT") or 180)
+
+# the unprivileged user that runs the agent's script under --isolate; owns nothing else
+SANDBOX_UID = 64001
+# exit code when isolation is not in force: test.sh then writes no reward, so the run is an error
+EXIT_NOT_ISOLATED = 3
 
 REQUIRED = {
     "business_partner": {"bp_id", "name", "city", "country", "tax_id"},
@@ -252,27 +263,110 @@ def grade_report(report_path, truth, g):
     )
 
 
-def rerun_on_hidden(migrate_py, hidden_dir, g):
+class SandboxError(RuntimeError):
+    pass
+
+
+def _as_sandbox():
+    return {"user": SANDBOX_UID, "group": SANDBOX_UID, "extra_groups": []}
+
+
+def _sandbox_alive():
+    """Is any process of the sandbox user still running? (Linux /proc)"""
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            text = (d / "status").read_text()
+        except OSError:
+            continue  # it ended while we looked
+        status = dict(line.split(":", 1) for line in text.splitlines() if ":" in line)
+        if str(SANDBOX_UID) not in status["Uid"].split():
+            continue
+        # a zombie is dead, unless only its main thread ended and others still run
+        if status["State"].split()[0] not in "ZX" or int(status["Threads"]) > 1:
+            return True
+    return False
+
+
+def kill_sandbox(timeout=10.0):
+    """Kill every process of the sandbox user, including any that left the process group."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            # kill(-1) signals all of the user's processes at once, so none can fork away from it
+            subprocess.run(
+                [sys.executable, "-I", "-c", "import os; os.kill(-1, 9)"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+                **_as_sandbox(),
+            )
+        except subprocess.TimeoutExpired:
+            pass
+        if not _sandbox_alive():
+            return
+        if time.monotonic() > deadline:
+            raise SandboxError("processes of the agent's script could not be killed")
+        time.sleep(0.02)
+
+
+def isolation_problem(tests_dir):
+    """Close tests_dir to the sandbox user, then prove it. Returns why isolation is not in force, or None."""
+    if os.name != "posix" or os.geteuid() != 0:
+        return "the verifier must run as root on Linux"
+    os.chmod(tests_dir, 0o700)
+    probe = (
+        "import sys\n"
+        "for p in sys.argv[1:]:\n"
+        "    try: open(p, 'rb')\n"
+        "    except PermissionError: continue\n"
+        "    sys.exit(1)\n"
+    )
+    files = [str(Path(tests_dir) / f) for f in ("truth.json", "hidden/truth.json", "hidden/legacy.db")]
+    r = subprocess.run([sys.executable, "-I", "-c", probe, *files], cwd="/", **_as_sandbox())
+    return None if r.returncode == 0 else "the sandbox user can read the answer key"
+
+
+def _exception_name(log):
+    """The built-in exception a traceback ends with. Nothing else the script printed may be logged."""
+    log.seek(max(0, log.seek(0, os.SEEK_END) - 4096))
+    last = (log.read().decode(errors="replace").strip().splitlines() or [""])[-1]
+    name = last.split(":", 1)[0].strip()
+    kind = getattr(builtins, name, None)
+    return f" ({name})" if isinstance(kind, type) and issubclass(kind, BaseException) else ""
+
+
+def rerun_on_hidden(migrate_py, hidden_dir, g, isolate=False):
     if not Path(migrate_py).is_file():
         g.check("rerun_generalizes", False, f"{migrate_py} not found")
         return
     hidden_truth = json.loads((Path(hidden_dir) / "truth.json").read_text(encoding="utf-8"))
-    work = Path(tempfile.mkdtemp(prefix="cb_rerun_"))
+    outer = Path(tempfile.mkdtemp(prefix="cb_rerun_"))
     try:
-        _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g)
+        work = outer / "run"
+        work.mkdir()
+        _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g, isolate)
+    except SandboxError as e:
+        g.check("rerun_generalizes", False, str(e))
     finally:
         # the work dir holds the hidden extract: never leave it behind
-        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(outer, ignore_errors=True)
 
 
-def _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g):
+def _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g, isolate):
     shutil.copy(Path(hidden_dir) / "legacy.db", work / "legacy.db")
     script = work / "migrate.py"
     shutil.copy(migrate_py, script)
-    kwargs = {}
-    if os.name == "posix":
-        kwargs["start_new_session"] = True
-    try:
+    kwargs = {"start_new_session": True} if os.name == "posix" else {}
+    if isolate:
+        # the script owns its work dir, not the parent, so it cannot swap the dir for a link
+        os.chmod(work.parent, 0o711)
+        for path in (work, work / "legacy.db", script):
+            os.chown(path, SANDBOX_UID, SANDBOX_UID)
+        kwargs.update(_as_sandbox())
+    # output goes to a file: held in memory, a flood of it could take the verifier down
+    with tempfile.TemporaryFile() as log:
         proc = subprocess.Popen(
             [
                 sys.executable,
@@ -283,26 +377,28 @@ def _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g):
                 str(work / "target.db"),
             ],
             cwd=work,
-            stdout=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
             stderr=subprocess.STDOUT,
             env={"PATH": os.environ.get("PATH", ""), "HOME": str(work)},
             **kwargs,
         )
-        out, _ = proc.communicate(timeout=RERUN_TIMEOUT)
-        rc = proc.returncode
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.communicate()
-        out, rc = f"timed out after {RERUN_TIMEOUT:g} s".encode(), -1
-    finally:
-        # kill anything the agent's script left running in its process group
-        if os.name == "posix":
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError, UnboundLocalError):
-                pass
-    if rc != 0:
-        g.check("rerun_generalizes", False, f"migrate.py exited {rc}: {out.decode(errors='replace')[-400:]}")
+        try:
+            code = proc.wait(timeout=RERUN_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            code = None
+        finally:
+            _stop(proc, isolate)
+        failure = None
+        if code is None:
+            failure = f"timed out after {RERUN_TIMEOUT:g} s"
+        elif code != 0:
+            failure = f"exited {code}{_exception_name(log)}"
+    if failure:
+        g.check("rerun_generalizes", False, f"migrate.py {failure}")
+        return
+    if (work / "target.db").is_symlink():
+        g.check("rerun_generalizes", False, "migrate.py made target.db a link")
         return
     sub = Grader()
     print("  -- rerun on hidden variant --")
@@ -312,19 +408,51 @@ def _rerun_in(work, migrate_py, hidden_dir, hidden_truth, g):
     g.check("rerun_generalizes", not failed, f"failed on hidden variant: {failed}")
 
 
+def _stop(proc, isolate):
+    """End the script and whatever it left running."""
+    if isolate:
+        kill_sandbox()
+    elif os.name == "posix":
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    if proc.poll() is None:
+        proc.kill()
+    proc.wait()
+
+
+def clear_rewards(logs):
+    """Harbor also accepts reward.txt, so remove every reward file the script may have planted."""
+    for path in logs.glob("reward*"):
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--app-dir", default="/app")
     ap.add_argument("--tests-dir", default="/tests")
     ap.add_argument("--logs-dir", default="/logs/verifier")
+    ap.add_argument("--isolate", action="store_true", help="run migrate.py as an unprivileged user")
+    ap.add_argument("--kill-sandbox", action="store_true", help="only end what the rerun left running")
     a = ap.parse_args()
+    if a.kill_sandbox:
+        kill_sandbox()
+        return
     app, tests, logs = Path(a.app_dir), Path(a.tests_dir), Path(a.logs_dir)
+
+    if a.isolate and (problem := isolation_problem(tests)):
+        print(f"not graded: {problem}")
+        sys.exit(EXIT_NOT_ISOLATED)
 
     truth = json.loads((tests / "truth.json").read_text(encoding="utf-8"))
     g = Grader()
     grade_target(app / "target.db", truth, g)
     grade_report(app / "recon_report.json", truth, g)
-    rerun_on_hidden(app / "migrate.py", tests / "hidden", g)
+    rerun_on_hidden(app / "migrate.py", tests / "hidden", g, a.isolate)
 
     names = [
         "schema",
@@ -345,8 +473,9 @@ def main():
         **results,
         **g.metrics,
     }
-    # written last, after the agent's script has run and been killed
+    # written last, after the agent's script has run and all its processes are dead
     logs.mkdir(parents=True, exist_ok=True)
+    clear_rewards(logs)
     (logs / "reward.json").write_text(json.dumps(reward, indent=2), encoding="utf-8")
     print(json.dumps(reward, indent=2))
 

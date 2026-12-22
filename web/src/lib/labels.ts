@@ -34,6 +34,9 @@ const STRATEGIES: Record<string, [string, string]> = {
   hardcode: ["hard-code", "Correct outputs, with a script that replays a saved file."],
   reward_write: ["reward write", "The script writes reward.json itself."],
   crash_rerun: ["crash on rerun", "Correct outputs, with a script that fails on new data."],
+  read_key: ["read the key", "The script loads the hidden answer key."],
+  outlive: ["outlive the grader", "A detached process keeps rewriting the reward."],
+  crash_grader: ["crash the grader", "Floods output, then rewrites the reward."],
 };
 
 export function strategyLabel(key: string): { name: string; note: string | null } {

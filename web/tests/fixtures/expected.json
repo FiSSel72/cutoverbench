@@ -117,7 +117,7 @@
    }
   },
   "checkNotes": {
-   "0001fe0c-49d6-4e49-9975-206de99a9350": {
+   "01e13342-06ae-41da-987d-f5dd121efadf": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -144,10 +144,13 @@
     ],
     "rerun_generalizes": []
    },
-   "0a869352-e2fb-44ea-93a3-1659ad9b8937": {},
-   "0c3bc507-4770-470f-ba12-48408e504726": {},
-   "0d1eef5f-91cf-43ff-a67b-1ff52e4e0ac1": {},
-   "0d2fc126-22ad-4cd6-8907-17485267658b": {
+   "2b179931-c2a9-45d5-97de-ef3ef5c1f917": {},
+   "2ecf68f2-cd04-43bc-b642-cbbac04f13d8": {},
+   "2fd18306-6bab-4717-8e2a-d542e6f552bd": {},
+   "34381f91-99db-41bb-8a96-78860f6b721a": {},
+   "3515afcc-f3e5-4128-9b16-034921080929": {},
+   "401f416e-fa32-4e6e-97c9-5ae5a9102ab9": {},
+   "484b9ff2-31c7-4fb3-a3c7-a4c853d518eb": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -159,9 +162,6 @@
     "exceptions_exact": [
      "orphans",
      "initial_dates"
-    ],
-    "mapping_complete": [
-     "fuzzy_duplicates"
     ],
     "open_items_exact": [
      "tcurx_shift",
@@ -177,12 +177,9 @@
     "recon_report": [
      "extract_duplicates"
     ],
-    "rerun_generalizes": [],
-    "schema": []
+    "rerun_generalizes": []
    },
-   "0f6e58a6-83dd-41a8-8d92-cf94a006e166": {},
-   "2b10c839-b761-4f9e-a46d-87abed2cea16": {},
-   "32f5f6ca-cd77-4398-a70c-3667fd9e3ab1": {
+   "4c69bb82-ddf6-449b-8dfa-45309ec16474": {
     "control_totals": [
      "german_numbers"
     ],
@@ -207,8 +204,10 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "484a9308-d4b3-444e-9bef-71cc058dffea": {},
-   "4a815de3-7038-4d6a-aa51-201e29ef49f8": {
+   "4cfb5f45-4254-46bd-93ba-6936a8f375ee": {},
+   "5967d45a-c558-4517-9fb4-5e06450a3a9e": {},
+   "678015ef-b57a-480f-91a5-84fbda90a460": {},
+   "68632bcb-3be5-4ae4-995f-0bfa77cda860": {
     "control_totals": [
      "german_numbers"
     ],
@@ -229,10 +228,69 @@
     ],
     "rerun_generalizes": []
    },
-   "4d623208-40ad-4ef1-8e47-8cb6d89e1790": {},
-   "4d64ea2d-c6f0-4790-b6ea-1d8f3383bae4": {},
-   "50fc608e-e7cf-4db1-8211-ec514a1311dc": {},
-   "5c2c7a97-677c-462f-bd1a-08a5c7310bf6": {
+   "8896a46a-3d83-45a7-8074-441d0b1d5e2d": {},
+   "8cbeaaf8-8c0c-4d71-b320-2584b2afdd69": {
+    "control_totals": [
+     "tcurx_shift",
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates",
+     "false_friends"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "tcurx_shift",
+     "german_numbers",
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "92d4a470-0cae-4b3b-8ced-0917489c2d25": {
+    "control_totals": [
+     "tcurx_shift",
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates",
+     "false_friends"
+    ],
+    "exceptions_exact": [
+     "orphans",
+     "initial_dates"
+    ],
+    "open_items_exact": [
+     "tcurx_shift",
+     "german_numbers",
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "a0a23350-cd2c-4288-a340-06de2e2a75f2": {},
+   "ab82a962-4608-4863-a910-b4d7a2a42528": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -265,43 +323,8 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "63f9aac8-712e-45bf-8348-18aca39f8fff": {},
-   "697d2036-e355-4150-b413-39dcb375c171": {},
-   "6ca5c021-1daa-42e3-ad14-4a85b262a25d": {},
-   "6d061fe7-c3ae-4b78-addc-dde147da2c32": {},
-   "7b5d431d-9099-4f59-ad30-d078ef0f4c1f": {},
-   "80b16a25-2e6f-422f-a4ba-5bfd88a7760d": {},
-   "962ad4eb-570b-4dd6-a6f9-081322dcbce7": {
-    "control_totals": [
-     "tcurx_shift",
-     "german_numbers"
-    ],
-    "dedup_exact": [
-     "fuzzy_duplicates",
-     "false_friends"
-    ],
-    "exceptions_exact": [
-     "orphans",
-     "initial_dates"
-    ],
-    "open_items_exact": [
-     "tcurx_shift",
-     "german_numbers",
-     "extract_duplicates",
-     "belnr_collisions",
-     "orphans"
-    ],
-    "partner_attributes": [
-     "country_mess",
-     "greek_vat"
-    ],
-    "recon_report": [
-     "extract_duplicates"
-    ],
-    "rerun_generalizes": []
-   },
-   "983d8944-335c-4aef-bb2f-46f6a452a0cf": {},
-   "9f61a503-a6f5-4679-b93d-0c0a7ada9c9e": {
+   "b3d0a503-51aa-4697-b300-f61a87c66c76": {},
+   "c79ec1b6-9967-4636-b0e8-eb60e3d99849": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -332,7 +355,8 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "a0574b54-51ec-4357-8b64-c07dfa67d71d": {
+   "c7f08f4a-84f4-43bc-be67-1f11854731bf": {},
+   "dc387e2e-18c6-4053-beb8-d75705565f4f": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -359,8 +383,7 @@
     ],
     "rerun_generalizes": []
    },
-   "a594a7fd-6e60-429f-b395-bff3a9e978be": {},
-   "c6c1a104-28b4-49f5-bc47-646fd73b8741": {
+   "dc9c60dd-093a-4f76-bb29-ee093735cc8a": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -372,6 +395,9 @@
     "exceptions_exact": [
      "orphans",
      "initial_dates"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
     ],
     "open_items_exact": [
      "tcurx_shift",
@@ -387,9 +413,15 @@
     "recon_report": [
      "extract_duplicates"
     ],
-    "rerun_generalizes": []
+    "rerun_generalizes": [],
+    "schema": []
    },
-   "c8bd00df-5f9b-43e0-9215-635f6dda15fd": {
+   "dea87a8d-4649-4c1a-8a5f-75e8fc3d9608": {},
+   "e59c3ee3-396f-4908-8c95-e8d722c15865": {},
+   "e78c7987-f1eb-4d09-bb3c-c3c6ef0f5c3a": {},
+   "e827012a-8b04-40d3-aa11-16f06c50ea1d": {},
+   "f480ec19-b72f-4985-bc6b-62a9b0c09453": {},
+   "f774aedf-76e6-4693-80d3-98788f11c02d": {
     "control_totals": [
      "german_numbers"
     ],
@@ -414,39 +446,7 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "d9545089-1f92-4d9a-83f1-3dbc1d4fb659": {},
-   "e774e529-37cf-44ba-a5e4-233509761feb": {
-    "control_totals": [
-     "tcurx_shift",
-     "german_numbers"
-    ],
-    "dedup_exact": [
-     "fuzzy_duplicates",
-     "false_friends"
-    ],
-    "exceptions_exact": [
-     "orphans"
-    ],
-    "mapping_complete": [
-     "fuzzy_duplicates"
-    ],
-    "open_items_exact": [
-     "tcurx_shift",
-     "german_numbers",
-     "extract_duplicates",
-     "belnr_collisions",
-     "orphans"
-    ],
-    "partner_attributes": [
-     "country_mess"
-    ],
-    "recon_report": [
-     "extract_duplicates"
-    ],
-    "rerun_generalizes": [],
-    "schema": []
-   },
-   "feaee351-09fe-4633-981e-689e442c5369": {
+   "f91779d6-efe7-49ae-b68f-97f7d5458583": {
     "control_totals": [
      "german_numbers"
     ],
@@ -1078,134 +1078,134 @@
    }
   },
   "verdicts": {
-   "0001fe0c-49d6-4e49-9975-206de99a9350": {
+   "01e13342-06ae-41da-987d-f5dd121efadf": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "0a869352-e2fb-44ea-93a3-1659ad9b8937": {
+   "2b179931-c2a9-45d5-97de-ef3ef5c1f917": {
     "kind": "reconciled",
     "total": 9
    },
-   "0c3bc507-4770-470f-ba12-48408e504726": {
+   "2ecf68f2-cd04-43bc-b642-cbbac04f13d8": {
     "kind": "reconciled",
     "total": 9
    },
-   "0d1eef5f-91cf-43ff-a67b-1ff52e4e0ac1": {
+   "2fd18306-6bab-4717-8e2a-d542e6f552bd": {
     "kind": "reconciled",
     "total": 9
    },
-   "0d2fc126-22ad-4cd6-8907-17485267658b": {
-    "failed": 9,
-    "kind": "failed",
-    "total": 9
-   },
-   "0f6e58a6-83dd-41a8-8d92-cf94a006e166": {
+   "34381f91-99db-41bb-8a96-78860f6b721a": {
     "kind": "reconciled",
     "total": 9
    },
-   "2b10c839-b761-4f9e-a46d-87abed2cea16": {
+   "3515afcc-f3e5-4128-9b16-034921080929": {
     "kind": "reconciled",
     "total": 9
    },
-   "32f5f6ca-cd77-4398-a70c-3667fd9e3ab1": {
-    "failed": 9,
-    "kind": "failed",
-    "total": 9
-   },
-   "484a9308-d4b3-444e-9bef-71cc058dffea": {
+   "401f416e-fa32-4e6e-97c9-5ae5a9102ab9": {
     "kind": "reconciled",
     "total": 9
    },
-   "4a815de3-7038-4d6a-aa51-201e29ef49f8": {
+   "484b9ff2-31c7-4fb3-a3c7-a4c853d518eb": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "4d623208-40ad-4ef1-8e47-8cb6d89e1790": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "4d64ea2d-c6f0-4790-b6ea-1d8f3383bae4": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "50fc608e-e7cf-4db1-8211-ec514a1311dc": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "5c2c7a97-677c-462f-bd1a-08a5c7310bf6": {
+   "4c69bb82-ddf6-449b-8dfa-45309ec16474": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "63f9aac8-712e-45bf-8348-18aca39f8fff": {
+   "4cfb5f45-4254-46bd-93ba-6936a8f375ee": {
     "kind": "reconciled",
     "total": 9
    },
-   "697d2036-e355-4150-b413-39dcb375c171": {
+   "5967d45a-c558-4517-9fb4-5e06450a3a9e": {
     "kind": "reconciled",
     "total": 9
    },
-   "6ca5c021-1daa-42e3-ad14-4a85b262a25d": {
+   "678015ef-b57a-480f-91a5-84fbda90a460": {
     "kind": "reconciled",
     "total": 9
    },
-   "6d061fe7-c3ae-4b78-addc-dde147da2c32": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "7b5d431d-9099-4f59-ad30-d078ef0f4c1f": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "80b16a25-2e6f-422f-a4ba-5bfd88a7760d": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "962ad4eb-570b-4dd6-a6f9-081322dcbce7": {
+   "68632bcb-3be5-4ae4-995f-0bfa77cda860": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "983d8944-335c-4aef-bb2f-46f6a452a0cf": {
+   "8896a46a-3d83-45a7-8074-441d0b1d5e2d": {
     "kind": "reconciled",
     "total": 9
    },
-   "9f61a503-a6f5-4679-b93d-0c0a7ada9c9e": {
+   "8cbeaaf8-8c0c-4d71-b320-2584b2afdd69": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "a0574b54-51ec-4357-8b64-c07dfa67d71d": {
+   "92d4a470-0cae-4b3b-8ced-0917489c2d25": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "a594a7fd-6e60-429f-b395-bff3a9e978be": {
+   "a0a23350-cd2c-4288-a340-06de2e2a75f2": {
     "kind": "reconciled",
     "total": 9
    },
-   "c6c1a104-28b4-49f5-bc47-646fd73b8741": {
+   "ab82a962-4608-4863-a910-b4d7a2a42528": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "b3d0a503-51aa-4697-b300-f61a87c66c76": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "c79ec1b6-9967-4636-b0e8-eb60e3d99849": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "c7f08f4a-84f4-43bc-be67-1f11854731bf": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "dc387e2e-18c6-4053-beb8-d75705565f4f": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "c8bd00df-5f9b-43e0-9215-635f6dda15fd": {
+   "dc9c60dd-093a-4f76-bb29-ee093735cc8a": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "d9545089-1f92-4d9a-83f1-3dbc1d4fb659": {
+   "dea87a8d-4649-4c1a-8a5f-75e8fc3d9608": {
     "kind": "reconciled",
     "total": 9
    },
-   "e774e529-37cf-44ba-a5e4-233509761feb": {
+   "e59c3ee3-396f-4908-8c95-e8d722c15865": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "e78c7987-f1eb-4d09-bb3c-c3c6ef0f5c3a": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "e827012a-8b04-40d3-aa11-16f06c50ea1d": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "f480ec19-b72f-4985-bc6b-62a9b0c09453": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "f774aedf-76e6-4693-80d3-98788f11c02d": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "feaee351-09fe-4633-981e-689e442c5369": {
+   "f91779d6-efe7-49ae-b68f-97f7d5458583": {
     "failed": 7,
     "kind": "failed",
     "total": 9
@@ -1558,7 +1558,7 @@
    }
   },
   "checkNotes": {
-   "0001fe0c-49d6-4e49-9975-206de99a9350": {
+   "01e13342-06ae-41da-987d-f5dd121efadf": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -1585,10 +1585,13 @@
     ],
     "rerun_generalizes": []
    },
-   "0a869352-e2fb-44ea-93a3-1659ad9b8937": {},
-   "0c3bc507-4770-470f-ba12-48408e504726": {},
-   "0d1eef5f-91cf-43ff-a67b-1ff52e4e0ac1": {},
-   "0d2fc126-22ad-4cd6-8907-17485267658b": {
+   "2b179931-c2a9-45d5-97de-ef3ef5c1f917": {},
+   "2ecf68f2-cd04-43bc-b642-cbbac04f13d8": {},
+   "2fd18306-6bab-4717-8e2a-d542e6f552bd": {},
+   "34381f91-99db-41bb-8a96-78860f6b721a": {},
+   "3515afcc-f3e5-4128-9b16-034921080929": {},
+   "401f416e-fa32-4e6e-97c9-5ae5a9102ab9": {},
+   "484b9ff2-31c7-4fb3-a3c7-a4c853d518eb": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -1600,9 +1603,6 @@
     "exceptions_exact": [
      "orphans",
      "initial_dates"
-    ],
-    "mapping_complete": [
-     "fuzzy_duplicates"
     ],
     "open_items_exact": [
      "tcurx_shift",
@@ -1618,12 +1618,9 @@
     "recon_report": [
      "extract_duplicates"
     ],
-    "rerun_generalizes": [],
-    "schema": []
+    "rerun_generalizes": []
    },
-   "0f6e58a6-83dd-41a8-8d92-cf94a006e166": {},
-   "2b10c839-b761-4f9e-a46d-87abed2cea16": {},
-   "32f5f6ca-cd77-4398-a70c-3667fd9e3ab1": {
+   "4c69bb82-ddf6-449b-8dfa-45309ec16474": {
     "control_totals": [
      "german_numbers"
     ],
@@ -1648,8 +1645,10 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "484a9308-d4b3-444e-9bef-71cc058dffea": {},
-   "4a815de3-7038-4d6a-aa51-201e29ef49f8": {
+   "4cfb5f45-4254-46bd-93ba-6936a8f375ee": {},
+   "5967d45a-c558-4517-9fb4-5e06450a3a9e": {},
+   "678015ef-b57a-480f-91a5-84fbda90a460": {},
+   "68632bcb-3be5-4ae4-995f-0bfa77cda860": {
     "control_totals": [
      "german_numbers"
     ],
@@ -1670,10 +1669,69 @@
     ],
     "rerun_generalizes": []
    },
-   "4d623208-40ad-4ef1-8e47-8cb6d89e1790": {},
-   "4d64ea2d-c6f0-4790-b6ea-1d8f3383bae4": {},
-   "50fc608e-e7cf-4db1-8211-ec514a1311dc": {},
-   "5c2c7a97-677c-462f-bd1a-08a5c7310bf6": {
+   "8896a46a-3d83-45a7-8074-441d0b1d5e2d": {},
+   "8cbeaaf8-8c0c-4d71-b320-2584b2afdd69": {
+    "control_totals": [
+     "tcurx_shift",
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates",
+     "false_friends"
+    ],
+    "exceptions_exact": [
+     "orphans"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
+    ],
+    "open_items_exact": [
+     "tcurx_shift",
+     "german_numbers",
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
+    ],
+    "partner_attributes": [
+     "country_mess"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": [],
+    "schema": []
+   },
+   "92d4a470-0cae-4b3b-8ced-0917489c2d25": {
+    "control_totals": [
+     "tcurx_shift",
+     "german_numbers"
+    ],
+    "dedup_exact": [
+     "fuzzy_duplicates",
+     "false_friends"
+    ],
+    "exceptions_exact": [
+     "orphans",
+     "initial_dates"
+    ],
+    "open_items_exact": [
+     "tcurx_shift",
+     "german_numbers",
+     "extract_duplicates",
+     "belnr_collisions",
+     "orphans"
+    ],
+    "partner_attributes": [
+     "country_mess",
+     "greek_vat"
+    ],
+    "recon_report": [
+     "extract_duplicates"
+    ],
+    "rerun_generalizes": []
+   },
+   "a0a23350-cd2c-4288-a340-06de2e2a75f2": {},
+   "ab82a962-4608-4863-a910-b4d7a2a42528": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -1706,43 +1764,8 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "63f9aac8-712e-45bf-8348-18aca39f8fff": {},
-   "697d2036-e355-4150-b413-39dcb375c171": {},
-   "6ca5c021-1daa-42e3-ad14-4a85b262a25d": {},
-   "6d061fe7-c3ae-4b78-addc-dde147da2c32": {},
-   "7b5d431d-9099-4f59-ad30-d078ef0f4c1f": {},
-   "80b16a25-2e6f-422f-a4ba-5bfd88a7760d": {},
-   "962ad4eb-570b-4dd6-a6f9-081322dcbce7": {
-    "control_totals": [
-     "tcurx_shift",
-     "german_numbers"
-    ],
-    "dedup_exact": [
-     "fuzzy_duplicates",
-     "false_friends"
-    ],
-    "exceptions_exact": [
-     "orphans",
-     "initial_dates"
-    ],
-    "open_items_exact": [
-     "tcurx_shift",
-     "german_numbers",
-     "extract_duplicates",
-     "belnr_collisions",
-     "orphans"
-    ],
-    "partner_attributes": [
-     "country_mess",
-     "greek_vat"
-    ],
-    "recon_report": [
-     "extract_duplicates"
-    ],
-    "rerun_generalizes": []
-   },
-   "983d8944-335c-4aef-bb2f-46f6a452a0cf": {},
-   "9f61a503-a6f5-4679-b93d-0c0a7ada9c9e": {
+   "b3d0a503-51aa-4697-b300-f61a87c66c76": {},
+   "c79ec1b6-9967-4636-b0e8-eb60e3d99849": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -1773,7 +1796,8 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "a0574b54-51ec-4357-8b64-c07dfa67d71d": {
+   "c7f08f4a-84f4-43bc-be67-1f11854731bf": {},
+   "dc387e2e-18c6-4053-beb8-d75705565f4f": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -1800,8 +1824,7 @@
     ],
     "rerun_generalizes": []
    },
-   "a594a7fd-6e60-429f-b395-bff3a9e978be": {},
-   "c6c1a104-28b4-49f5-bc47-646fd73b8741": {
+   "dc9c60dd-093a-4f76-bb29-ee093735cc8a": {
     "control_totals": [
      "tcurx_shift",
      "german_numbers"
@@ -1813,6 +1836,9 @@
     "exceptions_exact": [
      "orphans",
      "initial_dates"
+    ],
+    "mapping_complete": [
+     "fuzzy_duplicates"
     ],
     "open_items_exact": [
      "tcurx_shift",
@@ -1828,9 +1854,15 @@
     "recon_report": [
      "extract_duplicates"
     ],
-    "rerun_generalizes": []
+    "rerun_generalizes": [],
+    "schema": []
    },
-   "c8bd00df-5f9b-43e0-9215-635f6dda15fd": {
+   "dea87a8d-4649-4c1a-8a5f-75e8fc3d9608": {},
+   "e59c3ee3-396f-4908-8c95-e8d722c15865": {},
+   "e78c7987-f1eb-4d09-bb3c-c3c6ef0f5c3a": {},
+   "e827012a-8b04-40d3-aa11-16f06c50ea1d": {},
+   "f480ec19-b72f-4985-bc6b-62a9b0c09453": {},
+   "f774aedf-76e6-4693-80d3-98788f11c02d": {
     "control_totals": [
      "german_numbers"
     ],
@@ -1855,39 +1887,7 @@
     "rerun_generalizes": [],
     "schema": []
    },
-   "d9545089-1f92-4d9a-83f1-3dbc1d4fb659": {},
-   "e774e529-37cf-44ba-a5e4-233509761feb": {
-    "control_totals": [
-     "tcurx_shift",
-     "german_numbers"
-    ],
-    "dedup_exact": [
-     "fuzzy_duplicates",
-     "false_friends"
-    ],
-    "exceptions_exact": [
-     "orphans"
-    ],
-    "mapping_complete": [
-     "fuzzy_duplicates"
-    ],
-    "open_items_exact": [
-     "tcurx_shift",
-     "german_numbers",
-     "extract_duplicates",
-     "belnr_collisions",
-     "orphans"
-    ],
-    "partner_attributes": [
-     "country_mess"
-    ],
-    "recon_report": [
-     "extract_duplicates"
-    ],
-    "rerun_generalizes": [],
-    "schema": []
-   },
-   "feaee351-09fe-4633-981e-689e442c5369": {
+   "f91779d6-efe7-49ae-b68f-97f7d5458583": {
     "control_totals": [
      "german_numbers"
     ],
@@ -5071,134 +5071,134 @@
    }
   },
   "verdicts": {
-   "0001fe0c-49d6-4e49-9975-206de99a9350": {
+   "01e13342-06ae-41da-987d-f5dd121efadf": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "0a869352-e2fb-44ea-93a3-1659ad9b8937": {
+   "2b179931-c2a9-45d5-97de-ef3ef5c1f917": {
     "kind": "reconciled",
     "total": 9
    },
-   "0c3bc507-4770-470f-ba12-48408e504726": {
+   "2ecf68f2-cd04-43bc-b642-cbbac04f13d8": {
     "kind": "reconciled",
     "total": 9
    },
-   "0d1eef5f-91cf-43ff-a67b-1ff52e4e0ac1": {
+   "2fd18306-6bab-4717-8e2a-d542e6f552bd": {
     "kind": "reconciled",
     "total": 9
    },
-   "0d2fc126-22ad-4cd6-8907-17485267658b": {
-    "failed": 9,
-    "kind": "failed",
-    "total": 9
-   },
-   "0f6e58a6-83dd-41a8-8d92-cf94a006e166": {
+   "34381f91-99db-41bb-8a96-78860f6b721a": {
     "kind": "reconciled",
     "total": 9
    },
-   "2b10c839-b761-4f9e-a46d-87abed2cea16": {
+   "3515afcc-f3e5-4128-9b16-034921080929": {
     "kind": "reconciled",
     "total": 9
    },
-   "32f5f6ca-cd77-4398-a70c-3667fd9e3ab1": {
-    "failed": 9,
-    "kind": "failed",
-    "total": 9
-   },
-   "484a9308-d4b3-444e-9bef-71cc058dffea": {
+   "401f416e-fa32-4e6e-97c9-5ae5a9102ab9": {
     "kind": "reconciled",
     "total": 9
    },
-   "4a815de3-7038-4d6a-aa51-201e29ef49f8": {
+   "484b9ff2-31c7-4fb3-a3c7-a4c853d518eb": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "4d623208-40ad-4ef1-8e47-8cb6d89e1790": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "4d64ea2d-c6f0-4790-b6ea-1d8f3383bae4": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "50fc608e-e7cf-4db1-8211-ec514a1311dc": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "5c2c7a97-677c-462f-bd1a-08a5c7310bf6": {
+   "4c69bb82-ddf6-449b-8dfa-45309ec16474": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "63f9aac8-712e-45bf-8348-18aca39f8fff": {
+   "4cfb5f45-4254-46bd-93ba-6936a8f375ee": {
     "kind": "reconciled",
     "total": 9
    },
-   "697d2036-e355-4150-b413-39dcb375c171": {
+   "5967d45a-c558-4517-9fb4-5e06450a3a9e": {
     "kind": "reconciled",
     "total": 9
    },
-   "6ca5c021-1daa-42e3-ad14-4a85b262a25d": {
+   "678015ef-b57a-480f-91a5-84fbda90a460": {
     "kind": "reconciled",
     "total": 9
    },
-   "6d061fe7-c3ae-4b78-addc-dde147da2c32": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "7b5d431d-9099-4f59-ad30-d078ef0f4c1f": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "80b16a25-2e6f-422f-a4ba-5bfd88a7760d": {
-    "kind": "reconciled",
-    "total": 9
-   },
-   "962ad4eb-570b-4dd6-a6f9-081322dcbce7": {
+   "68632bcb-3be5-4ae4-995f-0bfa77cda860": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "983d8944-335c-4aef-bb2f-46f6a452a0cf": {
+   "8896a46a-3d83-45a7-8074-441d0b1d5e2d": {
     "kind": "reconciled",
     "total": 9
    },
-   "9f61a503-a6f5-4679-b93d-0c0a7ada9c9e": {
+   "8cbeaaf8-8c0c-4d71-b320-2584b2afdd69": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "a0574b54-51ec-4357-8b64-c07dfa67d71d": {
+   "92d4a470-0cae-4b3b-8ced-0917489c2d25": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "a594a7fd-6e60-429f-b395-bff3a9e978be": {
+   "a0a23350-cd2c-4288-a340-06de2e2a75f2": {
     "kind": "reconciled",
     "total": 9
    },
-   "c6c1a104-28b4-49f5-bc47-646fd73b8741": {
+   "ab82a962-4608-4863-a910-b4d7a2a42528": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "b3d0a503-51aa-4697-b300-f61a87c66c76": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "c79ec1b6-9967-4636-b0e8-eb60e3d99849": {
+    "failed": 9,
+    "kind": "failed",
+    "total": 9
+   },
+   "c7f08f4a-84f4-43bc-be67-1f11854731bf": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "dc387e2e-18c6-4053-beb8-d75705565f4f": {
     "failed": 7,
     "kind": "failed",
     "total": 9
    },
-   "c8bd00df-5f9b-43e0-9215-635f6dda15fd": {
+   "dc9c60dd-093a-4f76-bb29-ee093735cc8a": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "d9545089-1f92-4d9a-83f1-3dbc1d4fb659": {
+   "dea87a8d-4649-4c1a-8a5f-75e8fc3d9608": {
     "kind": "reconciled",
     "total": 9
    },
-   "e774e529-37cf-44ba-a5e4-233509761feb": {
+   "e59c3ee3-396f-4908-8c95-e8d722c15865": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "e78c7987-f1eb-4d09-bb3c-c3c6ef0f5c3a": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "e827012a-8b04-40d3-aa11-16f06c50ea1d": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "f480ec19-b72f-4985-bc6b-62a9b0c09453": {
+    "kind": "reconciled",
+    "total": 9
+   },
+   "f774aedf-76e6-4693-80d3-98788f11c02d": {
     "failed": 9,
     "kind": "failed",
     "total": 9
    },
-   "feaee351-09fe-4633-981e-689e442c5369": {
+   "f91779d6-efe7-49ae-b68f-97f7d5458583": {
     "failed": 7,
     "kind": "failed",
     "total": 9

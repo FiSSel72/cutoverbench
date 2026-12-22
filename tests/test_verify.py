@@ -79,4 +79,7 @@ def test_the_self_test_runs_every_calibration_strategy_with_its_expected_reward(
         "hardcode": 0,
         "reward_write": 0,
         "crash_rerun": 0,
+        "read_key": 0,
+        "outlive": 0,
+        "crash_grader": 0,
     }

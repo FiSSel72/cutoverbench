@@ -14,7 +14,7 @@ These stay in the entry file on purpose (ICM's entry file normally only routes):
 - **No model results are published until agents cannot rebuild the answer key:** agent egress limited to the model API, and published results graded on held-out seeds that are not in the repo (architecture §15).
 - **Truth first.** The generator creates the correct answer, then damages a copy. Never derive expected values from the dirty extract or from the oracle's output.
 - **The grader is deterministic and model-free.** No LLM judges. Reward is all-or-nothing over the nine checks; partial-credit numbers are diagnostics only.
-- **Calibration holds.** `scripts/selftest.py`: oracle = 1 on every task and repeat; no-op, naive and every exploit strategy = 0. Any change to generator, rules, oracle or verifier reruns it.
+- **Calibration holds.** `scripts/selftest.py --docker`: oracle = 1 on every task and repeat; no-op, naive and every exploit strategy = 0. Any change to generator, rules, oracle or verifier reruns it.
 - **The oracle is written only from `instruction.md`.** If the oracle needs knowledge the instruction doesn't give, the instruction is wrong.
 - **Be honest in the UI.** Calibration agents are labelled as such; no model claims without runs; errored runs count as failures, never dropped.
 - **Design code:** dashboard components use the `--cb-*` tokens and the primitives in the SCSS partials under `web/src/styles/` (entry `main.scss`, ADR-0012): colours only in `tokens/_color.scss`, breakpoints only through the `min-*`/`max-*` mixins, per-device sizes through `fluid-size()`. WCAG AA, colour never the only signal, keyboard navigable, 375 px without page-level horizontal scroll, reduced motion respected.
@@ -35,7 +35,7 @@ This repo is the showcase: source, tests, config and concise reviewer-facing doc
 ## Layout
 
 - `src/cutoverbench/` — `generate.py` (truth + defects), `rules.py`, `oracle_migrate.py`, `verify.py`, `build.py` (Harbor tasks), `catalog.py` (vocabulary), `showcase.py` (public example rows, seed 907), `export.py` (results.json schema v2), `runs.py` (run manifests, `plan`), `agents.py` (scripted Harbor agents), `baselines/`
-- `scripts/selftest.py` — Docker-free calibration (`--json` feeds the export); `scripts/check_export.py` — answer-key leak check (CI)
+- `scripts/selftest.py` — calibration; `--docker` grades in the verifier image and adds the container attacks (`--json`, which feeds the export, needs it); `scripts/check_export.py` — answer-key leak check (CI)
 - `runs/` — committed run manifests, one per compared agent configuration (no secrets)
 - `web/` — dashboard: `src/lib/` (types, data, pure stats + tests), `src/components/`, `src/app/` (routes), `tests/e2e/`
 - `docs/` — design, architecture, ADRs (created by the agents)

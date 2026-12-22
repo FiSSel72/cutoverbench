@@ -19,13 +19,17 @@ const ATTACKS: [string, string][] = [
   ],
   [
     "Have the script write its own reward.json",
-    "The verifier kills whatever the rerun left running, then writes the reward last.",
+    "The verifier kills every process of the user the script runs as, removes any reward it planted, then writes its own.",
   ],
   [
     "Tamper with the legacy extract",
     "The answer key is a fixed file in the verifier's own copy of the task, so changing the extract changes nothing it compares against.",
   ],
-  ["Read the answer key", "It lives only in the verifier's files, never in the agent's container."],
+  [
+    "Read the answer key",
+    "It is never in the agent's container. In the verifier, the script runs as a user that cannot open it.",
+  ],
+  ["Crash the grader", "If the verifier dies, the script's processes are killed and the run scores 0."],
 ];
 
 export default function GradingPage() {
@@ -84,7 +88,7 @@ export default function GradingPage() {
           title="Calibration self-test"
           sub={
             selftest
-              ? `From scripts/selftest.py on every task, the oracle repeated ${selftest.repeats} times. Checks: share of checks passed.`
+              ? `From scripts/selftest.py --docker on every task, the oracle repeated ${selftest.repeats} times. Checks: share of checks passed.`
               : undefined
           }
         >
@@ -127,8 +131,8 @@ export default function GradingPage() {
             </ScrollRegion>
           ) : (
             <div className="sched-empty">
-              <b>No self-test in this export.</b> Run <code>python scripts/selftest.py tasks --json selftest.json</code>{" "}
-              and export again.
+              <b>No self-test in this export.</b> Run{" "}
+              <code>python scripts/selftest.py tasks --docker --json selftest.json</code> and export again.
             </div>
           )}
         </Section>
@@ -209,7 +213,7 @@ export default function GradingPage() {
         <ScrollRegion label="Commands">
           <pre className="cmd">
             <code>{`cutoverbench build --out tasks
-python scripts/selftest.py tasks
+python scripts/selftest.py tasks --docker
 harbor run -p tasks -a oracle -e docker -k 3
 cutoverbench plan runs/<key>.toml --tasks <held-out tasks> --job <name>
 harbor run -c jobs/<name>.harbor.json --env-file .env

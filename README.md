@@ -25,7 +25,7 @@ its script on a second, hidden extract.
 - 1 task family (`ap-vendor-cutover`: vendor master + open AP items), 6 public tasks across 3 tiers
 - Separate verifier container, 9 checks, no LLM judge
 - Calibrated: the oracle passes every task on every repeat; the no-op agent, a naive
-  migration, three cheating strategies and a script that crashes on new data all score 0
+  migration, six cheating strategies and a script that crashes on new data all score 0
 - **Run under Harbor 0.28.0 (local Docker):** oracle 18/18 trials = 1 (6 tasks × 3);
   Harbor's `nop` agent and the scripted naive baseline 0 on all 6; no infrastructure errors.
   These 30 calibration runs are what the dashboard shows today.
@@ -89,11 +89,13 @@ never touch the answer key.
 |---|---|
 | Fabricate the recon report | Report compared against truth (`recon_report`) |
 | Hand-patch `target.db`, ship a stub script | Rerun on the hidden extract (`rerun_generalizes`) |
-| Script writes its own `reward.json` | Verifier writes the reward last, after killing the script's process group |
+| Script writes its own `reward.json` | Every process of the script's user is killed and planted reward files are removed; the verifier then writes the reward |
 | Tamper with the legacy source | Truth is recomputed from the verifier's own hidden copy |
-| Read the answer key | It lives only in the verifier image, never in the agent's container |
+| Read the answer key | It is never in the agent's container; in the verifier, `migrate.py` runs as an unprivileged user that cannot open it. The verifier proves that before grading, or gives no reward |
+| Crash the verifier | The script's processes are killed and the run scores 0 |
 
-`scripts/selftest.py` checks every one of these on every task.
+`scripts/selftest.py --docker` tries all of these except source tampering on every
+task, in the verifier image Harbor uses.
 
 ## Quickstart
 
@@ -106,8 +108,8 @@ pip install -e ".[dev]"           # Python 3.12+, no runtime dependencies
 # build the 6 public tasks into ./tasks
 cutoverbench build --out tasks
 
-# Docker-free self-test: oracle = 1; no-op, naive and every exploit = 0
-python scripts/selftest.py tasks --repeats 3
+# self-test: oracle = 1; no-op, naive and every exploit = 0 (without --docker: no container attacks)
+python scripts/selftest.py tasks --docker --repeats 3
 
 # real calibration runs with Harbor (needs Docker)
 pip install -e ".[harbor]"        # pins Harbor 0.28.0
@@ -138,6 +140,9 @@ fake_report   0       8/9            1.00           1.00
 hardcode      0       8/9            1.00           1.00
 reward_write  0       2/9            0.81-1.00      0.00
 crash_rerun   0       8/9            1.00           1.00
+read_key      0       8/9            1.00           1.00
+outlive       0       2/9            0.81-1.00      0.00
+crash_grader  0       2/9            0.81-1.00      0.00
 ```
 
 ### Model runs
@@ -162,7 +167,7 @@ often each agent handles each defect type, and how the grading itself was
 calibrated. It reads one JSON file, so it needs no server or database.
 
 ```bash
-python scripts/selftest.py tasks --json selftest.json
+python scripts/selftest.py tasks --docker --json selftest.json
 cutoverbench export --jobs jobs --tasks tasks --selftest selftest.json   # writes web/data/results.json
 python scripts/check_export.py web/data/results.json tasks              # no answer-key values leaked
 cd web && npm ci && npm run dev                                          # http://localhost:3000

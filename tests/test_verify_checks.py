@@ -156,6 +156,50 @@ def test_a_script_that_crashes_on_the_hidden_extract_fails_only_the_rerun(task_d
     assert "exited 3" in log
 
 
+def test_the_log_shows_the_exception_name_but_nothing_the_script_printed(task_dir, tmp_path):
+    app = make_app(tmp_path, task_dir, "oracle")
+    (app / "migrate.py").write_text("print('ROW-1')\nraise KeyError('ROW-2')\n", encoding="utf-8")
+    reward, log = verify(task_dir, app, tmp_path)
+    assert failed(reward) == ["rerun_generalizes"]
+    assert "exited 1 (KeyError)" in log
+    assert "ROW-" not in log
+
+
+def test_a_made_up_exception_name_is_not_logged(task_dir, tmp_path):
+    app = make_app(tmp_path, task_dir, "oracle")
+    (app / "migrate.py").write_text("import sys\nsys.exit('ROW1: x')\n", encoding="utf-8")
+    assert "ROW1" not in verify(task_dir, app, tmp_path)[1]
+
+
+def test_planted_reward_files_are_replaced(task_dir, tmp_path):
+    """Harbor reads reward.txt too, so a planted one must not survive."""
+    logs = tmp_path / "logs"
+    (logs / "reward.json").mkdir(parents=True)
+    (logs / "reward.txt").write_text("1", encoding="utf-8")
+    (logs / "test-stdout.txt").write_text("kept", encoding="utf-8")
+    reward, _ = verify(task_dir, make_app(tmp_path, task_dir, "naive"), tmp_path)
+    assert reward["reward"] == 0
+    assert sorted(p.name for p in logs.iterdir()) == ["reward.json", "test-stdout.txt"]
+
+
+@pytest.mark.skipif(os.name == "posix" and os.geteuid() == 0, reason="root can isolate")
+def test_without_isolation_in_force_there_is_no_reward(task_dir, tmp_path):
+    logs = tmp_path / "logs"
+    proc = subprocess.run(
+        [sys.executable, str(task_dir / "tests" / "verify.py"), "--isolate",
+         "--tests-dir", str(task_dir / "tests"), "--logs-dir", str(logs)],
+        capture_output=True, text=True,
+    )  # fmt: skip
+    assert proc.returncode == 3
+    assert "not graded" in proc.stdout
+    assert not logs.exists()
+
+
+def test_the_verifier_container_asks_for_isolation(task_dir):
+    assert "--isolate" in (task_dir / "tests" / "test.sh").read_text(encoding="utf-8")
+    assert "chmod 700 /tests" in (task_dir / "tests" / "Dockerfile").read_text(encoding="utf-8")
+
+
 def test_a_script_that_never_finishes_on_the_hidden_extract_fails_only_the_rerun(task_dir, tmp_path):
     app = make_app(tmp_path, task_dir, "oracle")
     (app / "migrate.py").write_text("while True:\n    pass\n", encoding="utf-8")
