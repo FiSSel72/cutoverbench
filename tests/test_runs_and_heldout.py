@@ -233,6 +233,7 @@ def test_a_heldout_task_has_an_opaque_name_a_seed_hash_and_a_closed_agent_networ
     assert toml["metadata"]["split"] == "heldout"
     assert toml["metadata"]["seed_sha256"] == seed_sha256(t["tier"], t["seed"], data["salt"])
     assert toml["agent"]["network_mode"] == "allowlist" and toml["agent"]["allowed_hosts"] == []
+    assert "NET_RAW" in (d / "environment" / "docker-compose.yaml").read_text(encoding="utf-8")
     assert toml["verifier"]["environment"]["network_mode"] == "no-network"
     truth = json.loads((d / "tests" / "hidden" / "truth.json").read_text(encoding="utf-8"))
     assert truth["seed"] == t["hidden_seed"]
@@ -324,6 +325,16 @@ def test_a_heldout_model_run_with_a_manifest_is_published(heldout, tmp_path):
     text = (tmp_path / "r.json").read_text(encoding="utf-8")
     assert "172.30" not in text and "VLLM_API_KEY" not in text and "vllm/qwen3-8b-awq" not in text
     assert all(str(s) not in text for s in (data["tasks"][0]["seed"], data["tasks"][0]["hidden_seed"]))
+
+
+def test_a_run_on_a_task_that_could_forge_the_proxy_mark_is_refused(heldout, tmp_path):
+    _, out, _ = heldout
+    tasks = tmp_path / "tasks"
+    shutil.copytree(out, tasks)
+    task = _heldout_task(heldout)
+    (tasks / task / "environment" / "docker-compose.yaml").unlink()
+    with pytest.raises(ExportError, match="egress"):
+        export(_job(tmp_path, tasks, _trial(task, 1)), tasks, tmp_path / "r.json")
 
 
 @pytest.mark.parametrize(

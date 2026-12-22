@@ -7,3 +7,5 @@ python -m cutoverbench plan runs/<key>.toml --tasks <held-out build> --job <name
 ```
 
 `plan` checks the manifest, asks a self-hosted server what it is actually serving, and writes the Harbor job config and a snapshot next to the job. The export joins each job to its snapshot. A model run is published only on a held-out task, with an isolated verifier and agent egress limited to the model host (ADR-0011 §4). `scripts/check_export.py` checks that each published configuration's hash matches its file here.
+
+Before model runs on a new machine, run `python scripts/egress_check.py` there. It must pass, or the results do not count (ADR-0015).

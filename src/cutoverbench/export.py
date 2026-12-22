@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import catalog
 from . import runs as manifests
-from .build import task_digest, task_fingerprint
+from .build import AGENT_COMPOSE, task_digest, task_fingerprint
 from .showcase import SHOWCASE, build_showcase
 
 SCHEMA_VERSION = 2
@@ -42,10 +42,14 @@ def _task_toml(task_dir: Path) -> dict:
     return tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))
 
 
-def _conditions_of_task(toml: dict) -> dict:
+def _conditions_of_task(task_dir: Path) -> dict:
     """What the task build enforces: the verifier's network and the agent phase's own allowlist."""
+    toml = _task_toml(task_dir)
     agent = toml.get("agent") or {}
-    model_only = agent.get("network_mode") == "allowlist" and agent.get("allowed_hosts") == []
+    compose = task_dir / "environment" / "docker-compose.yaml"
+    # the allowlist holds only if the container cannot forge the proxy's packet mark (ADR-0015)
+    hardened = compose.is_file() and compose.read_text(encoding="utf-8") == AGENT_COMPOSE
+    model_only = agent.get("network_mode") == "allowlist" and agent.get("allowed_hosts") == [] and hardened
     return {
         "verifier_network": ((toml.get("verifier") or {}).get("environment") or {}).get("network_mode"),
         "agent_model_only": model_only,
@@ -304,7 +308,7 @@ def export(
         raise ExportError("--preview output is practice data; write it outside web/ (e.g. _workspace/)")
     task_dirs = [d for d in sorted(tasks_dir.iterdir()) if (d / "tests" / "truth.json").is_file()]
     tasks = [_task_record(d) for d in task_dirs]
-    built = {d.name: {**_conditions_of_task(_task_toml(d)), "digest": task_digest(d)} for d in task_dirs}
+    built = {d.name: {**_conditions_of_task(d), "digest": task_digest(d)} for d in task_dirs}
     snapshots = {
         j.name: s
         for j in jobs_dir.iterdir()

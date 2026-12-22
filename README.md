@@ -196,6 +196,7 @@ src/cutoverbench/
   agents.py          scripted Harbor agents (naive baseline)
 scripts/
   selftest.py        oracle / no-op / naive / exploit calibration
+  egress_check.py    proves an engine really cuts agent and verifier off the internet
   check_export.py    answer-key leak check on the export
   crosscheck.py      independent recompute of every number the site derives
 runs/                committed run manifests

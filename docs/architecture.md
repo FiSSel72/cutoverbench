@@ -524,3 +524,4 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 | [0012](adr/0012-scss-design-system-without-tailwind.md) | SCSS partials, breakpoint mixins and fluid sizes; Tailwind removed (supersedes 0007) |
 | [0013](adr/0013-isolate-the-rerun-by-user.md) | The agent's script is rerun as an unprivileged user inside the verifier |
 | [0014](adr/0014-every-rule-is-enforced.md) | Every rule of the instruction is enforced, on every seed |
+| [0015](adr/0015-prove-the-network-rules.md) | Prove the network rules before trusting them |

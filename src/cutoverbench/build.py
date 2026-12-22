@@ -330,6 +330,15 @@ AGENT_MODEL_ONLY = """
 network_mode = "allowlist"
 allowed_hosts = []"""
 
+# Harbor's proxy exempts its own packets by a mark, and newer kernels let any process
+# with NET_RAW (a Docker default) set that mark and walk past the allowlist (ADR-0015).
+AGENT_COMPOSE = """\
+services:
+  main:
+    cap_drop:
+      - NET_RAW
+"""
+
 
 def build_task(
     out: Path,
@@ -366,6 +375,8 @@ def build_task(
     )
     _write(d / "environment" / "Dockerfile", ENV_DOCKERFILE)
     write_legacy_db(legacy, d / "environment" / "legacy.db")
+    if agent_network == "model-only":
+        _write(d / "environment" / "docker-compose.yaml", AGENT_COMPOSE)
 
     _write(d / "tests" / "Dockerfile", TESTS_DOCKERFILE)
     _write(d / "tests" / "test.sh", TEST_SH.format(canary=CANARY), executable=True)

@@ -1,0 +1,28 @@
+# Does Harbor's network policy really hold? A scripted agent tries every way out (ADR-0015).
+# Its own workflow because it talks to the internet, so an outage elsewhere cannot turn ci red.
+name: egress
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/egress.yml
+      - pyproject.toml
+      - scripts/egress_check.py
+      - src/cutoverbench/agents.py
+      - src/cutoverbench/baselines/egress_probe.py
+      - src/cutoverbench/build.py
+
+jobs:
+  egress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[harbor]"
+      - name: Try every route out of the agent and verifier containers
+        run: python scripts/egress_check.py
