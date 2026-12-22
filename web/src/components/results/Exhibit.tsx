@@ -7,10 +7,10 @@ import type { Showcase, ShowcaseItem, ShowcaseRow } from "@/lib/types";
  * Extract slices from the showcase seed (never a graded task). Dirty values are underlined
  * in red pencil; extra spaces show as dots and an empty field says "empty".
  */
-function RawValue({ value, dirty, wrap }: { value: string; dirty: boolean; wrap?: boolean }) {
+function RawValue({ value, dirty }: { value: string; dirty: boolean }) {
   if (value === "") {
     return (
-      <td className={[dirty && "dirty", wrap && "wrap"].filter(Boolean).join(" ") || undefined}>
+      <td className={dirty ? "dirty" : undefined}>
         <span className="ws">empty</span>
       </td>
     );
@@ -19,7 +19,7 @@ function RawValue({ value, dirty, wrap }: { value: string; dirty: boolean; wrap?
   const parts = value.split(/( +)/).filter((p) => p !== "");
   const visible = (p: string, i: number) => p.startsWith(" ") && (p.length > 1 || i === 0 || i === parts.length - 1);
   return (
-    <td className={[dirty && "dirty", wrap && "wrap"].filter(Boolean).join(" ") || undefined}>
+    <td className={dirty ? "dirty" : undefined}>
       {parts.map((p, i) =>
         visible(p, i) ? (
           <span key={i} className="sp" aria-hidden="true">
@@ -115,7 +115,7 @@ function shiftWords(currdec: number): string {
   return `${10 ** (currdec - 2)} times too much`;
 }
 
-/** A-2: an amount whose currency has other than two decimals, and the German number format. */
+/** A-5: an amount whose currency has other than two decimals, and the German number format. */
 export function CurrencySlice({ item, german }: { item: ShowcaseItem; german: ShowcaseItem }) {
   const raw = item.legacy.WRBTR;
   const naive = raw.replace(/\./g, "").replace(",", ".");
@@ -140,7 +140,7 @@ export function CurrencySlice({ item, german }: { item: ShowcaseItem; german: Sh
   );
 }
 
-/** A-2: an open item whose vendor is not in the vendor master. */
+/** A-5: an open item whose vendor is not in the vendor master. */
 export function OrphanSlice({ orphan }: { orphan: Showcase["orphan"] }) {
   return (
     <div className="slice">
@@ -160,7 +160,7 @@ export function OrphanSlice({ orphan }: { orphan: Showcase["orphan"] }) {
   );
 }
 
-/** A-2: country fields as free text, blank, or the wrong code type. */
+/** A-5: country fields as free text, blank, or the wrong code type. */
 export function CountrySlice({ rows }: { rows: Showcase["bad_countries"] }) {
   return (
     <div className="slice">
@@ -169,16 +169,14 @@ export function CountrySlice({ rows }: { rows: Showcase["bad_countries"] }) {
         <table className="raw">
           <thead>
             <tr>
-              <th scope="col">NAME1</th>
               <th scope="col">LAND1</th>
-              <th scope="col">STCD1</th>
+              <th scope="col">STCD1 (VAT)</th>
               <th scope="col">Answer key</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.legacy.LIFNR}>
-                <RawValue value={r.legacy.NAME1 ?? ""} dirty={false} wrap />
                 <RawValue value={r.legacy.LAND1 ?? ""} dirty={r.dirty.includes("LAND1")} />
                 <RawValue value={r.legacy.STCD1 ?? ""} dirty={false} />
                 <td>

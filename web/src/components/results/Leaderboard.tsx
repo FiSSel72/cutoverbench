@@ -94,7 +94,7 @@ cutoverbench export --jobs jobs --tasks <held-out tasks>`}</code>
   );
 }
 
-/** A-3: one rank (runs reconciled), calibration bands above and below, diagnostics apart. */
+/** A-2: one rank (runs reconciled), calibration bands above and below, diagnostics apart. */
 export function Leaderboard({ board }: { board: Board }) {
   const trialsHeader = allTrialsHeader(leaderboardRows(board).map((r) => r.allTrialsPass));
   const { visible, more } = splitRanked(board.ranked);

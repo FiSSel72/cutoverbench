@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { CountrySlice, CurrencySlice, DuplicateSlice, OrphanSlice } from "@/components/results/Exhibit";
 import { Leaderboard } from "@/components/results/Leaderboard";
-import { ByTaskMatrix, CheckMatrix, DefectMatrix } from "@/components/results/Matrices";
+import { ByTaskMatrix, CheckMatrix } from "@/components/results/Matrices";
 import { FootingTable } from "@/components/wp/FootingTable";
 import { Legend } from "@/components/wp/Legend";
 import { Section } from "@/components/wp/Section";
@@ -13,10 +14,9 @@ export default function Home() {
   // the matrices show the agents the folded table shows: reference rows and the top compared ones
   const rows = [...board.ceiling, ...splitRanked(board.ranked).visible, ...board.below];
   const folded = board.ranked.length - splitRanked(board.ranked).visible.length;
-  const wide = rows.length > 4;
-  const heldoutOnly = board.scope === "heldout" ? " Held-out tasks only, like A-3." : "";
+  const heldoutOnly = board.scope === "heldout" ? " Held-out tasks only, like A-2." : "";
   const foldNote = folded
-    ? ` The top ${board.ranked.length - folded} compared agents; the other ${folded} are in A-3.`
+    ? ` The top ${board.ranked.length - folded} compared agents; the other ${folded} are in A-2.`
     : "";
   const scope = new Set(board.taskIds);
   const heldout = results.tasks.filter((t) => t.split === "heldout").length;
@@ -84,24 +84,6 @@ export default function Home() {
       <Section
         id="a2"
         sref="A-2"
-        title="Three more traps, and the footing"
-        sub="The same showcase extract. Whatever the agent does, the counts must tie out to the answer key."
-      >
-        <div className="cols cols--3">
-          <CurrencySlice item={showcase.tcurx_item} german={showcase.german_item} />
-          <OrphanSlice orphan={showcase.orphan} />
-          <CountrySlice rows={showcase.bad_countries} />
-        </div>
-        <div className="cols footings">
-          {showcase.footings.map((f) => (
-            <FootingTable key={f.key} footing={f} caption={f.label} />
-          ))}
-        </div>
-      </Section>
-
-      <Section
-        id="a3"
-        sref="A-3"
         title="Results"
         sub={`Ranked by runs reconciled. The oracle sets the ceiling and the no-op agent sets the floor; model agents are ranked between them. A run is reconciled only when ${CHECKS_PASS_TEXT}, and the diagnostics never change the rank.${
           board.scope === "heldout"
@@ -118,8 +100,8 @@ export default function Home() {
       </Section>
 
       <Section
-        id="a4"
-        sref="A-4"
+        id="a3"
+        sref="A-3"
         title="Results by task"
         sub={heldoutOnly || foldNote ? `${heldoutOnly}${foldNote}`.trim() : undefined}
       >
@@ -130,25 +112,35 @@ export default function Home() {
         </p>
       </Section>
 
-      {/* side by side while they are narrow; each full width once agents make them wide */}
-      <div className={wide ? undefined : "cols"}>
-        <Section
-          id="a5"
-          sref="A-5"
-          title="Exceptions by check"
-          sub={`Runs that passed each check. Each check names the defects it targets.${heldoutOnly}${foldNote}`}
-        >
-          <CheckMatrix results={results} rows={rows} scope={scope} />
-        </Section>
-        <Section
-          id="a6"
-          sref="A-6"
-          title="Defects handled"
-          sub={`Runs in which every check that targets the defect passed, out of runs on tasks seeded with it.${heldoutOnly}${foldNote}`}
-        >
-          <DefectMatrix results={results} rows={rows} scope={scope} />
-        </Section>
-      </div>
+      <Section
+        id="a4"
+        sref="A-4"
+        title="Exceptions by check"
+        sub={`Runs that passed each check. Each check names the defects it targets.${heldoutOnly}${foldNote}`}
+      >
+        <CheckMatrix results={results} rows={rows} scope={scope} />
+        <p className="wp-sub after">
+          The same runs, defect by defect: <Link href="/defects/#d2">Defects handled, by agent</Link>.
+        </p>
+      </Section>
+
+      <Section
+        id="a5"
+        sref="A-5"
+        title="More of the extract, and the footing"
+        sub="From the showcase extract of A-1. Whatever the agent does, the counts must tie out to the answer key."
+      >
+        <div className="cols cols--3">
+          <CurrencySlice item={showcase.tcurx_item} german={showcase.german_item} />
+          <OrphanSlice orphan={showcase.orphan} />
+          <CountrySlice rows={showcase.bad_countries} />
+        </div>
+        <div className="cols footings">
+          {showcase.footings.map((f) => (
+            <FootingTable key={f.key} footing={f} caption={f.label} />
+          ))}
+        </div>
+      </Section>
 
       <Legend />
     </>

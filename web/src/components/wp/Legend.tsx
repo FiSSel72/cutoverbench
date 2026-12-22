@@ -25,10 +25,6 @@ export function Legend() {
           <span>Errored run. Counted as failed, never dropped.</span>
         </li>
         <li>
-          <Tick kind="none" />
-          <span>Not run: no runs to count.</span>
-        </li>
-        <li>
           <Gates checks={[1, 1, 0]} />
           <span>One block per check, in verifier order: tall and filled passed, short and outlined failed.</span>
         </li>

@@ -25,10 +25,6 @@
     padding: var(--cb-space-1) var(--cb-space-3) var(--cb-space-1) 0;
     border-top: var(--cb-border) solid var(--cb-rule);
     white-space: nowrap;
-
-    &.wrap {
-      white-space: normal;
-    }
   }
 }
 .dirty {

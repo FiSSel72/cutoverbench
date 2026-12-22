@@ -65,78 +65,76 @@ export default function GradingPage() {
         then check the migration would work again on new data.
       </p>
 
-      <div className="cols">
-        <Section id="g1" sref="G-1" title="Procedure">
-          <ol className="proc">
-            <li>Generate the correct target first: partners, open items, control totals.</li>
-            <li>Damage a copy with documented defects to make the legacy extract.</li>
-            <li>
-              The agent gets the extract and its data dictionary (LFA1, BSIK, T005, TCURX, DD03) and leaves behind
-              migrate.py, target.db and a reconciliation report.
-            </li>
-            <li>
-              A separate verifier container sees only those three files and runs {CHECKS_TEXT} against the hidden answer
-              key.
-            </li>
-            <li>The verifier reruns migrate.py on a second extract the agent never saw.</li>
-          </ol>
-        </Section>
+      <Section id="g1" sref="G-1" title="Procedure">
+        <ol className="proc">
+          <li>Generate the correct target first: partners, open items, control totals.</li>
+          <li>Damage a copy with documented defects to make the legacy extract.</li>
+          <li>
+            The agent gets the extract and its data dictionary (LFA1, BSIK, T005, TCURX, DD03) and leaves behind
+            migrate.py, target.db and a reconciliation report.
+          </li>
+          <li>
+            A separate verifier container sees only those three files and runs {CHECKS_TEXT} against the hidden answer
+            key.
+          </li>
+          <li>The verifier reruns migrate.py on a second extract the agent never saw.</li>
+        </ol>
+      </Section>
 
-        <Section
-          id="g2"
-          sref="G-2"
-          title="Calibration self-test"
-          sub={
-            selftest
-              ? `From scripts/selftest.py --docker on every task, the oracle repeated ${selftest.repeats} times. Checks: share of checks passed.`
-              : undefined
-          }
-        >
-          {selftest ? (
-            <ScrollRegion label="Self-test">
-              <table className="sched">
-                <thead>
-                  <tr>
-                    <th scope="col">Strategy</th>
-                    <th scope="col" className="num">
-                      Expected
-                    </th>
-                    <th scope="col" className="num">
-                      Reward
-                    </th>
-                    <th scope="col">Result</th>
-                    <th scope="col" className="num">
-                      Checks
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selftest.rows.map((r) => {
-                    const s = strategyLabel(r.strategy);
-                    return (
-                      <tr key={r.strategy}>
-                        <th scope="row">
-                          {s.name}
-                          {s.note && <span className="sub">{s.note}</span>}
-                        </th>
-                        <td className="num">{r.expected}</td>
-                        <td className="num">{rewardsText(r.rewards)}</td>
-                        <td>{r.passed ? "as expected" : <Tick kind="fail">not as expected</Tick>}</td>
-                        <td className="num">{shareRange(r.checks_passed)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </ScrollRegion>
-          ) : (
-            <div className="sched-empty">
-              <b>No self-test in this export.</b> Run{" "}
-              <code>python scripts/selftest.py tasks --docker --json selftest.json</code> and export again.
-            </div>
-          )}
-        </Section>
-      </div>
+      <Section
+        id="g2"
+        sref="G-2"
+        title="Calibration self-test"
+        sub={
+          selftest
+            ? `From scripts/selftest.py --docker on every task, the oracle repeated ${selftest.repeats} times. Checks: share of checks passed.`
+            : undefined
+        }
+      >
+        {selftest ? (
+          <ScrollRegion label="Self-test">
+            <table className="sched">
+              <thead>
+                <tr>
+                  <th scope="col">Strategy</th>
+                  <th scope="col" className="num">
+                    Expected
+                  </th>
+                  <th scope="col" className="num">
+                    Reward
+                  </th>
+                  <th scope="col">Result</th>
+                  <th scope="col" className="num">
+                    Checks
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {selftest.rows.map((r) => {
+                  const s = strategyLabel(r.strategy);
+                  return (
+                    <tr key={r.strategy}>
+                      <th scope="row">
+                        {s.name}
+                        {s.note && <span className="sub">{s.note}</span>}
+                      </th>
+                      <td className="num">{r.expected}</td>
+                      <td className="num">{rewardsText(r.rewards)}</td>
+                      <td>{r.passed ? "as expected" : <Tick kind="fail">not as expected</Tick>}</td>
+                      <td className="num">{shareRange(r.checks_passed)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ScrollRegion>
+        ) : (
+          <div className="sched-empty">
+            <b>No self-test in this export.</b> Run{" "}
+            <code>python scripts/selftest.py tasks --docker --json selftest.json</code> and export again.
+          </div>
+        )}
+      </Section>
 
       <Section
         id="g3"

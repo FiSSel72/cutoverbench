@@ -298,7 +298,7 @@ Computed in `web/src/lib` as pure functions of `Results`. Python's `scripts/cros
 | Checks passed (diagnostic) | Mean of `metrics.checks_passed`, an errored run counting as 0. |
 | Accuracy diagnostics | Mean over runs where the metric is not null; all null → "n/a". When m < n the cell shows "over m of n runs" as visible text (§15 decision 5). |
 | Cost (diagnostic) | Scripted agent (`model === null`): "scripted, no cost". **Amended (ADR-0011):** self-hosted (`serving.access === "self-hosted"`): "self-hosted, not priced", with mean tokens and agent time. Otherwise sum and per-run mean of non-null `cost_usd`, plus "m of n runs priced" when m < n; all null: "not reported". A `0.0` from Harbor with no per-model price is exported as null, never shown as $0.00. |
-| Leaderboard scope (ADR-0011) | Once any `heldout` task exists, A-3 ranks over held-out tasks only; calibration rows are computed over the same tasks. Public-split tasks keep their pages with calibration runs. |
+| Leaderboard scope (ADR-0011) | Once any `heldout` task exists, A-2 ranks over held-out tasks only; calibration rows are computed over the same tasks. Public-split tasks keep their pages with calibration runs. |
 | Check × agent cell | k = runs with `checks[c] === 1`; n = the agent's runs on tasks whose family contains c. |
 | Defect × agent cell | Over the agent's runs on tasks whose `defects` contain d: k = runs where every check in `d.checks` is 1. **Invariant** (parser, cross-check): a task carries a defect only if every check in `d.checks` is in its family, so every counted run can be caught. Worded "targeting checks passed", never "caught": checks are shared between defects. |
 | Agent × task cell | k/n reconciled on that task; gate strip: check passed on **every** run of that cell. |
@@ -338,15 +338,15 @@ Components emit the class names defined in `web/src/styles/` (one partial per pr
 | Workpaper header | `WpHead({ ref, sub, fields })` | all |
 | Section title | `Section({ id, sref, title, sub, children })` | all |
 | Tickmark | `Tick({ kind, text, sr })`, `Kn({ cell })`, `LetterMark({ letter })` | all |
-| Tag | `Tag({ variant })` | A-3, B-3 |
-| Gate strip | `Gates({ checks, passed })` (`role="img"`, `aria-label="N of M checks passed"`) | A-4, B-3 |
+| Tag | `Tag({ variant })` | A-2, B-3 |
+| Gate strip | `Gates({ checks, passed })` (`role="img"`, `aria-label="N of M checks passed"`) | A-3, B-3 |
 | Scroll container | `ScrollRegion({ label, sticky })` (`role="region"`, `tabIndex={0}`) | matrices, wide tables |
 | Legend | `Legend` | every page with marks |
 | Footer | `WpFoot` | all |
-| Exhibit and slices | `DuplicateSlice`, `CurrencySlice`, `OrphanSlice`, `CountrySlice` (AP family only, read `showcase`) | A-1, A-2 |
-| Footing | `FootingTable({ footing })` (generic) | A-2, B-1 |
-| Leaderboard | `Leaderboard`, `AgentRow`, `EmptyState`, `MoreRows` (client toggle, only when > 20 compared agents; top 10 visible, reference rows always visible, the static HTML lists every row and the toggle folds them only after hydration, so without script all show) | A-3 |
-| Twin matrices | `CheckMatrix`, `DefectMatrix`, `ByTaskMatrix` | A-4–A-6, D-2 |
+| Exhibit and slices | `DuplicateSlice`, `CurrencySlice`, `OrphanSlice`, `CountrySlice` (AP family only, read `showcase`) | A-1, A-5 |
+| Footing | `FootingTable({ footing })` (generic) | A-5, B-1 |
+| Leaderboard | `Leaderboard`, `AgentRow`, `EmptyState`, `MoreRows` (client toggle, only when > 20 compared agents; top 10 visible, reference rows always visible, the static HTML lists every row and the toggle folds them only after hydration, so without script all show) | A-2 |
+| Twin matrices | `CheckMatrix`, `DefectMatrix`, `ByTaskMatrix` | A-3, A-4, D-2 |
 | Task page | `TaskDefects` (B-2), `RunLog` (B-3) | B |
 | Task list | `TaskList` (schedule of tasks with tier, counts, reconciled per agent) | `/tasks/` |
 | Verdict, key/value | `Verdict`, `KeyValue` | C |

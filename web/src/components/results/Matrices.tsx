@@ -17,7 +17,7 @@ function AgentHeads({ rows }: { rows: Rows }) {
   ));
 }
 
-/** A-4: runs reconciled per agent and task, and the checks that passed on every run of the cell. */
+/** A-3: runs reconciled per agent and task, and the checks that passed on every run of the cell. */
 export function ByTaskMatrix({ results, rows, taskIds }: { results: Results; rows: Rows; taskIds: string[] }) {
   // easy to hard, as the catalog lists the tiers, not the alphabetical order of ids
   const tiers = [...new Set(results.catalog.families.flatMap((f) => f.tiers.map((t) => t.key)))];
@@ -66,7 +66,7 @@ export function ByTaskMatrix({ results, rows, taskIds }: { results: Results; row
   );
 }
 
-/** A-5: runs that passed each check; each check names the defects it targets. */
+/** A-4: runs that passed each check; each check names the defects it targets. */
 export function CheckMatrix({ results, rows, scope }: { results: Results; rows: Rows; scope: Set<string> }) {
   const checks = [...new Set(results.catalog.families.flatMap((f) => f.checks))];
   return (
@@ -111,7 +111,7 @@ export function CheckMatrix({ results, rows, scope }: { results: Results; rows: 
   );
 }
 
-/** A-6: runs in which every check that targets the defect passed, over runs on tasks seeded with it. */
+/** D-2: runs in which every check that targets the defect passed, over runs on tasks seeded with it. */
 export function DefectMatrix({ results, rows, scope }: { results: Results; rows: Rows; scope: Set<string> }) {
   const tasks = results.tasks.filter((t) => scope.has(t.id));
   return (

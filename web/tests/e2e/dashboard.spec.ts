@@ -6,10 +6,10 @@ test("results page shows calibration agents as reference rows", async ({ page })
   await expect(page.getByRole("heading", { level: 1 })).toContainText("every count and total still ties out");
   const oracle = page.getByRole("rowheader", { name: /^oracle/ }).first();
   await expect(oracle).toContainText("ceiling");
-  for (const ref of ["A-1", "A-2", "A-3", "A-4", "A-5", "A-6"]) {
+  for (const ref of ["A-1", "A-2", "A-3", "A-4", "A-5"]) {
     await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${ref} `) })).toBeVisible();
   }
-  for (const name of ["Results table", "Results by task", "Checks by agent", "Defects by agent"]) {
+  for (const name of ["Results table", "Results by task", "Checks by agent"]) {
     await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("heading", { name: "Tickmarks" })).toBeVisible();
@@ -31,6 +31,15 @@ test("the showcase exhibit marks dirty values and ties its footing", async ({ pa
   await expect(
     page.getByRole("table", { name: "Open-item rows (BSIK) must tie out" }).getByText("Footed"),
   ).toBeAttached();
+});
+
+test("the country examples show their answer without a sideways scroll", async ({ page }) => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const region = page.getByRole("region", { name: "Vendor records with a bad country" });
+    expect(await region.evaluate((el) => el.scrollWidth - el.clientWidth), `at ${width} px`).toBeLessThanOrEqual(0);
+  }
 });
 
 test("a visitor can drill from tasks to a single run", async ({ page }) => {
@@ -102,8 +111,11 @@ test("the defect register anchors every defect and the old /about/ address is go
 
 test("at 375 px the matrices keep a 9rem first column, so an agent column fits beside it", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
-  for (const name of ["Checks by agent", "Defects by agent"]) {
+  for (const [path, name] of [
+    ["/", "Checks by agent"],
+    ["/defects/", "Defects by agent"],
+  ] as const) {
+    await page.goto(path);
     const region = page.getByRole("region", { name, exact: true });
     const first = await region.locator("tbody th[scope=row]").first().boundingBox();
     const box = await region.boundingBox();
