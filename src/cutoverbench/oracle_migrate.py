@@ -16,6 +16,10 @@ import sqlite3
 from decimal import Decimal
 from pathlib import Path
 
+# ISO 4217 minor units named in the instruction; every other currency has 2. TCURX is about how
+# SAP stores an amount, not about ISO: it lists HUF with 0.
+ISO_DECIMALS = {"JPY": 0, "KWD": 3}
+
 TARGET_DDL = """
 CREATE TABLE business_partner (
   bp_id   TEXT PRIMARY KEY,
@@ -151,7 +155,7 @@ def migrate(source, target, report_path=None):
         dec = currdec.get(currency, 2)
         stored = Decimal(r["WRBTR"].replace(".", "").replace(",", "."))
         real = stored * (Decimal(10) ** (2 - dec))  # TCURX shift
-        amount_minor = int((real * (Decimal(10) ** dec)).to_integral_value())
+        amount_minor = int((real * (Decimal(10) ** ISO_DECIMALS.get(currency, 2))).to_integral_value())
         items[doc_id] = (
             doc_id,
             legacy_map[r["LIFNR"]],

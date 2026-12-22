@@ -30,8 +30,11 @@ FAMILIES = [
         "checks": CHECK_ORDER,
         "tiers": [
             {"key": "easy", "note": "Euro and dollar vendors with a few duplicates."},
-            {"key": "medium", "note": "Adds Japanese yen, look-alike vendors and reused document numbers."},
-            {"key": "hard", "note": "Adds Kuwaiti dinar, Greek VAT, free-text countries and empty dates."},
+            {
+                "key": "medium",
+                "note": "Adds yen and forint, look-alike and renamed vendors, free-text countries and reused document numbers.",
+            },
+            {"key": "hard", "note": "Adds Kuwaiti dinar, Greek VAT and empty dates."},
         ],
     }
 ]
@@ -65,7 +68,7 @@ CHECKS = [
         "key": "partner_attributes",
         "label": "Partner fields clean",
         "short": "Attributes",
-        "detail": "Name, city, ISO country and VAT number are normalised.",
+        "detail": "Name and city come from the golden record; country and VAT number are normalised.",
         "passes_when": "Every partner's name, city, country and VAT number equal the answer key",
         "metrics": [],
     },
@@ -135,11 +138,25 @@ DEFECTS = [
         "naive_does": "Merges two different companies when matching on name",
     },
     {
+        "key": "renamed_vendors",
+        "label": "Renamed vendor, same VAT number",
+        "checks": ["dedup_exact"],
+        "looks_like": "Another name and city, but the VAT number of an existing vendor",
+        "naive_does": "Keeps two partners when matching on name and city",
+    },
+    {
         "key": "country_mess",
         "label": "Blank or free-text country",
         "checks": ["partner_attributes"],
         "looks_like": "Country held as a blank, a name, an ISO-3 code or lowercase",
         "naive_does": "Copies the wrong or empty country",
+    },
+    {
+        "key": "foreign_vat",
+        "label": "VAT number from another country",
+        "checks": ["partner_attributes"],
+        "looks_like": "A vendor registered for VAT abroad: the prefix is not its country",
+        "naive_does": "Takes the country from the VAT prefix",
     },
     {
         "key": "greek_vat",
@@ -150,10 +167,10 @@ DEFECTS = [
     },
     {
         "key": "tcurx_shift",
-        "label": "TCURX decimal shift (JPY, KWD)",
+        "label": "TCURX decimal shift (JPY, KWD, HUF)",
         "checks": ["open_items_exact", "control_totals"],
-        "looks_like": "Yen and dinar stored with two decimals; the real amount is WRBTR × 10^(2 − CURRDEC)",
-        "naive_does": "Yen amounts 100 times too small",
+        "looks_like": "Every amount stored with two decimals; the real one is WRBTR × 10^(2 − CURRDEC). For the forint, CURRDEC is not the ISO value",
+        "naive_does": "Yen and forint amounts 100 times too small",
     },
     {
         "key": "german_numbers",

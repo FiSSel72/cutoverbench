@@ -66,7 +66,7 @@ def test_injected_counts_match_what_is_visible_in_the_extract(tier, seed):
     assert inj["initial_dates"] == len(initial)
     tcurx = {r["CURRKEY"] for r in legacy["TCURX"]}
     assert inj["tcurx_shift"] == sum(r["WAERS"].strip().upper() in tcurx for r in legacy["BSIK"])
-    assert inj["fuzzy_duplicates"] == truth["report"]["vendors"]["merged"]
+    assert inj["fuzzy_duplicates"] + inj["renamed_vendors"] == truth["report"]["vendors"]["merged"]
     keys = {(r["GJAHR"], r["BELNR"]) for r in legacy["BSIK"]}
     reused = {
         k for k in keys if len({r["BUKRS"] for r in legacy["BSIK"] if (r["GJAHR"], r["BELNR"]) == k}) > 1
@@ -79,6 +79,14 @@ def test_injected_counts_match_what_is_visible_in_the_extract(tier, seed):
         by_name.setdefault(normalize_name(r["NAME1"]), set()).add(truth["lifnr_to_vendor"][r["LIFNR"]])
     assert inj["false_friends"] == sum(len(k) - 1 for k in by_name.values()) == TIERS[tier].false_friend_pairs
     assert inj["country_mess"] == sum(r["LAND1"] != partner[r["LIFNR"]]["country"] for r in legacy["LFA1"])
+    assert inj["renamed_vendors"] == sum(
+        normalize_name(r["NAME1"]) != normalize_name(partner[r["LIFNR"]]["name"]) for r in legacy["LFA1"]
+    )
+    prefix = {"GR": "EL"}
+    assert inj["foreign_vat"] == sum(
+        bool(p["tax_id"]) and p["tax_id"][:2] != prefix.get(p["country"], p["country"])
+        for p in truth["vendors"].values()
+    )
     assert inj["greek_vat"] == sum(
         r["STCD1"].replace(" ", "").upper().startswith("EL") for r in legacy["LFA1"]
     )
@@ -94,6 +102,8 @@ def test_injected_counts_match_what_is_visible_in_the_extract(tier, seed):
         "belnr_collisions",
         "orphans",
         "initial_dates",
+        "renamed_vendors",
+        "foreign_vat",
     }
 
 
@@ -106,22 +116,34 @@ def test_easy_tier_injects_none_of_the_harder_defects():
         "tcurx_shift",
         "belnr_collisions",
         "initial_dates",
+        "renamed_vendors",
+        "foreign_vat",
     ):
         assert truth["injected"][k] == 0
 
 
 # Written from the README's tier sentence and defect table, not printed from the generator:
 # every tier writes euro amounts in German format and has duplicates and orphans; medium adds
-# false friends, country mess, JPY (a TCURX shift) and BELNR collisions; hard adds KWD (also a
+# false friends, renamed vendors, foreign VAT numbers, country mess, JPY and HUF (TCURX shifts) and
+# BELNR collisions; hard adds KWD (also a
 # TCURX shift), Greek VAT and SAP initial dates.
 EASY = {"fuzzy_duplicates", "extract_duplicates", "orphans", "german_numbers"}
-MEDIUM = EASY | {"false_friends", "country_mess", "tcurx_shift", "belnr_collisions"}
+MEDIUM = EASY | {
+    "false_friends",
+    "renamed_vendors",
+    "foreign_vat",
+    "country_mess",
+    "tcurx_shift",
+    "belnr_collisions",
+}
 PROMISED = {"easy": EASY, "medium": MEDIUM, "hard": MEDIUM | {"greek_vat", "initial_dates"}}
 
 
 @pytest.mark.parametrize(
-    ("tier", "seed"), [("easy", 11), ("easy", 12), ("medium", 21), ("medium", 22), ("hard", 31), ("hard", 32)]
+    ("tier", "seed"),
+    [("easy", 11), ("easy", 12), ("medium", 21), ("medium", 22), ("hard", 31), ("hard", 32)]
+    + [(tier, seed) for tier in ("easy", "medium", "hard") for seed in range(7000, 7040)],
 )
-def test_every_release_task_injects_exactly_the_defects_its_tier_promises(tier, seed):
+def test_every_seed_injects_exactly_the_defects_its_tier_promises(tier, seed):
     _, truth = generate(tier, seed)
     assert {k for k, n in truth["injected"].items() if n > 0} == PROMISED[tier]

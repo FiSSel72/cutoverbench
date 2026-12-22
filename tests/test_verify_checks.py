@@ -6,7 +6,6 @@ instruction's rules; the expected failing checks come from what each check is de
 by running the verifier first.
 """
 
-import importlib.util
 import json
 import os
 import sqlite3
@@ -261,15 +260,45 @@ def test_failure_notes_never_print_answer_key_values(task_dir, tmp_path, truth):
     assert [s for s in secrets if s in log] == []
 
 
-# --- the shipped verifier and the oracle each re-implement the name and city rules
-_spec = importlib.util.spec_from_file_location("shipped_verify", ROOT / "src" / "cutoverbench" / "verify.py")
-shipped = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(shipped)
+# --- each table without its primary key and one row twice: only that table's checks fail
+REPEATS = {
+    "business_partner": ["partner_attributes"],
+    "bp_legacy_map": ["mapping_complete"],
+    "open_item": ["open_items_exact", "control_totals"],
+    "migration_exception": ["exceptions_exact"],
+}
+
+
+@pytest.mark.parametrize("table", REPEATS)
+def test_a_row_that_is_there_twice_fails_its_table(task_dir, tmp_path, table):
+    app = make_app(tmp_path, task_dir, "oracle")
+    sql(
+        app,
+        f"CREATE TABLE copy AS SELECT * FROM {table}",
+        f"INSERT INTO copy SELECT * FROM {table} WHERE rowid = (SELECT MIN(rowid) FROM {table})",
+        f"DROP TABLE {table}",
+        f"ALTER TABLE copy RENAME TO {table}",
+    )
+    reward, _ = verify(task_dir, app, tmp_path)
+    assert failed(reward) == REPEATS[table]
+
+
+def test_ids_of_mixed_types_fail_the_checks_instead_of_crashing_the_verifier(task_dir, tmp_path):
+    app = make_app(tmp_path, task_dir, "oracle")
+    sql(
+        app,
+        "INSERT INTO bp_legacy_map VALUES (NULL, 'x')",
+        "INSERT INTO bp_legacy_map VALUES (X'00', 'y')",
+        "INSERT INTO open_item SELECT X'00', bp_id, posting_date, 'ROW-1', 5, dc FROM open_item LIMIT 1",
+    )
+    reward, log = verify(task_dir, app, tmp_path)
+    assert failed(reward) == ["mapping_complete", "open_items_exact", "control_totals"]
+    assert "ROW-1" not in log  # a currency is text the script chose
 
 
 @pytest.mark.parametrize(
     "raw", ["Smith & Sons S.p.A.", "Nord-Ost,Logistik", "delta  freight  gmbh ", "  san   sebastián ", ""]
 )
-def test_verifier_and_oracle_normalise_like_the_instruction_rules(raw):
-    assert shipped.norm_name(raw) == oracle_migrate.norm_name(raw) == normalize_name(raw)
-    assert shipped.norm_city(raw) == oracle_migrate.norm_city(raw) == normalize_city(raw)
+def test_the_oracle_normalises_like_the_generator(raw):
+    assert oracle_migrate.norm_name(raw) == normalize_name(raw)
+    assert oracle_migrate.norm_city(raw) == normalize_city(raw)

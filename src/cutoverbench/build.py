@@ -215,8 +215,9 @@ CREATE TABLE migration_exception (
   an empty posting date is not loaded; record it with reason `INVALID_DATE`.
 - `bp_id` is the business partner of the item's vendor.
 - `amount_minor` is the amount as an integer in the currency's ISO 4217 minor
-  units (cents for EUR; JPY has 0 decimals, KWD has 3). `dc` is `D` for debit
-  and `C` for credit.
+  units: JPY has 0 decimals, KWD has 3, every other currency here has 2 (cents
+  for EUR). SAP's own decimals in `TCURX` can differ from these. `dc` is `D` for
+  debit and `C` for credit.
 
 ## Reconciliation report
 

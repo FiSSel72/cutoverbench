@@ -47,18 +47,6 @@ REQUIRED = {
 }
 
 
-def norm_name(s):
-    import re
-
-    s = (s or "").upper().replace("&", " AND ")
-    s = re.sub(r"[,\-]", " ", s.replace(".", ""))
-    return " ".join(s.split())
-
-
-def norm_city(s):
-    return " ".join((s or "").split()).upper()
-
-
 class Grader:
     def __init__(self):
         self.checks = {}
@@ -95,35 +83,42 @@ def grade_target(db_path, truth, g, prefix=""):
         if missing:
             return False
 
-        bps = {
-            r[0]: r for r in con.execute("SELECT bp_id, name, city, country, tax_id FROM business_partner")
-        }
-        bmap = dict(con.execute("SELECT legacy_vendor_id, bp_id FROM bp_legacy_map"))
-        items = {
-            r[0]: r
-            for r in con.execute(
-                "SELECT doc_id, bp_id, posting_date, currency, amount_minor, dc FROM open_item"
-            )
-        }
-        excs = dict(con.execute("SELECT legacy_doc_id, reason FROM migration_exception"))
+        bp_rows = con.execute("SELECT bp_id, name, city, country, tax_id FROM business_partner").fetchall()
+        map_rows = con.execute("SELECT legacy_vendor_id, bp_id FROM bp_legacy_map").fetchall()
+        item_rows = con.execute(
+            "SELECT doc_id, bp_id, posting_date, currency, amount_minor, dc FROM open_item"
+        ).fetchall()
+        exc_rows = con.execute("SELECT legacy_doc_id, reason FROM migration_exception").fetchall()
     except sqlite3.Error as e:
-        g.check(f"{p}schema", False, f"sqlite error: {e}")
+        # the message can quote names the script chose, so only its kind is logged
+        g.check(f"{p}schema", False, f"sqlite {type(e).__name__}")
         return False
     finally:
         con.close()
+
+    # The target may lack the primary keys the instruction asks for, so a row can be there twice.
+    # Keyed by id it would look correct: count the repeats and fail the table's check on them.
+    bps, bmap, items, excs = (
+        {r[0]: r for r in bp_rows},
+        dict(map_rows),
+        {r[0]: r for r in item_rows},
+        dict(exc_rows),
+    )
+    bp_repeats, map_repeats = len(bp_rows) - len(bps), len(map_rows) - len(bmap)
+    item_repeats, exc_repeats = len(item_rows) - len(items), len(exc_rows) - len(excs)
 
     l2v = truth["lifnr_to_vendor"]
     vendors = truth["vendors"]
 
     # --- mapping coverage and referential integrity
-    missing_ids = sorted(set(l2v) - set(bmap))
-    unknown_ids = sorted(set(bmap) - set(l2v))
-    dangling = sorted({b for b in bmap.values() if b not in bps})
+    missing_ids = set(l2v) - set(bmap)
+    unknown_ids = set(bmap) - set(l2v)
+    dangling = {b for b in bmap.values() if b not in bps}
     g.check(
         f"{p}mapping_complete",
-        not (missing_ids or unknown_ids or dangling),
+        not (missing_ids or unknown_ids or dangling or map_repeats),
         f"{len(missing_ids)} legacy vendors unmapped, {len(unknown_ids)} unknown ids, "
-        f"{len(dangling)} map rows point at missing partners",
+        f"{len(dangling)} map rows point at missing partners, {map_repeats} repeated rows",
     )
 
     # --- duplicate resolution: partition of legacy ids must equal the truth
@@ -165,9 +160,9 @@ def grade_target(db_path, truth, g, prefix=""):
             continue
         v = vendors[next(iter(s))]
         _, name, city, country, tax = bps[bp]
-        if norm_name(name) != norm_name(v["name"]):
+        if name != v["name"]:
             bad_attr.append((bp, "name"))
-        if norm_city(city) != norm_city(v["city"]):
+        if city != v["city"]:
             bad_attr.append((bp, "city"))
         if country != v["country"]:
             bad_attr.append((bp, "country"))
@@ -176,15 +171,15 @@ def grade_target(db_path, truth, g, prefix=""):
     extra_bps = [b for b in bps if b not in bp_to_vendors]
     g.check(
         f"{p}partner_attributes",
-        not bad_attr and not extra_bps,
+        not (bad_attr or extra_bps or bp_repeats),
         f"{len(bad_attr)} wrong attributes ({kinds(k for _, k in bad_attr)}), "
-        f"{len(extra_bps)} partners with no legacy record",
+        f"{len(extra_bps)} partners with no legacy record, {bp_repeats} repeated rows",
     )
 
     # --- open items: exact set, amounts, currency, sign, date, partner
     t_items = truth["items"]
-    missing_docs = sorted(set(t_items) - set(items))
-    extra_docs = sorted(set(items) - set(t_items))
+    missing_docs = set(t_items) - set(items)
+    extra_docs = set(items) - set(t_items)
     wrong = []
     for doc_id, t in t_items.items():
         r = items.get(doc_id)
@@ -208,22 +203,22 @@ def grade_target(db_path, truth, g, prefix=""):
     g.metrics[f"{p}item_accuracy"] = round(correct / max(len(t_items), 1), 4)
     g.check(
         f"{p}open_items_exact",
-        not (missing_docs or extra_docs or wrong),
-        f"{len(missing_docs)} missing, {len(extra_docs)} unexpected, "
+        not (missing_docs or extra_docs or wrong or item_repeats),
+        f"{len(missing_docs)} missing, {len(extra_docs)} unexpected, {item_repeats} loaded more than once, "
         f"{len(wrong)} wrong ({kinds(k for _, ks in wrong for k in ks)})",
     )
 
     # --- exceptions quarantined with the right reason, not loaded
     g.check(
         f"{p}exceptions_exact",
-        excs == truth["exceptions"],
+        excs == truth["exceptions"] and not exc_repeats,
         f"expected {len(truth['exceptions'])} exceptions, got {len(excs)}; "
-        f"{len(set(excs.items()) ^ set(truth['exceptions'].items()))} rows differ",
+        f"{len(set(excs.items()) ^ set(truth['exceptions'].items()))} rows differ, {exc_repeats} repeated",
     )
 
     # --- control totals per currency and debit/credit (the cutover gate)
     totals = {}
-    for r in items.values():
+    for r in item_rows:
         if isinstance(r[4], int) and r[5] in ("D", "C"):
             totals.setdefault(r[3], {"D": 0, "C": 0})[r[5]] += r[4]
     g.check(
@@ -231,15 +226,10 @@ def grade_target(db_path, truth, g, prefix=""):
         totals == truth["control_totals"],
         "totals differ in "
         + (
-            ", ".join(
-                sorted(
-                    c
-                    for c in set(totals) | set(truth["control_totals"])
-                    if totals.get(c) != truth["control_totals"].get(c)
-                )
-            )
-            or "no currency"
-        ),
+            ", ".join(sorted(c for c, t in truth["control_totals"].items() if totals.get(c) != t))
+            or "no expected currency"
+        )
+        + f", {len(set(totals) - set(truth['control_totals']))} unexpected currencies",
     )
     return True
 

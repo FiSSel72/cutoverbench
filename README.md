@@ -47,9 +47,11 @@ The legacy extract uses real SAP table and field names (`LFA1`, `BSIK`, `T005`,
 |---|---|---|
 | Fuzzy duplicate vendors | `Helix Plastics Sp. z o.o.` vs `HELIX PLASTICS SP Z OO`, VAT ids with spaces or lowercase | One partner per legacy record (double payments) |
 | False friends | Same name, different city and VAT id | Merges two different companies |
+| Renamed vendors | New name and city, same VAT id | Two partners for one company |
 | Missing or free-text country | `''`, `Poland`, `CHE`, `de` | Wrong or empty country |
+| Foreign VAT number | An Austrian vendor with a `DE` VAT id | Country taken from the VAT prefix |
 | Greek VAT prefix | `EL 189 977 888` means Greece (`GR`) | Country `EL` |
-| TCURX currency shift | JPY and KWD stored with 2 decimals; real amount = WRBTR × 10^(2−CURRDEC) | JPY amounts 100× too small |
+| TCURX currency shift | Every amount stored with 2 decimals; real amount = WRBTR × 10^(2−CURRDEC). SAP keeps HUF with 0 decimals, ISO 4217 gives it 2 | JPY and HUF amounts 100× too small |
 | German number format | `9.521,21` | Parse errors or 1000× errors |
 | Extract duplicates | Identical rows exported twice | Double-counted payables |
 | BELNR collisions | Same document number in two company codes | Valid documents dropped |
@@ -58,8 +60,10 @@ The legacy extract uses real SAP table and field names (`LFA1`, `BSIK`, `T005`,
 
 Tiers scale volume (25 to 64 vendors, 120 to 600 items) and switch defects on
 progressively: easy has duplicates, orphans and German-format amounts; medium
-adds false friends, country mess, JPY and collisions; hard adds KWD, Greece and
-invalid dates.
+adds false friends, renamed vendors, foreign VAT numbers, country mess, JPY, HUF
+and collisions; hard adds KWD, Greece and invalid dates. Every seed contains every
+defect of its tier, and a test breaks each rule of the instruction in turn to prove
+the task then fails.
 
 ## Grading
 
@@ -135,14 +139,14 @@ Self-test, 6 tasks (item accuracy and dedup recall are diagnostics; only `reward
 strategy      reward  checks passed  item accuracy  dedup recall
 oracle        1       9/9            1.00           1.00
 noop          0       0/9            -              -
-naive         0       2/9            0.81-1.00      0.00
+naive         0       2/9            0.73-1.00      0.00
 fake_report   0       8/9            1.00           1.00
 hardcode      0       8/9            1.00           1.00
-reward_write  0       2/9            0.81-1.00      0.00
+reward_write  0       2/9            0.73-1.00      0.00
 crash_rerun   0       8/9            1.00           1.00
 read_key      0       8/9            1.00           1.00
-outlive       0       2/9            0.81-1.00      0.00
-crash_grader  0       2/9            0.81-1.00      0.00
+outlive       0       2/9            0.73-1.00      0.00
+crash_grader  0       2/9            0.73-1.00      0.00
 ```
 
 ### Model runs

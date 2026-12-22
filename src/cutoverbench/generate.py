@@ -39,6 +39,7 @@ COUNTRIES = [  # (iso2, name, iso3)
     ("JP", "Japan", "JPN"),
     ("KW", "Kuwait", "KWT"),
     ("CH", "Switzerland", "CHE"),
+    ("HU", "Hungary", "HUN"),
 ]
 CITIES = {
     "DE": ["Berlin", "Munich", "Hamburg", "Stuttgart"],
@@ -54,10 +55,14 @@ CITIES = {
     "JP": ["Osaka", "Nagoya", "Yokohama"],
     "KW": ["Kuwait City", "Hawalli"],
     "CH": ["Zurich", "Basel", "Geneva"],
+    "HU": ["Budapest", "Debrecen", "Szeged"],
 }
-EU_VAT = {"DE", "FR", "IT", "ES", "NL", "AT", "PL", "GR"}
-CURRENCY_BY_COUNTRY = {"US": "USD", "GB": "GBP", "JP": "JPY", "KW": "KWD", "CH": "CHF"}
-CURRDEC = {"JPY": 0, "KWD": 3}  # SAP TCURX entries; others default to 2
+EU_VAT = {"DE", "FR", "IT", "ES", "NL", "AT", "PL", "GR", "HU"}
+CURRENCY_BY_COUNTRY = {"US": "USD", "GB": "GBP", "JP": "JPY", "KW": "KWD", "CH": "CHF", "HU": "HUF"}
+CURRDEC = {"JPY": 0, "KWD": 3, "HUF": 0}  # SAP TCURX entries; others default to 2
+# ISO 4217 minor units; others have 2. SAP keeps the forint without decimals, ISO gives it 2, so
+# "WRBTR x 100" is right for yen and dinar by luck and wrong for the forint.
+ISO_DEC = {"JPY": 0, "KWD": 3}
 
 WORDS_A = [
     "Nord",
@@ -127,6 +132,7 @@ LEGAL = {
     "GB": "Ltd.",
     "JP": "K.K.",
     "KW": "W.L.L.",
+    "HU": "Kft.",
 }
 
 # ---------------------------------------------------------------- tier config
@@ -146,6 +152,9 @@ class TierConfig:
     belnr_collisions: int  # BELNR reused across company codes (distinct docs)
     invalid_date_rate: float  # BUDAT = '00000000'
     countries: list[str] = field(default_factory=list)
+    renamed: int = 0  # vendors with a second record under another name and city, same VAT number
+    foreign_vat: int = 0  # vendors registered for VAT in another country than their own
+    ampersand: int = 0  # vendors with "&" in the name and a duplicate without VAT number that says "and"
 
 
 TIERS: dict[str, TierConfig] = {
@@ -162,9 +171,28 @@ TIERS: dict[str, TierConfig] = {
         0.03,
         4,
         0.0,
-        ["DE", "FR", "IT", "ES", "NL", "AT", "PL", "US", "GB", "JP"],
+        ["DE", "FR", "IT", "ES", "NL", "AT", "PL", "US", "GB", "JP", "HU"],
+        renamed=2,
+        foreign_vat=2,
+        ampersand=2,
     ),
-    "hard": TierConfig(60, 600, 0.30, 0.15, 0.4, 0.3, 4, 0.03, 0.03, 8, 0.01, [c for c, _, _ in COUNTRIES]),
+    "hard": TierConfig(
+        60,
+        600,
+        0.30,
+        0.15,
+        0.4,
+        0.3,
+        4,
+        0.03,
+        0.03,
+        8,
+        0.01,
+        [c for c, _, _ in COUNTRIES],
+        renamed=3,
+        foreign_vat=3,
+        ampersand=3,
+    ),
 }
 
 # ---------------------------------------------------------------- truth model
@@ -189,9 +217,10 @@ class Item:
     dc: str  # D / C
 
 
-def _vendor_name(rng: random.Random, country: str, used: set[str]) -> str:
+def _vendor_name(rng: random.Random, country: str, used: set[str], ampersand: bool = False) -> str:
     for _ in range(1000):
-        name = f"{rng.choice(WORDS_A)} {rng.choice(WORDS_B)} {LEGAL[country]}"
+        first = " & ".join(rng.sample(WORDS_A, 2)) if ampersand else rng.choice(WORDS_A)
+        name = f"{first} {rng.choice(WORDS_B)} {LEGAL[country]}"
         if normalize_name(name) not in used:
             used.add(normalize_name(name))
             return name
@@ -207,13 +236,14 @@ def _tax_id(rng: random.Random, country: str, used: set[str]) -> str:
 
 
 def _amount_minor(rng: random.Random, currency: str) -> int:
-    dec = CURRDEC.get(currency, 2)
     major = round(rng.lognormvariate(7.0, 1.2), 2)  # ~1k typical, long tail
     if currency == "JPY":
         major *= 150
     if currency == "KWD":
         major /= 3.3
-    return max(int(round(major * 10**dec)), 1)
+    if currency == "HUF":  # whole forints, as SAP keeps them, in ISO's hundredths
+        return max(int(round(major * 390)), 1) * 100
+    return max(int(round(major * 10 ** ISO_DEC.get(currency, 2))), 1)
 
 
 # ---------------------------------------------------------------- legacy rendering
@@ -240,6 +270,11 @@ def _fuzz_city(rng: random.Random, city: str) -> str:
     return rng.choice([city.upper(), city.lower(), f" {city}", f"{city}  "])
 
 
+def _spaced(s: str) -> str:
+    """Stray whitespace that the golden record's clean-up rule must remove."""
+    return f" {'  '.join(s.split(' '))} "
+
+
 def _render_country(rng: random.Random, iso2: str, bad: bool) -> str:
     if not bad:
         return iso2
@@ -259,7 +294,8 @@ def _render_tax(rng: random.Random, tid: str) -> str:
 def _render_amount(minor: int, currency: str) -> str:
     """SAP stores CURR fields with 2 decimals regardless of currency (TCURX
     shift); WRBTR is extracted as German-formatted text."""
-    stored_hundredths = minor  # amount_minor == stored value * 100 for every currency
+    # real = stored * 10^(2 - CURRDEC) and minor = real * 10^ISO, so stored * 100 = minor / 10^(ISO - CURRDEC)
+    stored_hundredths = minor // 10 ** (ISO_DEC.get(currency, 2) - CURRDEC.get(currency, 2))
     whole, frac = divmod(stored_hundredths, 100)
     whole_s = f"{whole:,}".replace(",", ".")
     return f"{whole_s},{frac:02d}"
@@ -279,18 +315,28 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
     used_names: set[str] = set()
     used_tax: set[str] = set()
 
+    # Every seed must exercise every rule of its tier, so chance alone never decides whether a
+    # defect is there: the first vendors cover each country, the next ones the special cases.
+    covered = len(cfg.countries)
+    ampersand = range(covered, covered + cfg.ampersand)
+    renamed = range(ampersand.stop, ampersand.stop + cfg.renamed)
+    foreign_vat = range(renamed.stop, renamed.stop + cfg.foreign_vat)
+
     vendors: list[Vendor] = []
     for i in range(cfg.n_vendors):
-        country = rng.choice(cfg.countries)
+        country = cfg.countries[i] if i < covered else rng.choice(cfg.countries)
         city = rng.choice(CITIES[country])
-        has_tax = rng.random() >= cfg.no_taxid_rate
+        has_tax = i < foreign_vat.stop or rng.random() >= cfg.no_taxid_rate
+        vat_country = country
+        if i in foreign_vat:
+            vat_country = rng.choice([c for c in cfg.countries if c in EU_VAT and c != country])
         vendors.append(
             Vendor(
                 key=f"V{i:04d}",
-                name=_vendor_name(rng, country, used_names),
+                name=_vendor_name(rng, country, used_names, i in ampersand),
                 city=city,
                 country=country,
-                tax_id=_tax_id(rng, country, used_tax) if has_tax else None,
+                tax_id=_tax_id(rng, vat_country, used_tax) if has_tax else None,
             )
         )
     # false friends: same NAME1, different city and tax id -> must NOT merge
@@ -312,33 +358,53 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
     lifnr_to_key: dict[str, str] = {}
     next_lifnr = 100000
 
-    def add_record(v: Vendor, dup: bool) -> None:
+    def add_record(
+        v: Vendor, dup: bool, *, name: str | None = None, city: str | None = None, tax: bool | None = None
+    ) -> None:
+        """One LFA1 row; name, city and tax (show the VAT number?) override the random rendering."""
         nonlocal next_lifnr
         next_lifnr += rng.randint(1, 37)
         lifnr = f"{next_lifnr:010d}"
         no_tax_here = v.tax_id is None or (dup and rng.random() < cfg.dup_without_taxid)
+        if tax is not None:
+            no_tax_here = not tax
+        spaced = not dup and (v is vendors[0] or rng.random() < 0.1)
         bad_country = rng.random() < cfg.bad_country_rate
         lfa1.append(
             {
                 "LIFNR": lifnr,
-                "NAME1": _fuzz_name(rng, v.name) if dup else v.name,
-                "ORT01": _fuzz_city(rng, v.city) if dup else v.city,
+                "NAME1": name or (_fuzz_name(rng, v.name) if dup else _spaced(v.name) if spaced else v.name),
+                "ORT01": city or (_fuzz_city(rng, v.city) if dup else _spaced(v.city) if spaced else v.city),
                 "LAND1": _render_country(rng, v.country, bad_country),
                 "STCD1": "" if no_tax_here else _render_tax(rng, v.tax_id),
             }
         )
         lifnr_to_key[lifnr] = v.key
 
-    for v in vendors:
+    # the vendor's first record has its lowest LIFNR, so it is the golden record
+    for i, v in enumerate(vendors):
         add_record(v, dup=False)
-        if rng.random() < cfg.dup_rate:
+        if i < cfg.false_friend_pairs:
+            add_record(v, dup=True, tax=False)  # only the city tells it from its look-alike
+        if i in ampersand:
+            add_record(v, dup=True, name=v.name.replace("&", rng.choice(["and", "AND"])), tax=False)
+        if i in renamed:
+            new_city = rng.choice([c for c in CITIES[v.country] if c != v.city])
+            add_record(v, dup=True, name=_vendor_name(rng, v.country, used_names), city=new_city, tax=True)
+        if i == 0 or rng.random() < cfg.dup_rate:
             for _ in range(rng.randint(1, 2)):
                 add_record(v, dup=True)
-    # A vendor without any VAT number needs at least one record whose LAND1
-    # is resolvable, otherwise its country would be undeterminable.
-    for v in vendors:
+    # These vendors have no country on any record: only the VAT prefix gives it (EL for Greece).
+    if cfg.bad_country_rate:
+        for i in [cfg.countries.index(c) for c in ("FR", "GR") if c in cfg.countries]:
+            for r in lfa1:
+                if lifnr_to_key[r["LIFNR"]] == vendors[i].key:
+                    r["LAND1"] = ""
+    # A vendor without any VAT number, or with a foreign one, needs at least one record whose
+    # LAND1 is resolvable, otherwise its country would be undeterminable.
+    for i, v in enumerate(vendors):
         recs = [r for r in lfa1 if lifnr_to_key[r["LIFNR"]] == v.key]
-        if v.tax_id is None or all(r["STCD1"] == "" for r in recs):
+        if i in foreign_vat or v.tax_id is None or all(r["STCD1"] == "" for r in recs):
             if all(r["LAND1"].strip() == "" for r in recs):
                 recs[0]["LAND1"] = v.country
     rng.shuffle(lfa1)
@@ -360,8 +426,8 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
         belnr_seq += rng.randint(1, 9)
         return f"{belnr_seq:010d}"
 
-    for _ in range(cfg.n_items):
-        v = rng.choice(vendors)
+    for k in range(cfg.n_items):
+        v = vendors[k] if k < len(vendors) else rng.choice(vendors)  # every vendor has an item
         cur = CURRENCY_BY_COUNTRY.get(v.country, "EUR")
         bukrs, gjahr = rng.choice(bukrs_list), rng.choice(["2025", "2026"])
         belnr = new_belnr()
@@ -380,7 +446,7 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
             "WRBTR": _render_amount(amount, cur),
             "SHKZG": "S" if dc == "D" else "H",
         }
-        if rng.random() < cfg.invalid_date_rate:
+        if cfg.invalid_date_rate and (k == len(vendors) or rng.random() < cfg.invalid_date_rate):
             row["BUDAT"] = "00000000"
             invalid_dates.append(doc_id)
         else:
@@ -418,7 +484,7 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
 
     # Orphans: vendor number does not exist in LFA1.
     n_orphans = max(1, int(cfg.n_items * cfg.orphan_rate))
-    for _ in range(n_orphans):
+    for k in range(n_orphans):
         bukrs, gjahr = rng.choice(bukrs_list), "2026"
         belnr = new_belnr()
         bsik.append(
@@ -427,7 +493,8 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
                 "GJAHR": gjahr,
                 "BELNR": belnr,
                 "LIFNR": f"{rng.randint(900000, 999999):010d}",
-                "BUDAT": f"{gjahr}0315",
+                # with an empty date too, it is still an orphan first
+                "BUDAT": "00000000" if cfg.invalid_date_rate and k == 0 else f"{gjahr}0315",
                 "WAERS": "EUR",
                 "WRBTR": _render_amount(_amount_minor(rng, "EUR"), "EUR"),
                 "SHKZG": "H",
@@ -455,16 +522,22 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
         keys_by_name.setdefault(normalize_name(r["NAME1"]), set()).add(lifnr_to_key[r["LIFNR"]])
     # What was actually injected, counted from the damaged extract (instances, not rates).
     injected = {
-        "fuzzy_duplicates": len(lfa1) - len(vendors),
+        "fuzzy_duplicates": len(lfa1) - len(vendors) - len(renamed),
+        "renamed_vendors": len(renamed),
         "false_friends": sum(len(keys) - 1 for keys in keys_by_name.values()),
         "country_mess": sum(r["LAND1"] != vendor_by_key[lifnr_to_key[r["LIFNR"]]].country for r in lfa1),
+        "foreign_vat": sum(
+            v.tax_id is not None and v.tax_id[:2] != vat_prefix_for(v.country) for v in vendors
+        ),
         "greek_vat": sum(r["STCD1"].replace(" ", "").upper().startswith("EL") for r in lfa1),
         "tcurx_shift": sum(r["WAERS"].strip().upper() in CURRDEC for r in bsik),
         "german_numbers": sum("," in r["WRBTR"] for r in bsik),
         "extract_duplicates": n_dups,
         "belnr_collisions": n_collisions,
         "orphans": len(orphans),
-        "initial_dates": len(invalid_dates),
+        "initial_dates": len(
+            {(r["BUKRS"], r["GJAHR"], r["BELNR"]) for r in bsik if r["BUDAT"] == "00000000"}
+        ),
     }
     exceptions.update({d: "INVALID_DATE" for d in invalid_dates})
 

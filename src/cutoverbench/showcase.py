@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from .build import graded_seeds
 from .catalog import footings
 from .generate import CURRDEC, generate
+from .rules import normalize_name
 
 
 class ShowcaseSeedError(ValueError):
@@ -70,10 +71,13 @@ def build_showcase(spec: ShowcaseSpec = SHOWCASE) -> dict:
     for r in legacy["BSIK"]:
         bsik.setdefault(_doc_id(r), r)
 
-    # lowest-LIFNR cluster with at least three legacy records
+    # one vendor spelled at least three ways (not a renamed one); the smallest example that shows it
+    def spellings(p: dict) -> set[str]:
+        return {normalize_name(lfa1[i]["NAME1"]) for i in p["legacy_ids"]}
+
     dup_key = min(
-        (k for k, p in partners.items() if len(p["legacy_ids"]) >= 3),
-        key=lambda k: partners[k]["legacy_ids"][0],
+        (k for k, p in partners.items() if len(p["legacy_ids"]) >= 3 and len(spellings(p)) == 1),
+        key=lambda k: (len(partners[k]["legacy_ids"]), len(partners[k]["name"]), k),
     )
     dup = partners[dup_key]
 
@@ -82,10 +86,17 @@ def build_showcase(spec: ShowcaseSpec = SHOWCASE) -> dict:
         by_name.setdefault(partners[k]["name"], []).append(k)
     friends = next(ks for _, ks in sorted(by_name.items()) if len(ks) > 1)
 
-    bad = [r for lifnr, r in sorted(lfa1.items()) if r["LAND1"] != partners[key_of[lifnr]]["country"]][:4]
+    # one record of each kind of wrong country; the blank one is a vendor its VAT prefix identifies
+    kinds: dict[str, dict] = {}
+    for lifnr, r in sorted(lfa1.items()):
+        p, raw = partners[key_of[lifnr]], r["LAND1"].strip()
+        if r["LAND1"] == p["country"] or (not raw and r["STCD1"].strip()[:2].upper() != p["country"]):
+            continue
+        kinds.setdefault({0: "blank", 2: "key", 3: "iso3"}.get(len(raw), "name"), r)
+    bad = [kinds[k] for k in ("blank", "key", "iso3", "name") if k in kinds]
 
     items = [{"doc_id": d, **it} for d, it in sorted(truth["items"].items())]
-    jpy = next(it for it in items if it["currency"] in CURRDEC)
+    jpy = next(it for it in items if it["currency"] == "JPY")
     eur = next(it for it in items if it["currency"] == "EUR" and "." in bsik[it["doc_id"]]["WRBTR"])
     orphan_id, reason = min((d, r) for d, r in truth["exceptions"].items() if r == "ORPHAN_VENDOR")
 
