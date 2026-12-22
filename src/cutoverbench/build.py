@@ -392,7 +392,7 @@ def build_task(
 
 def build_all(out: Path, verifier_network: str = "no-network", agent_network: str = "open") -> list[Path]:
     """verifier_network="public" is only for engines that cannot enforce
-    no-network (e.g. Docker Desktop, whose VM kernel lacks nftables fib inet).
+    no-network (e.g. Docker Desktop on a WSL kernel before 6.6, without nftables fib).
     Published tasks use "no-network" so the rerun of the agent's script cannot
     exfiltrate the hidden extract."""
     return [

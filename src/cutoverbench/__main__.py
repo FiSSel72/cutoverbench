@@ -15,7 +15,7 @@ def main() -> None:
         "--verifier-network",
         choices=["no-network", "public"],
         default="no-network",
-        help="use 'public' only on engines that cannot enforce no-network (Docker Desktop)",
+        help="use 'public' only on engines that cannot enforce no-network (see egress_check.py)",
     )
     b.add_argument("--heldout", help="held-out seed file (outside the repository); builds the held-out split")
     b.add_argument(
@@ -32,6 +32,9 @@ def main() -> None:
     p.add_argument("--job", required=True)
     p.add_argument("--jobs", default="jobs")
     p.add_argument("-k", type=int, default=3, help="trials per task")
+    p.add_argument(
+        "--probe-url", help="the model server as this machine sees it, if base_url is container-only"
+    )
     e = sub.add_parser("export", help="export Harbor results to JSON for the dashboard")
     e.add_argument("--jobs", default="jobs")
     e.add_argument("--tasks", default="tasks")
@@ -52,7 +55,7 @@ def main() -> None:
         data = new_heldout(Path(a.file), a.per_tier)
         print(f"wrote {len(data['tasks'])} held-out seeds to {a.file}; back it up privately, never commit it")
     elif a.cmd == "plan":
-        print(plan(Path(a.manifest), Path(a.tasks), a.job, Path(a.jobs), a.k))
+        print(plan(Path(a.manifest), Path(a.tasks), a.job, Path(a.jobs), a.k, probe_url=a.probe_url))
     elif a.cmd == "export":
         data = export(
             Path(a.jobs),

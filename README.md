@@ -123,11 +123,11 @@ harbor run -p tasks -a cutoverbench.agents:NaiveMigrationAgent -e docker   # scr
 ```
 
 **Docker Desktop note.** The verifier runs the agent's `migrate.py` with
-`network_mode = "no-network"`, so a rerun cannot send the hidden extract
-anywhere. Harbor enforces that with nftables, and Docker Desktop's VM kernel
-lacks `CONFIG_NFT_FIB_INET`, so Harbor rejects such tasks there. For local runs
-on Docker Desktop, build with `--verifier-network public`. Published tasks keep
-`no-network`, which Linux Docker and cloud sandboxes enforce.
+network access denied, so the hidden extract can't leave. Harbor enforces that
+with nftables, which needs a recent kernel: on Windows, WSL 3.0.5 works and
+2.4.11 did not (`wsl --update`). `python scripts/egress_check.py` tells you. On an
+older kernel, build with `--verifier-network public` for local runs only;
+published tasks keep `no-network`.
 
 ```bash
 cutoverbench build --out tasks --verifier-network public

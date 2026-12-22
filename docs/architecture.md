@@ -500,7 +500,7 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 
 **Decided by the user (2026-12-17), taking the review's recommendations:**
 
-6. **Publishable trials run on a Linux Docker engine** whose kernel passes Harbor's egress probe. First try the free option, Docker Engine inside the workstation's WSL2 Ubuntu (not Docker Desktop); if the probe fails there, a rented Linux GPU machine, rented only with the user's approval and a stated budget.
+6. **Publishable trials run on a Linux Docker engine** whose kernel passes Harbor's egress probe. First try the free option, Docker Engine inside the workstation's WSL2 Ubuntu (not Docker Desktop); if the probe fails there, a rented Linux GPU machine, rented only with the user's approval and a stated budget. *Resolved 2026-12-22: with WSL 3.0.5 (kernel 6.18), Docker Desktop itself passes `scripts/egress_check.py` (ADR-0015); no separate engine or rented machine is needed.*
 7. **The held-out seed file lives outside both repositories** (never in `_workspace/`), with a private backup the user keeps; one set of seeds per publication, revealed when the set is retired.
 8. **Public tasks stay** in `results.json` with calibration runs only. The leaderboard ranks compared agents over held-out tasks only.
 9. **No GPU cost per run.** Self-hosted runs show "self-hosted, not priced" with tokens and agent time.

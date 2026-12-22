@@ -18,6 +18,7 @@ the agent's own ``[agent] kwargs`` set it.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import re
 import tomllib
@@ -129,6 +130,17 @@ def load_manifest(path: Path) -> dict:
     _need(
         not (m.get("egress") or {}).get("setup_hosts"), path, "[egress] setup_hosts must be empty (pre-bake)"
     )
+    network = m["egress"].get("docker_network")
+    _need(
+        network is None or (isinstance(network, str) and bool(re.match(r"^[a-z0-9][a-z0-9_.-]*$", network))),
+        path,
+        "[egress] docker_network must be the name of a Docker network",
+    )
+    _need(
+        m["agent"].get("kwargs", {}).get("version", agent["version"]) == agent["version"],
+        path,
+        "[agent] kwargs must not ask for another version",
+    )
     m["sha256"] = hashlib.sha256(raw).hexdigest()
     return m
 
@@ -162,9 +174,10 @@ def _get(url: str, opener) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def probe(m: dict, opener=urllib.request.urlopen) -> dict:
-    """Ask a vLLM server what it serves; refuse if it is not what the manifest says."""
-    base = m["model"]["base_url"].rstrip("/")
+def probe(m: dict, opener=urllib.request.urlopen, url: str | None = None) -> dict:
+    """Ask a vLLM server what it serves; refuse if it is not what the manifest says.
+    ``url`` is the server as this machine sees it, when only containers can use base_url."""
+    base = (url or m["model"]["base_url"]).rstrip("/")
     root = base[: -len("/v1")] if base.endswith("/v1") else base
     version = _get(f"{root}/version", opener).get("version")
     models = {x["id"]: x for x in _get(f"{base}/models", opener).get("data", [])}
@@ -183,16 +196,57 @@ def probe(m: dict, opener=urllib.request.urlopen) -> dict:
     return {"engine_version": version, "served_name": served, "max_model_len": s["max_model_len"]}
 
 
-def plan(manifest: Path, tasks: Path, job: str, jobs: Path, k: int = 3, opener=urllib.request.urlopen) -> str:
+# Harbor's proxy joins the network that holds only the model server. The agent shares the
+# proxy's network, so it reaches the model without any port of the host being allowed.
+MODEL_NETWORK = """\
+services:
+  harbor-docker-egress-control-sidecar:
+    networks: [default, model]
+    volumes:
+      - type: bind
+        source: {config}
+        target: /opt/egress-sidecar/gost.yaml
+        read_only: true
+networks:
+  model:
+    external: true
+    name: {name}
+"""
+
+
+def proxy_config() -> str:
+    """Harbor's own proxy settings with a longer read timeout. By default the proxy drops a
+    plain-HTTP request that has no reply after 15 s; the client then retries, so a model's
+    long answers are lost and only its short ones count (ADR-0015)."""
+    spec = importlib.util.find_spec("harbor")
+    if spec is None or not spec.origin:
+        raise ManifestError("[egress] docker_network needs harbor installed here")
+    sidecar = Path(spec.origin).parent / "environments/docker/harbor-docker-egress-control-sidecar"
+    text = (sidecar / "gost.yaml").read_text(encoding="utf-8")
+    line = "        sniffing: true\n"
+    if text.count(line) != 1 or "readTimeout" in text:
+        raise ManifestError("Harbor's proxy settings changed; review proxy_config() against the new version")
+    return text.replace(line, "        readTimeout: 3600s\n" + line)
+
+
+def plan(
+    manifest: Path,
+    tasks: Path,
+    job: str,
+    jobs: Path,
+    k: int = 3,
+    opener=urllib.request.urlopen,
+    probe_url: str | None = None,
+) -> str:
     m = load_manifest(manifest)
-    probed = probe(m, opener) if m["model"]["access"] == "self-hosted" else None
+    probed = probe(m, opener, probe_url) if m["model"]["access"] == "self-hosted" else None
     agent = {
         "name": m["agent"]["name"],
         "model_name": harbor_model_name(m),
         "model_api_key_name": m["model"]["api_key_env"],
         "model_api_format": m["model"]["api_format"],
         "extra_allowed_hosts": m["egress"]["agent_hosts"],
-        "kwargs": m["agent"].get("kwargs", {}),
+        "kwargs": {**m["agent"].get("kwargs", {}), "version": m["agent"]["version"]},
     }
     if "base_url" in m["model"]:
         agent["base_url"] = m["model"]["base_url"]
@@ -212,6 +266,13 @@ def plan(manifest: Path, tasks: Path, job: str, jobs: Path, k: int = 3, opener=u
         "agent_hosts": m["egress"]["agent_hosts"],
     }
     jobs.mkdir(parents=True, exist_ok=True)
+    if network := m["egress"].get("docker_network"):
+        overlay = jobs / f"{job}.compose.yaml"
+        proxy = jobs / f"{job}.gost.yaml"
+        proxy.write_text(proxy_config(), encoding="utf-8", newline="\n")
+        text = MODEL_NETWORK.format(name=network, config=json.dumps(proxy.resolve().as_posix()))
+        overlay.write_text(text, encoding="utf-8", newline="\n")
+        config["environment"]["extra_docker_compose"] = [str(overlay)]
     cfg = jobs / f"{job}.harbor.json"
     cfg.write_text(json.dumps(config, indent=1) + "\n", encoding="utf-8")
     (jobs / f"{job}.cutoverbench.json").write_text(json.dumps(snapshot, indent=1) + "\n", encoding="utf-8")

@@ -100,6 +100,28 @@ class FakeServer:
 # --- manifests -----------------------------------------------------------------
 
 
+def test_plan_joins_the_model_network_pins_the_agent_and_probes_the_local_address(tmp_path):
+    pytest.importorskip("harbor")
+    text = SELF_HOSTED + 'docker_network = "cb-model"\n'
+    asked = []
+
+    def server(request, timeout):
+        asked.append(request.full_url)
+        return FakeServer()(request, timeout)
+
+    jobs = tmp_path / "jobs"
+    plan(_manifest(tmp_path, text), tmp_path, "j", jobs, opener=server, probe_url="http://127.0.0.1:8000/v1")
+    assert asked and all(u.startswith("http://127.0.0.1:8000/") for u in asked)
+    cfg = json.loads((jobs / "j.harbor.json").read_text(encoding="utf-8"))
+    assert cfg["agents"][0]["base_url"] == "http://172.30.0.10:8000/v1"
+    assert cfg["agents"][0]["kwargs"]["version"] == "2.4.6"
+    [overlay] = cfg["environment"]["extra_docker_compose"]
+    assert "name: cb-model" in Path(overlay).read_text(encoding="utf-8")
+    # without this Harbor's proxy cuts off every answer that takes longer than 15 s
+    proxy = (jobs / "j.gost.yaml").read_text(encoding="utf-8")
+    assert "readTimeout: 3600s" in proxy and "bypass: allowlist" in proxy
+
+
 def test_a_complete_self_hosted_manifest_loads(tmp_path):
     m = load_manifest(_manifest(tmp_path))
     assert m["key"] == KEY and len(m["sha256"]) == 64
@@ -114,6 +136,11 @@ def test_a_complete_self_hosted_manifest_loads(tmp_path):
         (lambda t: t.replace("[sampling]\ntemperature = 0.6\n", "[sampling]\n"), "temperature"),
         (lambda t: t.replace('revision = "' + "4" * 40, 'revision = "4da05a8e'), "40-character"),
         (lambda t: t.replace("@sha256:" + "a" * 64, ":latest"), "digest"),
+        (lambda t: t + 'docker_network = "x: {}"\n', "docker_network"),
+        (
+            lambda t: t.replace('version = "2.4.6"', 'version = "2.4.6"\nkwargs = { version = "9" }'),
+            "another version",
+        ),
         (lambda t: t.replace('quantization = "awq-4bit"\n', ""), "quantization"),
         (
             lambda t: t.replace('api_key_env = "VLLM_API_KEY"', 'api_key_env = "sk-live-123"'),
