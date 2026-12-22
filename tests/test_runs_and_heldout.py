@@ -122,6 +122,21 @@ def test_plan_joins_the_model_network_pins_the_agent_and_probes_the_local_addres
     assert "readTimeout: 3600s" in proxy and "bypass: allowlist" in proxy
 
 
+@pytest.mark.parametrize(("n_ctx", "ok"), [(32768, True), (4096, False)])
+def test_plan_checks_a_llama_cpp_server_too(tmp_path, n_ctx, ok):
+    text = SELF_HOSTED.replace('engine = "vllm"', 'engine = "llama.cpp"').replace('"0.35.0"', '"b1-abc"')
+    server = FakeServer()
+    server.replies = {
+        "/props": {"build_info": "b1-abc"},
+        "/v1/models": {"data": [{"id": "qwen3-8b-awq", "meta": {"n_ctx": n_ctx}}]},
+    }
+    if ok:
+        plan(_manifest(tmp_path, text), tmp_path, "j", tmp_path / "jobs", opener=server)
+    else:
+        with pytest.raises(ManifestError, match="max_model_len 4096"):
+            plan(_manifest(tmp_path, text), tmp_path, "j", tmp_path / "jobs", opener=server)
+
+
 def test_a_complete_self_hosted_manifest_loads(tmp_path):
     m = load_manifest(_manifest(tmp_path))
     assert m["key"] == KEY and len(m["sha256"]) == 64

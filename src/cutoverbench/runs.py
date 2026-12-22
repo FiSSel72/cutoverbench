@@ -175,22 +175,25 @@ def _get(url: str, opener) -> dict:
 
 
 def probe(m: dict, opener=urllib.request.urlopen, url: str | None = None) -> dict:
-    """Ask a vLLM server what it serves; refuse if it is not what the manifest says.
+    """Ask a vLLM or llama.cpp server what it serves; refuse if it is not what the manifest says.
     ``url`` is the server as this machine sees it, when only containers can use base_url."""
     base = (url or m["model"]["base_url"]).rstrip("/")
     root = base[: -len("/v1")] if base.endswith("/v1") else base
-    version = _get(f"{root}/version", opener).get("version")
-    models = {x["id"]: x for x in _get(f"{base}/models", opener).get("data", [])}
     s, served = m["serving"], m["model"]["served_name"]
+    models = {x["id"]: x for x in _get(f"{base}/models", opener).get("data", [])}
+    if s["engine"] == "llama.cpp":
+        version = _get(f"{root}/props", opener).get("build_info")
+        context = {k: (x.get("meta") or {}).get("n_ctx") for k, x in models.items()}
+    else:
+        version = _get(f"{root}/version", opener).get("version")
+        context = {k: x.get("max_model_len") for k, x in models.items()}
     problems = []
     if version != s["engine_version"]:
         problems.append(f"engine version {version!r}, manifest says {s['engine_version']!r}")
     if served not in models:
         problems.append(f"served models {sorted(models)}, manifest says {served!r}")
-    elif models[served].get("max_model_len") != s["max_model_len"]:
-        problems.append(
-            f"max_model_len {models[served].get('max_model_len')}, manifest says {s['max_model_len']}"
-        )
+    elif context[served] != s["max_model_len"]:
+        problems.append(f"max_model_len {context[served]}, manifest says {s['max_model_len']}")
     if problems:
         raise ManifestError(f"{m['key']}: the server differs from the manifest: " + "; ".join(problems))
     return {"engine_version": version, "served_name": served, "max_model_len": s["max_model_len"]}
