@@ -23,3 +23,11 @@ Random seeds could also lack a defect their tier promises (Greek VAT was missing
 
 - Every task's data and digest changed; earlier runs cannot be exported next to new ones. Calibration was rerun.
 - The easy tier does not exercise the matching and currency rules, by design. Skipping them there still passes.
+
+## Update, 2026-12-23
+
+The first version tested rules, not every clause of a rule. A sweep with one slip per clause found scripts that still passed: always when the VAT number was read from the golden record only, when matches were not followed transitively, when a comma was kept or when the last record's country won; on some seeds when ISO-3 codes, country names or lowercase keys were not understood, when dots or hyphens were kept, or when spaces inside a city survived.
+
+- Medium and hard now give fixed vendors these cases (`edge_cases` in `TierConfig`): a golden record without its VAT number; one vendor spelled in each way the normalisation allows, on records without a VAT number; a vendor that moved abroad under a new name, linked by a record that matches only the last of its three; three foreign VAT numbers whose country is an ISO-3 code, a name, or a lowercase key on a later record; and one amount above a million.
+- Those vendors get no random extra duplicates, which could match every record and hide the case.
+- The easy tier's data is unchanged. Medium and hard digests changed and calibration was rerun.

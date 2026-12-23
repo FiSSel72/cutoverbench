@@ -27,6 +27,21 @@ ORPHAN = '        if r["LIFNR"] not in legacy_map:\n            exceptions[doc_i
 NO_DATE = '        if r["BUDAT"] == "00000000":\n            exceptions[doc_id] = "INVALID_DATE"\n            continue\n'
 TO_REAL = "real = stored * (Decimal(10) ** (2 - dec))"
 TO_MINOR = "real * (Decimal(10) ** ISO_DECIMALS.get(currency, 2))"
+FIND_COUNTRY = "        for r in recs:\n            country = country_lookup"
+COUNTRY_KEYS = 'for k in (r["LAND1"], r["INTCA3"], r["LANDX"]):'
+NORM_CITY = 'return " ".join(s.split()).upper()'
+CLUSTERS = '        groups.setdefault(uf.find(r["LIFNR"]), []).append(r)\n'
+# One pass over the records instead of the union-find: join the first vendor with a matching record.
+ONE_PASS = """
+        def same(a, b):
+            x, y = norm_tax(a["STCD1"]), norm_tax(b["STCD1"])
+            if x and y:
+                return x == y
+            return (norm_name(a["NAME1"]), norm_city(a["ORT01"])) == (norm_name(b["NAME1"]), norm_city(b["ORT01"]))
+
+        key = next((k for k, g in groups.items() if any(same(q, r) for q in g)), r["LIFNR"])
+        groups.setdefault(key, []).append(r)
+"""
 SKIP_REPEAT = "            duplicates_dropped += 1\n            continue"
 
 ALL, MESSY, HARD = ("easy", "medium", "hard"), ("medium", "hard"), ("hard",)
@@ -37,6 +52,20 @@ BROKEN = {
     # an unmatched record can lack any country: leave it empty instead of failing on NOT NULL
     "duplicates are not matched on name and city": (MESSY, [(NAME_MATCH, "if False:"), ("country, tax_id))", 'country or "", tax_id))')]),
     "the city is ignored when matching": (MESSY, [(', norm_city(r["ORT01"])), []', ', ""), []')]),
+    "matches are not transitive": (MESSY, [(CLUSTERS, ONE_PASS.replace("any(same(q, r) for q in g)", "same(g[0], r)"))]),
+    "matches depend on the reading order": (MESSY, [(CLUSTERS, ONE_PASS)]),
+    "a comma in the name is kept": (MESSY, [(r'r"[,\-]"', r'r"[\-]"')]),
+    "a hyphen in the name is kept": (MESSY, [(r'r"[,\-]"', r'r"[,]"')]),
+    "dots in the name are kept": (MESSY, [('s.replace(".", "")', "s")]),
+    "spaces inside the city are kept when matching": (MESSY, [(NORM_CITY, "return s.strip().upper()")]),
+    "the city is only trimmed": (MESSY, [('clean_text(golden["ORT01"])', 'golden["ORT01"].strip()')]),
+    "the VAT number comes from the golden record only": (MESSY, [("taxes[0] if taxes else None", 'norm_tax(golden["STCD1"]) or None')]),
+    "the country comes from the golden record only": (MESSY, [(FIND_COUNTRY, FIND_COUNTRY.replace("recs:", "recs[:1]:"))]),
+    "the country comes from the last record": (MESSY, [(FIND_COUNTRY, FIND_COUNTRY.replace("recs:", "recs[::-1]:"))]),
+    "ISO-3 country codes are not looked up": (MESSY, [(COUNTRY_KEYS, COUNTRY_KEYS.replace('r["INTCA3"], ', ""))]),
+    "country names are not looked up": (MESSY, [(COUNTRY_KEYS, COUNTRY_KEYS.replace(', r["LANDX"]', ""))]),
+    "country keys are case-sensitive": (MESSY, [('country_lookup.get(r["LAND1"].strip().upper())', 'country_lookup.get(r["LAND1"].strip())')]),
+    "millions are cut off at the second thousands separator": (MESSY, [('r["WRBTR"].replace(".", "")', '"".join(r["WRBTR"].split(".")[-2:])')]),
     "'&' is not read as AND": (MESSY, [('.replace("&", " AND ")', "")]),
     "the golden record is the highest LIFNR": (MESSY, [("golden = recs[0]", "golden = recs[-1]")]),
     "the name is not cleaned": (ALL, [('clean_text(golden["NAME1"])', 'golden["NAME1"]')]),

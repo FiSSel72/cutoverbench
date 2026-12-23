@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-22T10:54:27+00:00",
+ "generated_at": "2026-12-23T15:41:47+00:00",
  "benchmark": {
   "name": "cutoverbench",
   "version": "0.1.0"
@@ -493,14 +493,14 @@
       {
        "key": "loaded",
        "label": "Loaded as open items",
-       "value": 597,
+       "value": 596,
        "sign": 1,
        "source": "answer_key"
       },
       {
        "key": "exceptions",
        "label": "Sent to exceptions: orphans, invalid dates",
-       "value": 29,
+       "value": 30,
        "sign": 1,
        "source": "answer_key"
       },
@@ -525,14 +525,14 @@
       {
        "key": "legacy_records",
        "label": "Legacy vendor records",
-       "value": 102,
+       "value": 110,
        "sign": 1,
        "source": "extract"
       },
       {
        "key": "merged",
        "label": "Merged into another partner",
-       "value": 38,
+       "value": 46,
        "sign": -1,
        "source": "answer_key"
       }
@@ -616,14 +616,14 @@
       {
        "key": "legacy_records",
        "label": "Legacy vendor records",
-       "value": 109,
+       "value": 104,
        "sign": 1,
        "source": "extract"
       },
       {
        "key": "merged",
        "label": "Merged into another partner",
-       "value": 45,
+       "value": 40,
        "sign": -1,
        "source": "answer_key"
       }
@@ -703,14 +703,14 @@
       {
        "key": "legacy_records",
        "label": "Legacy vendor records",
-       "value": 61,
+       "value": 70,
        "sign": 1,
        "source": "extract"
       },
       {
        "key": "merged",
        "label": "Merged into another partner",
-       "value": 19,
+       "value": 28,
        "sign": -1,
        "source": "answer_key"
       }
@@ -790,14 +790,14 @@
       {
        "key": "legacy_records",
        "label": "Legacy vendor records",
-       "value": 67,
+       "value": 71,
        "sign": 1,
        "source": "extract"
       },
       {
        "key": "merged",
        "label": "Merged into another partner",
-       "value": 25,
+       "value": 29,
        "sign": -1,
        "source": "answer_key"
       }
@@ -813,8 +813,8 @@
  ],
  "runs": [
   {
-   "id": "56d5e536-2949-43d3-bb6a-db841e4957bb",
-   "trial": "ap-vendor-cutover-easy-11__Jr2dQTo",
+   "id": "c3e6dd9d-2295-4314-addb-2177765e3d41",
+   "trial": "ap-vendor-cutover-easy-11__YsFkwpa",
    "job": "naive-all",
    "task": "ap-vendor-cutover-easy-11",
    "agent_key": "naive-baseline",
@@ -837,972 +837,6 @@
     "checks_passed": 0.2222,
     "dedup_pair_precision": 1.0,
     "dedup_pair_recall": 0.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 40.8,
-   "agent_sec": 0.79,
-   "started_at": "2026-12-22T10:49:22.828592Z",
-   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "80bb79ce-baff-43e3-9558-6979c80c85ad",
-   "trial": "ap-vendor-cutover-easy-11__MsF3Gtt",
-   "job": "nop-all",
-   "task": "ap-vendor-cutover-easy-11",
-   "agent_key": "nop",
-   "agent": "nop",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 0,
-    "mapping_complete": 0,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.0,
-    "dedup_pair_precision": null,
-    "dedup_pair_recall": null,
-    "item_accuracy": null,
-    "hidden.item_accuracy": null
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 37.33,
-   "agent_sec": 0.0,
-   "started_at": "2026-12-22T10:49:22.827975Z",
-   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "4d705674-d62b-4c38-ae1d-f153024348d1",
-   "trial": "ap-vendor-cutover-easy-11__QnBHJXZ",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-11",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 39.39,
-   "agent_sec": 1.64,
-   "started_at": "2026-12-22T10:49:22.888040Z",
-   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "965f4114-b39e-45f8-bf15-a916fff2bc1d",
-   "trial": "ap-vendor-cutover-easy-11__HYzms8i",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-11",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 29.9,
-   "agent_sec": 1.77,
-   "started_at": "2026-12-22T10:50:31.537096Z",
-   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "3188cd40-07fa-4bb3-b006-1dfae7bddcc8",
-   "trial": "ap-vendor-cutover-easy-11__Cktsmnd",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-11",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 25.64,
-   "agent_sec": 1.66,
-   "started_at": "2026-12-22T10:51:27.478140Z",
-   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "31c2f1e3-0299-40e3-ac2f-ab25eb929470",
-   "trial": "ap-vendor-cutover-easy-12__KkT6uZp",
-   "job": "naive-all",
-   "task": "ap-vendor-cutover-easy-12",
-   "agent_key": "naive-baseline",
-   "agent": "naive-baseline",
-   "agent_version": "0.1.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.2222,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 0.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 41.98,
-   "agent_sec": 0.82,
-   "started_at": "2026-12-22T10:49:22.958112Z",
-   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "56fc0664-dee4-46ce-8711-0f2bb5afa512",
-   "trial": "ap-vendor-cutover-easy-12__fQxCUCH",
-   "job": "nop-all",
-   "task": "ap-vendor-cutover-easy-12",
-   "agent_key": "nop",
-   "agent": "nop",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 0,
-    "mapping_complete": 0,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.0,
-    "dedup_pair_precision": null,
-    "dedup_pair_recall": null,
-    "item_accuracy": null,
-    "hidden.item_accuracy": null
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 36.57,
-   "agent_sec": 0.0,
-   "started_at": "2026-12-22T10:49:22.957222Z",
-   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "9913064f-40b6-4418-a6a6-016a1be12977",
-   "trial": "ap-vendor-cutover-easy-12__AbUNtMd",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-12",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 39.88,
-   "agent_sec": 1.72,
-   "started_at": "2026-12-22T10:49:23.045539Z",
-   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "222b2c71-fed6-41bc-b5c2-c01bbe5559bf",
-   "trial": "ap-vendor-cutover-easy-12__3vf8fcd",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-12",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 28.69,
-   "agent_sec": 1.74,
-   "started_at": "2026-12-22T10:50:35.338799Z",
-   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "0be56500-18b9-4e68-b97d-5c5cc2839835",
-   "trial": "ap-vendor-cutover-easy-12__xg8Bbpc",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-easy-12",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 25.23,
-   "agent_sec": 1.62,
-   "started_at": "2026-12-22T10:51:29.107898Z",
-   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "515d5915-2807-40d8-a444-b18697b8a15d",
-   "trial": "ap-vendor-cutover-hard-31__3JMUMCG",
-   "job": "naive-all",
-   "task": "ap-vendor-cutover-hard-31",
-   "agent_key": "naive-baseline",
-   "agent": "naive-baseline",
-   "agent_version": "0.1.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.2222,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 0.0,
-    "item_accuracy": 0.7789,
-    "hidden.item_accuracy": 0.7896
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 29.08,
-   "agent_sec": 0.8,
-   "started_at": "2026-12-22T10:50:03.647442Z",
-   "task_checksum": "9b7a1b48d4281c1636373c0f5b1288854178ec68117f4e7636c28344b13a87c4",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "101d432e-3454-451c-b898-88c9d3da58a6",
-   "trial": "ap-vendor-cutover-hard-31__53ghRRd",
-   "job": "nop-all",
-   "task": "ap-vendor-cutover-hard-31",
-   "agent_key": "nop",
-   "agent": "nop",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 0,
-    "mapping_complete": 0,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.0,
-    "dedup_pair_precision": null,
-    "dedup_pair_recall": null,
-    "item_accuracy": null,
-    "hidden.item_accuracy": null
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 29.07,
-   "agent_sec": 0.0,
-   "started_at": "2026-12-22T10:49:59.546422Z",
-   "task_checksum": "9b7a1b48d4281c1636373c0f5b1288854178ec68117f4e7636c28344b13a87c4",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "4680fe0f-724c-4135-93e3-8fdcb87f92b4",
-   "trial": "ap-vendor-cutover-hard-31__yvwSqNT",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-hard-31",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 41.21,
-   "agent_sec": 1.68,
-   "started_at": "2026-12-22T10:49:23.093489Z",
-   "task_checksum": "9b7a1b48d4281c1636373c0f5b1288854178ec68117f4e7636c28344b13a87c4",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "09b47d9b-a66f-436e-a8e9-52c2b551886d",
-   "trial": "ap-vendor-cutover-hard-31__PsuvakL",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-hard-31",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 28.27,
-   "agent_sec": 1.69,
-   "started_at": "2026-12-22T10:50:36.292502Z",
-   "task_checksum": "9b7a1b48d4281c1636373c0f5b1288854178ec68117f4e7636c28344b13a87c4",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "e2938823-9212-4471-af78-884038b289d6",
-   "trial": "ap-vendor-cutover-hard-31__55RtnEY",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-hard-31",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 25.37,
-   "agent_sec": 1.6,
-   "started_at": "2026-12-22T10:51:30.186244Z",
-   "task_checksum": "9b7a1b48d4281c1636373c0f5b1288854178ec68117f4e7636c28344b13a87c4",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "00412a80-a6ff-46f5-bc48-e81123337905",
-   "trial": "ap-vendor-cutover-hard-32__U7j4o2k",
-   "job": "naive-all",
-   "task": "ap-vendor-cutover-hard-32",
-   "agent_key": "naive-baseline",
-   "agent": "naive-baseline",
-   "agent_version": "0.1.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.2222,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 0.0,
-    "item_accuracy": 0.7321,
-    "hidden.item_accuracy": 0.7883
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 30.3,
-   "agent_sec": 0.76,
-   "started_at": "2026-12-22T10:50:04.969445Z",
-   "task_checksum": "df68b22ed1c4418cda102783879e3ee6e8a04038a40ba06715b2fdf13b764877",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "8c85466e-9a4e-4411-9040-ff444a2411ed",
-   "trial": "ap-vendor-cutover-hard-32__YrQcEdR",
-   "job": "nop-all",
-   "task": "ap-vendor-cutover-hard-32",
-   "agent_key": "nop",
-   "agent": "nop",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 0,
-    "mapping_complete": 0,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.0,
-    "dedup_pair_precision": null,
-    "dedup_pair_recall": null,
-    "item_accuracy": null,
-    "hidden.item_accuracy": null
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 29.52,
-   "agent_sec": 0.0,
-   "started_at": "2026-12-22T10:50:00.176452Z",
-   "task_checksum": "df68b22ed1c4418cda102783879e3ee6e8a04038a40ba06715b2fdf13b764877",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "94ec41e7-daaa-4e55-b0a5-f23a154e8246",
-   "trial": "ap-vendor-cutover-hard-32__vdJvMoG",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-hard-32",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 29.21,
-   "agent_sec": 1.75,
-   "started_at": "2026-12-22T10:50:02.303201Z",
-   "task_checksum": "df68b22ed1c4418cda102783879e3ee6e8a04038a40ba06715b2fdf13b764877",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "30a05e45-a91a-400f-8885-053b672dae99",
-   "trial": "ap-vendor-cutover-hard-32__t2L8ip6",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-hard-32",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 26.0,
-   "agent_sec": 1.8,
-   "started_at": "2026-12-22T10:51:01.457975Z",
-   "task_checksum": "df68b22ed1c4418cda102783879e3ee6e8a04038a40ba06715b2fdf13b764877",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "a7e94516-0b01-419e-85b8-2e52dc188ee9",
-   "trial": "ap-vendor-cutover-hard-32__wtzXbDr",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-hard-32",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 25.29,
-   "agent_sec": 1.66,
-   "started_at": "2026-12-22T10:51:53.141716Z",
-   "task_checksum": "df68b22ed1c4418cda102783879e3ee6e8a04038a40ba06715b2fdf13b764877",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "4a60b7e3-2252-44c7-b305-b63dd0536c04",
-   "trial": "ap-vendor-cutover-medium-21__oM8aTvW",
-   "job": "naive-all",
-   "task": "ap-vendor-cutover-medium-21",
-   "agent_key": "naive-baseline",
-   "agent": "naive-baseline",
-   "agent_version": "0.1.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.2222,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 0.0,
-    "item_accuracy": 0.8092,
-    "hidden.item_accuracy": 0.8257
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 28.08,
-   "agent_sec": 0.93,
-   "started_at": "2026-12-22T10:50:32.751721Z",
-   "task_checksum": "642cfe505371c75b6ea98c7ba9bcc189a41f7a21eba1c02419728a6e13354847",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "e1e95390-5ea5-4530-966b-13034f8ce816",
-   "trial": "ap-vendor-cutover-medium-21__dN8e3Ve",
-   "job": "nop-all",
-   "task": "ap-vendor-cutover-medium-21",
-   "agent_key": "nop",
-   "agent": "nop",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 0,
-   "checks": {
-    "schema": 0,
-    "mapping_complete": 0,
-    "dedup_exact": 0,
-    "partner_attributes": 0,
-    "open_items_exact": 0,
-    "exceptions_exact": 0,
-    "control_totals": 0,
-    "recon_report": 0,
-    "rerun_generalizes": 0
-   },
-   "metrics": {
-    "checks_passed": 0.0,
-    "dedup_pair_precision": null,
-    "dedup_pair_recall": null,
-    "item_accuracy": null,
-    "hidden.item_accuracy": null
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 24.54,
-   "agent_sec": 0.0,
-   "started_at": "2026-12-22T10:50:28.635878Z",
-   "task_checksum": "642cfe505371c75b6ea98c7ba9bcc189a41f7a21eba1c02419728a6e13354847",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "09b8b2d3-df70-40ee-9e70-479469064036",
-   "trial": "ap-vendor-cutover-medium-21__pGrngsQ",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-medium-21",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
-    "item_accuracy": 1.0,
-    "hidden.item_accuracy": 1.0
-   },
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tokens_cached": null,
-   "duration_sec": 32.34,
-   "agent_sec": 1.74,
-   "started_at": "2026-12-22T10:50:02.955249Z",
-   "task_checksum": "642cfe505371c75b6ea98c7ba9bcc189a41f7a21eba1c02419728a6e13354847",
-   "error": null,
-   "conditions": {
-    "agent_egress": "open",
-    "verifier_network": "public"
-   }
-  },
-  {
-   "id": "efef21d9-73ba-4b91-8856-bb0e35c25577",
-   "trial": "ap-vendor-cutover-medium-21__ZcSgVoV",
-   "job": "oracle-all",
-   "task": "ap-vendor-cutover-medium-21",
-   "agent_key": "oracle",
-   "agent": "oracle",
-   "agent_version": "1.0.0",
-   "model": null,
-   "reward": 1,
-   "checks": {
-    "schema": 1,
-    "mapping_complete": 1,
-    "dedup_exact": 1,
-    "partner_attributes": 1,
-    "open_items_exact": 1,
-    "exceptions_exact": 1,
-    "control_totals": 1,
-    "recon_report": 1,
-    "rerun_generalizes": 1
-   },
-   "metrics": {
-    "checks_passed": 1.0,
-    "dedup_pair_precision": 1.0,
-    "dedup_pair_recall": 1.0,
     "item_accuracy": 1.0,
     "hidden.item_accuracy": 1.0
    },
@@ -1811,9 +845,9 @@
    "tokens_out": null,
    "tokens_cached": null,
    "duration_sec": 25.02,
-   "agent_sec": 1.6,
-   "started_at": "2026-12-22T10:51:04.065009Z",
-   "task_checksum": "642cfe505371c75b6ea98c7ba9bcc189a41f7a21eba1c02419728a6e13354847",
+   "agent_sec": 0.84,
+   "started_at": "2026-12-23T15:40:15.411235Z",
+   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -1821,8 +855,890 @@
    }
   },
   {
-   "id": "a663a1ee-42e3-4a37-9100-1db0112a05dd",
-   "trial": "ap-vendor-cutover-medium-21__qXcYHXf",
+   "id": "334c6090-18b3-49e1-80a6-2903b733adbe",
+   "trial": "ap-vendor-cutover-easy-11__bpDRire",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 31.13,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-23T15:38:50.209601Z",
+   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "0d84b1b7-4903-4527-b387-95fcdbc02884",
+   "trial": "ap-vendor-cutover-easy-11__7ENZ3qa",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 36.08,
+   "agent_sec": 2.05,
+   "started_at": "2026-12-23T15:38:50.277793Z",
+   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "9956eae3-9fca-498e-a86b-baece04c155c",
+   "trial": "ap-vendor-cutover-easy-11__rhwKbUa",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.92,
+   "agent_sec": 1.78,
+   "started_at": "2026-12-23T15:39:53.850193Z",
+   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "8e3f0278-d767-4fda-8eff-674669704f7f",
+   "trial": "ap-vendor-cutover-easy-11__3RoRhgh",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-11",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.55,
+   "agent_sec": 1.7,
+   "started_at": "2026-12-23T15:40:45.704726Z",
+   "task_checksum": "1b075d6419aaa507c348089b5015af501e54e66ef501a739efae6d84c2d67b32",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "3d4e0563-e034-4e46-bb36-22d057e41dd5",
+   "trial": "ap-vendor-cutover-easy-12__GLt6a5Y",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.14,
+   "agent_sec": 0.83,
+   "started_at": "2026-12-23T15:40:15.544390Z",
+   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "ee54a8d5-ff57-4c5e-867a-dc8c80ad9b00",
+   "trial": "ap-vendor-cutover-easy-12__zUN9hSU",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 31.32,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-23T15:38:50.352407Z",
+   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "c132a442-2182-4d52-8daa-e34da81f624b",
+   "trial": "ap-vendor-cutover-easy-12__TxqxzV5",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 35.16,
+   "agent_sec": 2.0,
+   "started_at": "2026-12-23T15:38:50.462403Z",
+   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "6b4dc570-2bf4-4e57-8571-1a1c2befd35e",
+   "trial": "ap-vendor-cutover-easy-12__Mt85Bjh",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.83,
+   "agent_sec": 1.73,
+   "started_at": "2026-12-23T15:39:55.466323Z",
+   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "e842fee3-051a-4cde-8e49-3d2467f452db",
+   "trial": "ap-vendor-cutover-easy-12__U6wfPvb",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-easy-12",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 26.31,
+   "agent_sec": 1.87,
+   "started_at": "2026-12-23T15:40:47.266421Z",
+   "task_checksum": "369a078deaa5dbdc7a90504cdc96bf2c8f819f972d400190fe8f0c74ab9014ca",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "8a8a3de4-ea45-4bca-bbc4-4b97ada1329a",
+   "trial": "ap-vendor-cutover-hard-31__uQ5jh6m",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.7869,
+    "hidden.item_accuracy": 0.799
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 24.79,
+   "agent_sec": 0.75,
+   "started_at": "2026-12-23T15:40:40.448887Z",
+   "task_checksum": "aaf9525e6d29c0e1e66ef637db0275faa27d47e69f5077f81c3609a61dc3f932",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "9fe5bf2f-3d88-4c67-82c2-ccd4a485505c",
+   "trial": "ap-vendor-cutover-hard-31__uUyXdkf",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 26.26,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-23T15:39:21.370931Z",
+   "task_checksum": "aaf9525e6d29c0e1e66ef637db0275faa27d47e69f5077f81c3609a61dc3f932",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "8e3d7d02-2717-4c50-b2f8-7b93a48d1264",
+   "trial": "ap-vendor-cutover-hard-31__BALgcPE",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 35.51,
+   "agent_sec": 2.08,
+   "started_at": "2026-12-23T15:38:50.497660Z",
+   "task_checksum": "aaf9525e6d29c0e1e66ef637db0275faa27d47e69f5077f81c3609a61dc3f932",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "1acb0f79-d4f1-40fc-8f90-e0f407d6dcb2",
+   "trial": "ap-vendor-cutover-hard-31__NkT5R3m",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.86,
+   "agent_sec": 1.7,
+   "started_at": "2026-12-23T15:39:55.741817Z",
+   "task_checksum": "aaf9525e6d29c0e1e66ef637db0275faa27d47e69f5077f81c3609a61dc3f932",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "42777c06-e9ed-4fe5-94c8-8ca3df16ebd4",
+   "trial": "ap-vendor-cutover-hard-31__Tb46ijw",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-31",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.7,
+   "agent_sec": 1.84,
+   "started_at": "2026-12-23T15:40:47.570417Z",
+   "task_checksum": "aaf9525e6d29c0e1e66ef637db0275faa27d47e69f5077f81c3609a61dc3f932",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "69f7e669-8509-4233-b058-226438943f96",
+   "trial": "ap-vendor-cutover-hard-32__n9pwbzv",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.7621,
+    "hidden.item_accuracy": 0.7914
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 24.8,
+   "agent_sec": 0.79,
+   "started_at": "2026-12-23T15:40:40.713608Z",
+   "task_checksum": "aa83d8159b35e673efefb70769749199c6e91617d393b91c0eef0775c4d8e76e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "9131c7ce-dc54-45a3-a494-8235b6431f96",
+   "trial": "ap-vendor-cutover-hard-32__8ty8KTF",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 26.18,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-23T15:39:21.708329Z",
+   "task_checksum": "aa83d8159b35e673efefb70769749199c6e91617d393b91c0eef0775c4d8e76e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "1b986e69-76bd-4a10-b11d-bddb9e5f9c22",
+   "trial": "ap-vendor-cutover-hard-32__TsoWebA",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 28.15,
+   "agent_sec": 1.96,
+   "started_at": "2026-12-23T15:39:25.676582Z",
+   "task_checksum": "aa83d8159b35e673efefb70769749199c6e91617d393b91c0eef0775c4d8e76e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "54f518c4-e032-4e7e-a899-c7eb042ebfe3",
+   "trial": "ap-vendor-cutover-hard-32__xMSgvjk",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 25.89,
+   "agent_sec": 1.66,
+   "started_at": "2026-12-23T15:40:19.792640Z",
+   "task_checksum": "aa83d8159b35e673efefb70769749199c6e91617d393b91c0eef0775c4d8e76e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "4f55f454-ef0f-4466-8fdc-967c08ddb092",
+   "trial": "ap-vendor-cutover-hard-32__wj7ZqsW",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-hard-32",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 24.52,
+   "agent_sec": 1.71,
+   "started_at": "2026-12-23T15:41:11.281929Z",
+   "task_checksum": "aa83d8159b35e673efefb70769749199c6e91617d393b91c0eef0775c4d8e76e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "1693a8cb-b71e-4972-8188-a6b4e4aa0a45",
+   "trial": "ap-vendor-cutover-medium-21__f9jS33R",
+   "job": "naive-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "naive-baseline",
+   "agent": "naive-baseline",
+   "agent_version": "0.1.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.2222,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 0.0,
+    "item_accuracy": 0.852,
+    "hidden.item_accuracy": 0.8322
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 24.38,
+   "agent_sec": 0.72,
+   "started_at": "2026-12-23T15:41:05.260373Z",
+   "task_checksum": "d1525a07a02193da812bbc49c889ae524a25bd41ced4b020adf0cee6a2b2004e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "06daa311-3180-4edc-898f-4bfb6656391a",
+   "trial": "ap-vendor-cutover-medium-21__iy66dHD",
+   "job": "nop-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "nop",
+   "agent": "nop",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 0,
+   "checks": {
+    "schema": 0,
+    "mapping_complete": 0,
+    "dedup_exact": 0,
+    "partner_attributes": 0,
+    "open_items_exact": 0,
+    "exceptions_exact": 0,
+    "control_totals": 0,
+    "recon_report": 0,
+    "rerun_generalizes": 0
+   },
+   "metrics": {
+    "checks_passed": 0.0,
+    "dedup_pair_precision": null,
+    "dedup_pair_recall": null,
+    "item_accuracy": null,
+    "hidden.item_accuracy": null
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 22.59,
+   "agent_sec": 0.0,
+   "started_at": "2026-12-23T15:39:47.650138Z",
+   "task_checksum": "d1525a07a02193da812bbc49c889ae524a25bd41ced4b020adf0cee6a2b2004e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "17afc1d3-e238-4b96-80ba-684518aa6a80",
+   "trial": "ap-vendor-cutover-medium-21__5B4TggV",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-21",
    "agent_key": "oracle",
@@ -1852,10 +1768,10 @@
    "tokens_in": null,
    "tokens_out": null,
    "tokens_cached": null,
-   "duration_sec": 25.28,
-   "agent_sec": 1.62,
-   "started_at": "2026-12-22T10:51:54.368951Z",
-   "task_checksum": "642cfe505371c75b6ea98c7ba9bcc189a41f7a21eba1c02419728a6e13354847",
+   "duration_sec": 29.39,
+   "agent_sec": 1.88,
+   "started_at": "2026-12-23T15:39:26.051056Z",
+   "task_checksum": "d1525a07a02193da812bbc49c889ae524a25bd41ced4b020adf0cee6a2b2004e",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -1863,8 +1779,92 @@
    }
   },
   {
-   "id": "d9d09596-9cc8-41db-8197-b995b7b783de",
-   "trial": "ap-vendor-cutover-medium-22__Mibfa4W",
+   "id": "3e1cb687-e4db-438e-8ed3-db2e31cfe127",
+   "trial": "ap-vendor-cutover-medium-21__S5CfiBG",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 26.21,
+   "agent_sec": 1.73,
+   "started_at": "2026-12-23T15:40:21.324259Z",
+   "task_checksum": "d1525a07a02193da812bbc49c889ae524a25bd41ced4b020adf0cee6a2b2004e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "85f3030c-9fac-4504-83c4-128d2620d136",
+   "trial": "ap-vendor-cutover-medium-21__qTHsFai",
+   "job": "oracle-all",
+   "task": "ap-vendor-cutover-medium-21",
+   "agent_key": "oracle",
+   "agent": "oracle",
+   "agent_version": "1.0.0",
+   "model": null,
+   "reward": 1,
+   "checks": {
+    "schema": 1,
+    "mapping_complete": 1,
+    "dedup_exact": 1,
+    "partner_attributes": 1,
+    "open_items_exact": 1,
+    "exceptions_exact": 1,
+    "control_totals": 1,
+    "recon_report": 1,
+    "rerun_generalizes": 1
+   },
+   "metrics": {
+    "checks_passed": 1.0,
+    "dedup_pair_precision": 1.0,
+    "dedup_pair_recall": 1.0,
+    "item_accuracy": 1.0,
+    "hidden.item_accuracy": 1.0
+   },
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cached": null,
+   "duration_sec": 24.49,
+   "agent_sec": 1.73,
+   "started_at": "2026-12-23T15:41:13.299927Z",
+   "task_checksum": "d1525a07a02193da812bbc49c889ae524a25bd41ced4b020adf0cee6a2b2004e",
+   "error": null,
+   "conditions": {
+    "agent_egress": "open",
+    "verifier_network": "public"
+   }
+  },
+  {
+   "id": "942fccf8-9331-4a89-aba1-e05732ba6c20",
+   "trial": "ap-vendor-cutover-medium-22__QUbKPhB",
    "job": "naive-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "naive-baseline",
@@ -1887,17 +1887,17 @@
     "checks_passed": 0.2222,
     "dedup_pair_precision": 1.0,
     "dedup_pair_recall": 0.0,
-    "item_accuracy": 0.7566,
-    "hidden.item_accuracy": 0.8322
+    "item_accuracy": 0.7928,
+    "hidden.item_accuracy": 0.8257
    },
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
    "tokens_cached": null,
-   "duration_sec": 27.18,
-   "agent_sec": 0.84,
-   "started_at": "2026-12-22T10:50:35.305965Z",
-   "task_checksum": "0a5aa529177d363aa544a4db4260d2902e4775e982088d66c6da9e0d3aae60f3",
+   "duration_sec": 24.37,
+   "agent_sec": 0.72,
+   "started_at": "2026-12-23T15:41:05.533619Z",
+   "task_checksum": "9d5cc25ccbd90e14b6f8a8f0b66b01906f901815d398aaa1ad03385618d64254",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -1905,8 +1905,8 @@
    }
   },
   {
-   "id": "82936642-9699-4c34-be67-a4bf13402384",
-   "trial": "ap-vendor-cutover-medium-22__AJUpVRM",
+   "id": "b57aef77-dc3d-45b5-87b4-2a65de83d764",
+   "trial": "ap-vendor-cutover-medium-22__LN5UtLd",
    "job": "nop-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "nop",
@@ -1936,10 +1936,10 @@
    "tokens_in": null,
    "tokens_out": null,
    "tokens_cached": null,
-   "duration_sec": 25.55,
+   "duration_sec": 22.58,
    "agent_sec": 0.0,
-   "started_at": "2026-12-22T10:50:29.734310Z",
-   "task_checksum": "0a5aa529177d363aa544a4db4260d2902e4775e982088d66c6da9e0d3aae60f3",
+   "started_at": "2026-12-23T15:39:47.912395Z",
+   "task_checksum": "9d5cc25ccbd90e14b6f8a8f0b66b01906f901815d398aaa1ad03385618d64254",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -1947,8 +1947,8 @@
    }
   },
   {
-   "id": "c19b8ed8-ea7f-4a54-9ae7-e972ef1f4685",
-   "trial": "ap-vendor-cutover-medium-22__pUSBtRT",
+   "id": "02f9cb83-fb85-456c-b35c-1f768dcc1e0a",
+   "trial": "ap-vendor-cutover-medium-22__KpxNWaW",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "oracle",
@@ -1978,10 +1978,10 @@
    "tokens_in": null,
    "tokens_out": null,
    "tokens_cached": null,
-   "duration_sec": 31.91,
-   "agent_sec": 1.64,
-   "started_at": "2026-12-22T10:50:04.347564Z",
-   "task_checksum": "0a5aa529177d363aa544a4db4260d2902e4775e982088d66c6da9e0d3aae60f3",
+   "duration_sec": 29.32,
+   "agent_sec": 1.9,
+   "started_at": "2026-12-23T15:39:26.393846Z",
+   "task_checksum": "9d5cc25ccbd90e14b6f8a8f0b66b01906f901815d398aaa1ad03385618d64254",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -1989,8 +1989,8 @@
    }
   },
   {
-   "id": "ea76360e-9558-4ecd-a680-b36cb5e09238",
-   "trial": "ap-vendor-cutover-medium-22__duAGZ8E",
+   "id": "608de34f-4992-4567-a10b-4e699a923afd",
+   "trial": "ap-vendor-cutover-medium-22__FWMcgS7",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "oracle",
@@ -2020,10 +2020,10 @@
    "tokens_in": null,
    "tokens_out": null,
    "tokens_cached": null,
-   "duration_sec": 25.56,
-   "agent_sec": 1.61,
-   "started_at": "2026-12-22T10:51:04.594768Z",
-   "task_checksum": "0a5aa529177d363aa544a4db4260d2902e4775e982088d66c6da9e0d3aae60f3",
+   "duration_sec": 25.62,
+   "agent_sec": 1.74,
+   "started_at": "2026-12-23T15:40:21.621846Z",
+   "task_checksum": "9d5cc25ccbd90e14b6f8a8f0b66b01906f901815d398aaa1ad03385618d64254",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -2031,8 +2031,8 @@
    }
   },
   {
-   "id": "7e43794f-3cd7-42b3-b412-c8985afba91c",
-   "trial": "ap-vendor-cutover-medium-22__qvgcdTN",
+   "id": "bce159b5-cd91-4e49-aaec-aefda55e25ed",
+   "trial": "ap-vendor-cutover-medium-22__YDSCAgv",
    "job": "oracle-all",
    "task": "ap-vendor-cutover-medium-22",
    "agent_key": "oracle",
@@ -2062,10 +2062,10 @@
    "tokens_in": null,
    "tokens_out": null,
    "tokens_cached": null,
-   "duration_sec": 25.09,
-   "agent_sec": 1.62,
-   "started_at": "2026-12-22T10:51:55.594113Z",
-   "task_checksum": "0a5aa529177d363aa544a4db4260d2902e4775e982088d66c6da9e0d3aae60f3",
+   "duration_sec": 24.7,
+   "agent_sec": 1.67,
+   "started_at": "2026-12-23T15:41:13.607288Z",
+   "task_checksum": "9d5cc25ccbd90e14b6f8a8f0b66b01906f901815d398aaa1ad03385618d64254",
    "error": null,
    "conditions": {
     "agent_egress": "open",
@@ -2117,14 +2117,14 @@
      {
       "key": "legacy_records",
       "label": "Legacy vendor records",
-      "value": 58,
+      "value": 66,
       "sign": 1,
       "source": "extract"
      },
      {
       "key": "merged",
       "label": "Merged into another partner",
-      "value": 16,
+      "value": 24,
       "sign": -1,
       "source": "answer_key"
      }
@@ -2268,13 +2268,13 @@
      "country": "DE",
      "tax_id": "DE233196640",
      "legacy_ids": [
-      "0000100902"
+      "0000101098"
      ]
     },
     "records": [
      {
       "legacy": {
-       "LIFNR": "0000100902",
+       "LIFNR": "0000101098",
        "NAME1": "Delta Chemicals GmbH",
        "ORT01": "Berlin",
        "LAND1": "DE",
@@ -2329,70 +2329,70 @@
    },
    {
     "legacy": {
-     "LIFNR": "0000100689",
-     "NAME1": "Vega Tooling Inc.",
-     "ORT01": "Chicago",
-     "LAND1": "United States",
-     "STCD1": "us215764086"
+     "LIFNR": "0000100349",
+     "NAME1": "Aurora Bearings Sp. z o.o.",
+     "ORT01": "Krakow",
+     "LAND1": "Poland",
+     "STCD1": "PL462533984"
     },
     "dirty": [
      "LAND1"
     ],
-    "country": "US"
+    "country": "PL"
    }
   ],
   "tcurx_item": {
    "legacy": {
     "BUKRS": "1000",
     "GJAHR": "2025",
-    "BELNR": "1900000439",
-    "LIFNR": "0000100863",
-    "BUDAT": "20250422",
-    "WAERS": "jpy",
-    "WRBTR": "9.091,70",
+    "BELNR": "1900000185",
+    "LIFNR": "0000100965",
+    "BUDAT": "20251020",
+    "WAERS": "JPY",
+    "WRBTR": "841,30",
+    "SHKZG": "H"
+   },
+   "dirty": [
+    "WRBTR"
+   ],
+   "currdec": 0,
+   "doc_id": "1000-2025-1900000185",
+   "currency": "JPY",
+   "amount_minor": 84130,
+   "dc": "C",
+   "posting_date": "2025-10-20"
+  },
+  "german_item": {
+   "legacy": {
+    "BUKRS": "1000",
+    "GJAHR": "2025",
+    "BELNR": "1900000214",
+    "LIFNR": "0000101132",
+    "BUDAT": "20251005",
+    "WAERS": "eur",
+    "WRBTR": "4.184,67",
     "SHKZG": "H"
    },
    "dirty": [
     "WRBTR",
     "WAERS"
    ],
-   "currdec": 0,
-   "doc_id": "1000-2025-1900000439",
-   "currency": "JPY",
-   "amount_minor": 909170,
-   "dc": "C",
-   "posting_date": "2025-04-22"
-  },
-  "german_item": {
-   "legacy": {
-    "BUKRS": "1000",
-    "GJAHR": "2025",
-    "BELNR": "1900000069",
-    "LIFNR": "0000100279",
-    "BUDAT": "20250311",
-    "WAERS": "EUR",
-    "WRBTR": "4.315,91",
-    "SHKZG": "H"
-   },
-   "dirty": [
-    "WRBTR"
-   ],
    "currdec": 2,
-   "doc_id": "1000-2025-1900000069",
+   "doc_id": "1000-2025-1900000214",
    "currency": "EUR",
-   "amount_minor": 431591,
+   "amount_minor": 418467,
    "dc": "C",
-   "posting_date": "2025-03-11"
+   "posting_date": "2025-10-05"
   },
   "orphan": {
    "legacy": {
     "BUKRS": "1000",
     "GJAHR": "2026",
-    "BELNR": "1900001519",
-    "LIFNR": "0000999371",
+    "BELNR": "1900001517",
+    "LIFNR": "0000956949",
     "BUDAT": "20260315",
     "WAERS": "EUR",
-    "WRBTR": "1.309,37",
+    "WRBTR": "2.815,55",
     "SHKZG": "H"
    },
    "dirty": [
@@ -2403,10 +2403,10 @@
   "examples": {
    "fuzzy_duplicates": "'Helix Metals Ltd.' / 'Helix Metals Ltd. ' / 'HELIX  METALS  LTD.'",
    "false_friends": "Delta Chemicals GmbH in Stuttgart and Berlin",
-   "country_mess": "'', 'pl', 'ESP', 'United States'",
-   "tcurx_shift": "WRBTR 9.091,70 JPY is 909,170 JPY",
-   "german_numbers": "WRBTR 4.315,91",
-   "orphans": "LIFNR 0000999371 is not in LFA1"
+   "country_mess": "'', 'pl', 'ESP', 'Poland'",
+   "tcurx_shift": "WRBTR 841,30 JPY is 84,130 JPY",
+   "german_numbers": "WRBTR 4.184,67",
+   "orphans": "LIFNR 0000956949 is not in LFA1"
   }
  },
  "selftest": {

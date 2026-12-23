@@ -45,9 +45,9 @@ The legacy extract uses real SAP table and field names (`LFA1`, `BSIK`, `T005`,
 
 | Defect | What it looks like | What a naive migration does |
 |---|---|---|
-| Fuzzy duplicate vendors | `Helix Plastics Sp. z o.o.` vs `HELIX PLASTICS SP Z OO`, VAT ids with spaces or lowercase | One partner per legacy record (double payments) |
+| Fuzzy duplicate vendors | `Helix Plastics Sp. z o.o.` vs `HELIX PLASTICS SP Z OO`, VAT ids with spaces or lowercase, or only on a later record | One partner per legacy record (double payments) |
 | False friends | Same name, different city and VAT id | Merges two different companies |
-| Renamed vendors | New name and city, same VAT id | Two partners for one company |
+| Renamed vendors | New name and city, even another country, same VAT id | Two partners for one company |
 | Missing or free-text country | `''`, `Poland`, `CHE`, `de` | Wrong or empty country |
 | Foreign VAT number | An Austrian vendor with a `DE` VAT id | Country taken from the VAT prefix |
 | Greek VAT prefix | `EL 189 977 888` means Greece (`GR`) | Country `EL` |

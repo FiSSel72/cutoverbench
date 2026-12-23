@@ -155,6 +155,9 @@ class TierConfig:
     renamed: int = 0  # vendors with a second record under another name and city, same VAT number
     foreign_vat: int = 0  # vendors registered for VAT in another country than their own
     ampersand: int = 0  # vendors with "&" in the name and a duplicate without VAT number that says "and"
+    # one vendor whose golden record lacks the VAT number, one spelled in every way the matching rule
+    # allows, one that moved abroad under a new name, and one amount above a million (ADR-0014)
+    edge_cases: bool = False
 
 
 TIERS: dict[str, TierConfig] = {
@@ -173,8 +176,9 @@ TIERS: dict[str, TierConfig] = {
         0.0,
         ["DE", "FR", "IT", "ES", "NL", "AT", "PL", "US", "GB", "JP", "HU"],
         renamed=2,
-        foreign_vat=2,
+        foreign_vat=3,
         ampersand=2,
+        edge_cases=True,
     ),
     "hard": TierConfig(
         60,
@@ -192,6 +196,7 @@ TIERS: dict[str, TierConfig] = {
         renamed=3,
         foreign_vat=3,
         ampersand=3,
+        edge_cases=True,
     ),
 }
 
@@ -321,12 +326,16 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
     ampersand = range(covered, covered + cfg.ampersand)
     renamed = range(ampersand.stop, ampersand.stop + cfg.renamed)
     foreign_vat = range(renamed.stop, renamed.stop + cfg.foreign_vat)
+    special = foreign_vat.stop + (2 if cfg.edge_cases else 0)
+    late_vat, spelled, moved = (special - 2, special - 1, renamed.start) if cfg.edge_cases else (None,) * 3
 
     vendors: list[Vendor] = []
     for i in range(cfg.n_vendors):
         country = cfg.countries[i] if i < covered else rng.choice(cfg.countries)
-        city = rng.choice(CITIES[country])
-        has_tax = i < foreign_vat.stop or rng.random() >= cfg.no_taxid_rate
+        if i == spelled:
+            country = "DE"
+        city = "Frankfurt am Main" if i == spelled else rng.choice(CITIES[country])
+        has_tax = i < special or rng.random() >= cfg.no_taxid_rate
         vat_country = country
         if i in foreign_vat:
             vat_country = rng.choice([c for c in cfg.countries if c in EU_VAT and c != country])
@@ -359,9 +368,15 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
     next_lifnr = 100000
 
     def add_record(
-        v: Vendor, dup: bool, *, name: str | None = None, city: str | None = None, tax: bool | None = None
+        v: Vendor,
+        dup: bool,
+        *,
+        name: str | None = None,
+        city: str | None = None,
+        tax: bool | None = None,
+        land: str | None = None,
     ) -> None:
-        """One LFA1 row; name, city and tax (show the VAT number?) override the random rendering."""
+        """One LFA1 row; name, city, land and tax (show the VAT number?) override the random rendering."""
         nonlocal next_lifnr
         next_lifnr += rng.randint(1, 37)
         lifnr = f"{next_lifnr:010d}"
@@ -375,7 +390,7 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
                 "LIFNR": lifnr,
                 "NAME1": name or (_fuzz_name(rng, v.name) if dup else _spaced(v.name) if spaced else v.name),
                 "ORT01": city or (_fuzz_city(rng, v.city) if dup else _spaced(v.city) if spaced else v.city),
-                "LAND1": _render_country(rng, v.country, bad_country),
+                "LAND1": land or _render_country(rng, v.country, bad_country),
                 "STCD1": "" if no_tax_here else _render_tax(rng, v.tax_id),
             }
         )
@@ -383,14 +398,36 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
 
     # the vendor's first record has its lowest LIFNR, so it is the golden record
     for i, v in enumerate(vendors):
-        add_record(v, dup=False)
+        if i == spelled:
+            add_record(v, dup=False, name=_spaced(v.name), city=_spaced(v.city), tax=True)
+            # without a VAT number, each of these is matched by one clause of the normalisation only
+            for name in (
+                v.name.replace(" GmbH", ", GmbH"),
+                v.name.replace(" ", "-", 1),
+                v.name.replace("GmbH", "G.m.b.H."),
+            ):
+                add_record(v, dup=True, name=name, city=v.city, tax=False)
+            add_record(v, dup=True, name=v.name, city=v.city.replace(" ", "  "), tax=False)
+        else:
+            add_record(v, dup=False, tax=False if i == late_vat else None)
+        if i == late_vat or (cfg.edge_cases and i == foreign_vat.stop - 1):
+            add_record(v, dup=True, tax=True)
         if i < cfg.false_friend_pairs:
             add_record(v, dup=True, tax=False)  # only the city tells it from its look-alike
         if i in ampersand:
             add_record(v, dup=True, name=v.name.replace("&", rng.choice(["and", "AND"])), tax=False)
-        if i in renamed:
+        if i == moved:
+            # New name, city and country. The record without a VAT number matches only the later one that
+            # has it, so the three belong together by transitivity alone, whatever the reading order.
+            abroad = rng.choice([c for c in cfg.countries if c != v.country])
+            name, city = _vendor_name(rng, abroad, used_names), rng.choice(CITIES[abroad])
+            add_record(v, dup=True, name=name, city=city, tax=False, land=abroad)
+            add_record(v, dup=True, name=name, city=city, tax=True, land=abroad)
+        elif i in renamed:
             new_city = rng.choice([c for c in CITIES[v.country] if c != v.city])
             add_record(v, dup=True, name=_vendor_name(rng, v.country, used_names), city=new_city, tax=True)
+        if i in (spelled, moved):
+            continue  # one more duplicate could match them all and hide the case
         if i == 0 or rng.random() < cfg.dup_rate:
             for _ in range(rng.randint(1, 2)):
                 add_record(v, dup=True)
@@ -400,6 +437,19 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
             for r in lfa1:
                 if lifnr_to_key[r["LIFNR"]] == vendors[i].key:
                     r["LAND1"] = ""
+    if cfg.edge_cases:
+        records = {
+            i: [r for r in lfa1 if lifnr_to_key[r["LIFNR"]] == vendors[i].key] for i in (moved, *foreign_vat)
+        }
+        records[moved][0]["LAND1"] = vendors[moved].country  # the first record decides, not a later one
+        # A foreign VAT number cannot give the country away, so each form of LAND1 must be understood:
+        # an ISO-3 code, a name, and a lowercase key that only a later record has.
+        for i, form in zip(foreign_vat, ("iso3", "name", "later"), strict=True):
+            iso2, name, iso3 = next(c for c in COUNTRIES if c[0] == vendors[i].country)
+            for r in records[i]:
+                r["LAND1"] = {"iso3": iso3, "name": name, "later": iso2.lower()}[form]
+            if form == "later":
+                records[i][0]["LAND1"] = ""
     # A vendor without any VAT number, or with a foreign one, needs at least one record whose
     # LAND1 is resolvable, otherwise its country would be undeterminable.
     for i, v in enumerate(vendors):
@@ -435,6 +485,9 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
         month, day = rng.randint(1, 12), rng.randint(1, 28)
         budat = f"{gjahr}{month:02d}{day:02d}"
         amount = _amount_minor(rng, cur)
+        million = cfg.edge_cases and k == len(vendors) + 1
+        if million:  # WRBTR above 1.000.000,00 has two thousands separators
+            amount += 10**8 * 10 ** (ISO_DEC.get(cur, 2) - CURRDEC.get(cur, 2))
         dc = "C" if rng.random() < 0.85 else "D"  # invoices vs credit memos
         row = {
             "BUKRS": bukrs,
@@ -446,7 +499,11 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
             "WRBTR": _render_amount(amount, cur),
             "SHKZG": "S" if dc == "D" else "H",
         }
-        if cfg.invalid_date_rate and (k == len(vendors) or rng.random() < cfg.invalid_date_rate):
+        if (
+            cfg.invalid_date_rate
+            and not million
+            and (k == len(vendors) or rng.random() < cfg.invalid_date_rate)
+        ):
             row["BUDAT"] = "00000000"
             invalid_dates.append(doc_id)
         else:
@@ -520,10 +577,14 @@ def generate(tier: str, seed: int) -> tuple[dict, dict]:
     keys_by_name: dict[str, set[str]] = {}
     for r in lfa1:
         keys_by_name.setdefault(normalize_name(r["NAME1"]), set()).add(lifnr_to_key[r["LIFNR"]])
+    n_renamed = sum(
+        normalize_name(r["NAME1"]) != normalize_name(vendor_by_key[lifnr_to_key[r["LIFNR"]]].name)
+        for r in lfa1
+    )
     # What was actually injected, counted from the damaged extract (instances, not rates).
     injected = {
-        "fuzzy_duplicates": len(lfa1) - len(vendors) - len(renamed),
-        "renamed_vendors": len(renamed),
+        "fuzzy_duplicates": len(lfa1) - len(vendors) - n_renamed,
+        "renamed_vendors": n_renamed,
         "false_friends": sum(len(keys) - 1 for keys in keys_by_name.values()),
         "country_mess": sum(r["LAND1"] != vendor_by_key[lifnr_to_key[r["LIFNR"]]].country for r in lfa1),
         "foreign_vat": sum(
