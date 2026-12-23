@@ -3,9 +3,14 @@ __pycache__/
 .venv/
 *.egg-info/
 # Harbor run output
-/jobs/
+/jobs*/
 # Generated task directories (contain the answer key; rebuild with `cutoverbench build`)
-/tasks/
+/tasks*/
+# Held-out seeds live outside the repository; this catches a stray copy
+*heldout*.toml
+# API keys for model runs (`harbor run --env-file .env`)
+.env
+.env.*
 
 # internal working repo: design explorations, notes, reviews, tools (not part of this repo)
 /_workspace/

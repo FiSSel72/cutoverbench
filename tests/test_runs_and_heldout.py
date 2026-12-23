@@ -267,6 +267,19 @@ def test_heldout_seeds_may_not_live_in_the_repository():
         new_heldout(REPO / "_workspace" / "heldout.toml")
 
 
+def test_git_ignores_api_keys_and_heldout_files():
+    """Following the README and then running `git add .` must not stage a key, a seed or an answer."""
+    paths = [
+        ".env",
+        ".env.local",
+        "private/heldout.toml",
+        "tasks-heldout/t/tests/truth.json",
+        "jobs-heldout/t/result.json",
+    ]
+    out = subprocess.run(["git", "check-ignore", *paths], cwd=REPO, capture_output=True, text=True)
+    assert out.stdout.split() == paths
+
+
 def test_a_heldout_task_has_an_opaque_name_a_seed_hash_and_a_closed_agent_network(heldout):
     _, out, data = heldout
     t = data["tasks"][0]
