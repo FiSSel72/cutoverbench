@@ -1,6 +1,6 @@
 # ADR-0011: Self-hosted models through vLLM, run manifests and publication conditions
 
-Status: accepted · 2026-12-17 (open questions answered in architecture §15a)
+Status: accepted · 2026-12-17 (open questions answered in architecture §15a) · §7 amended 2026-12-22 by [ADR-0015](0015-prove-the-network-rules.md)
 
 ## Context
 
@@ -113,6 +113,8 @@ Self-hosted models are `compared` agents, ranked with paid ones by the §5 rules
 
 Docker Desktop cannot enforce the policies, so publishable trials (paid or self-hosted) run on a Linux Docker engine whose kernel passes Harbor's egress probe: a Linux GPU machine (rented, or a native Linux install) for self-hosted models, any Linux host or a Harbor cloud environment that supports `allowlist` for paid APIs. The Windows workstation stays the place for practice runs with `--verifier-network public`. Local self-hosting is limited to about 14B at 4-bit; 30B-class models need a 24–48 GB card, rented with the user's approval.
 
+**Amended 2026-12-22 ([ADR-0015](0015-prove-the-network-rules.md)).** With WSL 3.0.5 (kernel 6.18) Docker Desktop enforces the policies and passes `scripts/egress_check.py`, so held-out runs made on the workstation count. A 35B mixture-of-experts model also runs there at 4-bit, partly in main memory.
+
 ## What CI can and cannot verify
 
 | CI can | CI cannot |
@@ -133,5 +135,5 @@ Docker Desktop cannot enforce the policies, so publishable trials (paid or self-
 ## Consequences
 
 - One small new module (`runs.py` for manifests and `plan`), changes to `build.py` (held-out file, agent network policy), `export.py`, `check_export.py`, the parser (schema v2) and §5 (cost rule, held-out leaderboard). No runtime dependency; `requires-python` moves to 3.12 as CLAUDE.md already states (`tomllib` needs 3.11).
-- Published model results need a Linux execution host; the Windows workstation produces practice data only.
+- Published model results need an engine that enforces the network rules (§7, as amended).
 - The answer-key rule (CLAUDE.md) is met by construction for committed files, and CI checks what it can see.

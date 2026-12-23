@@ -16,7 +16,7 @@ flowchart LR
     GEN[generate.py<br/>truth first, then defects]
     BLD[build.py<br/>RELEASE seeds]
     SHC[showcase.py<br/>seed 907, not graded]
-    EXP[export.py<br/>schema v1]
+    EXP[export.py<br/>schema v2]
   end
   GEN --> BLD --> T[(tasks/&lt;id&gt;/<br/>instruction, env,<br/>tests/truth.json)]
   T --> H{{Harbor 0.28<br/>agent container +<br/>separate verifier}}
@@ -49,7 +49,7 @@ One command per stage:
 
 | Force | Consequence for the design |
 |---|---|
-| The answer key never leaves the verifier (CLAUDE.md) | Export is an **allowlist** of fields; a leak test scans the committed file against every graded truth ([ADR-0003](adr/0003-what-a-graded-task-may-publish.md)). |
+| The answer key never leaves the verifier (AGENTS.md) | Export is an **allowlist** of fields; a leak test scans the committed file against every graded truth ([ADR-0003](adr/0003-what-a-graded-task-may-publish.md)). |
 | Honest UI: errored runs count as failures, n/a not 0, calibration labelled | Errors and nulls are first-class in the schema and in every derivation; roles come from data. |
 | N agents, tasks, checks, families without component changes | Domain vocabulary (check names, defect text, footing lines, agent roles) moves from TypeScript into the export's catalog ([ADR-0008](adr/0008-extensibility-data-config-code.md)). |
 | Numbers must be trustworthy | Pure derivations, tested against figures from an independent Python implementation ([ADR-0005](adr/0005-derived-numbers-pure-ts-and-crosscheck.md)). |
@@ -64,18 +64,20 @@ One command per stage:
 | Module | Responsibility | Public surface |
 |---|---|---|
 | `rules.py` | Normalisation rules shared by generator and tests | `normalize_name`, `normalize_city`, `normalize_tax`, `vat_prefix_for` |
-| `generate.py` | Truth first, then a damaged legacy copy. **Change:** also records the defects it actually injected (`truth["injected"] = {defect_key: count}`) so "defects in this task" comes from the generator, not from tier rates. | `generate(tier, seed) -> (legacy, truth)`, `TIERS`, `write_legacy_db`, `write_truth` |
+| `generate.py` | Truth first, then a damaged legacy copy. Also records the defects it actually injected (`truth["injected"] = {defect_key: count}`) so "defects in this task" comes from the generator, not from tier rates. | `generate(tier, seed) -> (legacy, truth)`, `TIERS`, `write_legacy_db`, `write_truth` |
 | `oracle_migrate.py` | Reference solution written only from `instruction.md` | CLI `--source --target --report` |
 | `verify.py` | Verifier, shipped alone into the verifier image. It cannot import the package, so it keeps its own check list; a test pins it to the catalog. | CLI; writes `reward.json` last |
-| `build.py` | Renders Harbor task dirs | `RELEASE`, `HIDDEN_SEED_OFFSET`, `build_task`, `build_all`, `graded_seeds() -> set[int]` (new: release + hidden seeds) |
-| `catalog.py` (new) | The domain vocabulary, once: families (ordered checks, tiers with notes, footing line labels), checks (label, short, detail, passes-when, related metrics), defects (label, targeting checks, looks-like, naive-does), metrics (label, unit), calibration agents (role, note). **Amended (ADR-0011):** model agents' keys and display names come from run manifests, not from a `catalog.AGENT_DISPLAY` table (never built). | constants + `agent_key(agent, model) -> str`, `display_name(agent, model) -> str` |
-| `runs.py` (new, ADR-0011) | Loads and validates `runs/<key>.toml` run manifests (`tomllib`); probes a self-hosted server (`/version`, `/v1/models`, stdlib `urllib`); writes the Harbor JobConfig and the manifest snapshot; never starts Docker, vLLM or Harbor | `load_manifest(path) -> Manifest`, `plan(manifest, tasks_dir, job) -> PlanResult`, `ManifestError` |
-| `showcase.py` (new) | Builds the public showcase block from a non-graded seed; refuses graded seeds | `SHOWCASE = ShowcaseSpec("medium", 907)`, `build_showcase(spec) -> dict`, `ShowcaseSeedError` |
-| `export.py` | Harbor jobs + task counts + catalog + showcase + self-test → schema v1 (v2 with ADR-0011: joins `jobs/<job>.cutoverbench.json` snapshots, reads each task's network policy, enforces the publication conditions unless `--preview`) | `SCHEMA_VERSION = 1`, `export(jobs_dir, tasks_dir, out, selftest=None) -> dict`, `ExportError` |
-| `agents.py`, `baselines/` | Scripted Harbor agents | `NaiveMigrationAgent` |
-| `scripts/selftest.py` | Calibration gate; `--docker` grades in the verifier image (ADR-0013). **Change:** `--json PATH` writes the summary that page G-2 shows (today those numbers are hand-copied). | CLI, exit code |
-| `scripts/crosscheck.py` (new) | Independent recomputation of every derived figure, from the definitions in §5, sharing no code with `web/src/lib` | `python -I scripts/crosscheck.py [--check]` |
-| `scripts/check_export.py` (new) | Leak and contract check of the committed `results.json` against freshly built tasks | `python -I scripts/check_export.py web/data/results.json tasks` |
+| `build.py` | Renders Harbor task dirs, public and held-out; draws the held-out seeds (ADR-0011) | `RELEASE`, `HIDDEN_SEED_OFFSET`, `build_task`, `build_all`, `new_heldout`, `build_heldout`, `task_digest`, `graded_seeds(heldout=None) -> set[int]` (release, hidden and held-out seeds) |
+| `catalog.py` | The domain vocabulary, once: families (ordered checks, tiers with notes, footing line labels), checks (label, short, detail, passes-when, related metrics), defects (label, targeting checks, looks-like, naive-does), metrics (label, unit), calibration agents (role, note). Model agents' keys and display names come from run manifests (ADR-0011). | constants + `agent_key(agent, model) -> str`, `display_name(agent, model) -> str` |
+| `runs.py` (ADR-0011) | Loads and validates `runs/<key>.toml` run manifests (`tomllib`); asks a self-hosted vLLM or llama.cpp server for its version, model and context length (stdlib `urllib`); writes the Harbor JobConfig and the manifest snapshot; never starts Docker, a model server or Harbor | `load_manifest(path) -> dict`, `probe(manifest) -> dict`, `plan(manifest, tasks, job, jobs) -> str` (the `harbor run` command), `ManifestError` |
+| `showcase.py` | Builds the public showcase block from a non-graded seed; refuses graded seeds | `SHOWCASE = ShowcaseSpec("medium", 907)`, `build_showcase(spec) -> dict`, `ShowcaseSeedError` |
+| `export.py` | Harbor jobs + task counts + catalog + showcase + self-test → `results.json`, schema v2 (ADR-0011): joins `jobs/<job>.cutoverbench.json` snapshots, reads each task's network policy, enforces the publication conditions unless `--preview` | `SCHEMA_VERSION = 2`, `export(jobs_dir, tasks_dir, out, selftest=None, *, preview=False) -> dict`, `ExportError` |
+| `agents.py`, `baselines/` | Scripted Harbor agents | `NaiveMigrationAgent`, `EgressProbeAgent` |
+| `scripts/selftest.py` | Calibration gate; `--docker` grades in the verifier image (ADR-0013). `--json PATH` writes the summary that page G-2 shows. | CLI, exit code |
+| `scripts/crosscheck.py` | Independent recomputation of every derived figure, from the definitions in §5, sharing no code with `web/src/lib` | `python -I scripts/crosscheck.py [--check]` |
+| `scripts/cbdata.py` | Synthetic dashboard data with every awkward case, for the cross-check | `python -I scripts/cbdata.py [--check]` |
+| `scripts/check_export.py` | Leak and contract check of the committed `results.json` against freshly built tasks | `python -I scripts/check_export.py web/data/results.json tasks` |
+| `scripts/egress_check.py` | Proves that Harbor's network rules hold on the engine at hand ([ADR-0015](adr/0015-prove-the-network-rules.md)) | CLI, exit code |
 
 ### 3.2 Web (`web/src/`)
 
@@ -83,28 +85,28 @@ All pages are **server components** rendered at build time. The only client code
 
 | Module | Responsibility | Public surface |
 |---|---|---|
-| `lib/types.ts` | Schema v1 types (mirror of §4) | `Results`, `Task`, `Run`, `Agent`, `Check`, `Defect`, `Family`, `Footing`, `Showcase`, `SelfTest` |
-| `lib/schema.ts` | Hand-written validator; throws with a JSON path; checks cross-references and invariants ([ADR-0004](adr/0004-build-time-validation-hand-written-parser.md)) | `SUPPORTED_SCHEMA = 1`, `parseResults(raw: unknown): Results`, `class ResultsError { path: string }` |
+| `lib/types.ts` | Schema v2 types (mirror of §4) | `Results`, `Task`, `Run`, `Agent`, `Check`, `Defect`, `Family`, `Footing`, `Showcase`, `SelfTest` |
+| `lib/schema.ts` | Hand-written validator; throws with a JSON path; checks cross-references and invariants ([ADR-0004](adr/0004-build-time-validation-hand-written-parser.md)) | `SUPPORTED_SCHEMA = 2`, `parseResults(raw: unknown): Results`, `class ResultsError { path: string }` |
 | `lib/data.ts` | Parses `data/results.json` once at module load (so a bad file fails `next build`) and builds indexes. Server-only. | `results`, `taskById`, `runById`, `agentByKey`, `checkByKey`, `defectByKey`, `familyOf(task)`, `runsOf({task?, agent?})` |
-| `lib/stats.ts` | Run status, Wilson interval, agent summaries, ranking, leaderboard groups | `isErrored(run)`, `reconciled(run)`, `wilson(k, n, z?) -> {lo, hi}`, `summarize(agent, runs, tasks) -> AgentSummary`, `leaderboard(results) -> {ceiling, compared, below}` |
-| `lib/matrices.ts` | Check × agent, defect × agent, agent × task (+ gate strip) | `type Cell = {k, n}`, `checkMatrix(results)`, `defectMatrix(results)`, `byTaskMatrix(results)` |
-| `lib/footing.ts` | Verifies a footing ties; never derives a line as a remainder | `foot(f: Footing) -> {ties: boolean, sum: number}` |
-| `lib/notes.ts` | Run verdict and per-check notes, built only from the run's checks and metrics and the task's defects | `verdict(run, family) -> Verdict`, `checkNote(run, check, task) -> CheckNote \| null` |
-| `lib/marks.ts` | Tickmark kind from a cell or a run | `tickKind(cell) -> "pass" \| "fail" \| "partial" \| "none"` |
-| `lib/format.ts` | Display formats; every null renders "n/a" | `pct`, `interval`, `secs`, `usd`, `count`, `numberWord` |
-| `lib/copy.ts` | UI copy that is not domain vocabulary (legend, interval note, empty state, footer) | constants |
+| `lib/stats.ts` | Run status, Wilson interval, agent summaries, ranking, leaderboard groups | `isErrored(run)`, `isReconciled(run)`, `wilson(k, n, z?) -> [lo, hi] \| null`, `summarize(agent, runs, metricKeys) -> AgentSummary`, `leaderboard(results) -> {scope, taskIds, ceiling, ranked, below}` |
+| `lib/matrices.ts` | One cell of check × agent, defect × agent and agent × task (+ gate strip) | `checkCell(results, agent, check)`, `defectCell(results, agent, defect)`, `taskCell(results, agent, task)` |
+| `lib/footing.ts` | Verifies a footing ties; never derives a line as a remainder | `footingSum(f) -> number`, `footingTies(f) -> boolean` |
+| `lib/notes.ts` | Run verdict and per-check notes, built only from the run's checks and metrics and the task's defects | `runVerdict(results, run) -> Verdict`, `checkNote(results, run, check) -> {targets, metric} \| null`, `runLede`, `taskLede` |
+| `lib/marks.ts` | Tickmark kind from a cell, and its words for screen readers | `type Cell = {k, n}`, `tickWords(cell)`, `tickKind(cell) -> "pass" \| "fail" \| "partial" \| "none"` |
+| `lib/format.ts` | Display formats; every null renders "n/a" | `pct`, `intervalText`, `secs`, `usd`, `amountText`, `listText` |
+| `lib/labels.ts` | Looks up names and notes of checks, agents and tiers in the catalog; names the self-test strategies | `checkName`, `checkDetail`, `agentName`, `agentNote`, `tierNote`, `strategyLabel` |
 | `components/` | See §6.2 | |
 | `app/` | Routes, see §6.1 | |
 
-## 4. Export contract: `results.json` v1, now v2
+## 4. Export contract: `results.json` (schema v2)
 
-**Step 4c:** the export writes `schema_version: 2` (§4.1a); §4.1 and §4.2 show the v1 fields, which v2 keeps. Two additions beyond ADR-0011: `Task.split` and `Task.seed_sha256`, and a run's `conditions` are read from the task build only when the trial's Harbor lock digest equals that build's digest (`build.task_digest`); otherwise they are `null` (unknown, never publishable), and a run made on a different build of a task is refused.
+§4.1 shows the fields v2 kept from v1, §4.1a the ones it added for model runs (ADR-0011). Two additions go beyond that ADR: `Task.split` and `Task.seed_sha256`. A run's `conditions` are read from the task build only when the trial's Harbor lock digest equals that build's digest (`build.task_digest`); otherwise they are `null` (unknown, never publishable), and a run made on a different build of a task is refused.
 
 ### 4.1 Shape
 
 ```ts
 interface Results {
-  schema_version: 1;                       // integer major; parser accepts exactly 1
+  schema_version: 2;                       // integer major; parser accepts exactly 2
   generated_at: string;                    // ISO 8601 UTC
   benchmark: { name: "cutoverbench"; version: string };        // package version
   harness: { name: "harbor"; version: string | null };         // from jobs/<job>/lock.json
@@ -161,7 +163,7 @@ interface Run {
 
 `Showcase` is `{ tier, seed, graded: false, footings, duplicate, false_friends, bad_countries, tcurx_item, german_item, orphan, examples }`: real legacy rows (field names as in SAP), the answer-key values for those rows, the list of `dirty` fields per row (computed in Python with the generator's own rules, so TypeScript never re-implements them), `currdec` for the currency rows, and an optional per-defect example string for the defects register.
 
-### 4.2 Real example (abridged, values from the current export and seed 907)
+### 4.2 Real example (a v1 export from 2026-12-16, abridged, with values from seed 907)
 
 ```json
 {
@@ -241,9 +243,9 @@ interface Run {
 
 (The showcase's vendor footing, duplicate cluster, false friends and country rows are omitted here; they follow the shapes above.)
 
-### 4.1a Schema v2 (ADR-0011; built in step 4c)
+### 4.1a What v2 added (ADR-0011)
 
-**Amended 2026-12-17.** Model runs, paid or self-hosted, need fields v1 does not have. One field changes type (`Task.seed` becomes nullable for held-out tasks), so this is a **v2** bump; the rest is additive. Land it in one commit with the parser, types and fixture (§4.3).
+Model runs, paid or self-hosted, need fields v1 did not have. One field changed type (`Task.seed` is null for held-out tasks), so the version was raised (§4.3); the rest is additive.
 
 ```ts
 interface Agent {                 // v1 fields unchanged, plus:
@@ -323,9 +325,9 @@ Tickmark kind for a cell: n = 0 → none ("not run"; the cell reads "not run", n
 | 404 | | `app/not-found.tsx` → `out/404.html` | |
 | `/agents/[key]/` | E | **deferred** until model runs exist | |
 
-`/about/` is removed, not redirected: the site has never been deployed, so no inbound links exist, and static export cannot redirect ([ADR-0006](adr/0006-routes-and-static-rendering.md)). Anchors: `#a3` … `#a6` on `/`, `#{defect_key}` on `/defects/`.
+`/about/` is removed, not redirected: the site has never been deployed, so no inbound links exist, and static export cannot redirect ([ADR-0006](adr/0006-routes-and-static-rendering.md)). Anchors: `#a1` … `#a5` on `/`, `#{defect_key}` on `/defects/`.
 
-Static-export rules from `web/node_modules/next/dist/docs/app/guides/static-exports.md`: `output: "export"`, `trailingSlash: true`, dynamic routes need `generateStaticParams` with `dynamicParams = false`; no redirects, rewrites, headers, proxy, ISR, server actions or default image loader; `cacheComponents` and `partialPrefetching` stay off. `params` is a `Promise` in Next 16 (already handled in the drafts).
+Static-export rules from `web/node_modules/next/dist/docs/app/guides/static-exports.md`: `output: "export"`, `trailingSlash: true`, dynamic routes need `generateStaticParams` with `dynamicParams = false`; no redirects, rewrites, headers, proxy, ISR, server actions or default image loader; `cacheComponents` and `partialPrefetching` stay off. `params` is a `Promise` in Next 16.
 
 ### 6.2 Components (spec §5 → React)
 
@@ -347,15 +349,11 @@ Components emit the class names defined in `web/src/styles/` (one partial per pr
 | Footing | `FootingTable({ footing })` (generic) | A-5, B-1 |
 | Leaderboard | `Leaderboard`, `AgentRow`, `EmptyState`, `MoreRows` (client toggle, only when > 20 compared agents; top 10 visible, reference rows always visible, the static HTML lists every row and the toggle folds them only after hydration, so without script all show) | A-2 |
 | Twin matrices | `CheckMatrix`, `DefectMatrix`, `ByTaskMatrix` | A-3, A-4, D-2 |
-| Task page | `TaskDefects` (B-2), `RunLog` (B-3) | B |
-| Task list | `TaskList` (schedule of tasks with tier, counts, reconciled per agent) | `/tasks/` |
-| Verdict, key/value | `Verdict`, `KeyValue` | C |
-| Run checks | `RunChecks` (C-1), `RunDiagnostics` (C-2) | C |
-| Defect register | `DefectRegister` (D-1) | D |
-| Method | `Procedure` (G-1), `SelfTestTable` (G-2, from `selftest`), `ChecksTable` (G-3, from catalog), `Attacks` (G-4), `Reproduce` (G-5) | G |
-| Banner | `Banner` (illustrative states only; not used on live pages) | — |
-
-**Drafts:** `SignOffSheet.tsx`, `Marks.tsx` (SVG marks), the green-bar `globals.css`, `labels.ts` and the Recursive font are **replaced**, not adapted; they encode the rejected design. `stats.ts`, `format.ts`, `data.ts` and `types.ts` are **rewritten** against schema v1; the useful test cases in `stats.test.ts` (errored runs count, model split, defect catch) carry over.
+| Task list | in `app/tasks/page.tsx`: tasks with tier, counts, reconciled per agent | `/tasks/` |
+| Task page | in `app/tasks/[id]/page.tsx`: defects (B-2), run log (B-3) | B |
+| Run page | in `app/runs/[id]/page.tsx`: verdict, key facts, checks (C-1), diagnostics (C-2) | C |
+| Defect register | in `app/defects/page.tsx` (D-1) | D |
+| Method | in `app/grading/page.tsx`: procedure (G-1), self-test (G-2), checks from the catalog (G-3), attacks (G-4), how to reproduce (G-5) | G |
 
 ### 6.3 Styling and fonts
 
@@ -376,10 +374,10 @@ On Windows, Next 16.5's export writes some prefetch payloads under the wrong fil
 | export | Agent not in the calibration registry | `role: "compared"`. |
 | export (ADR-0011) | Model run whose job has no manifest snapshot; compared run on a public task, with open agent egress or a public verifier; incomplete serving facts | `ExportError` naming the run and the failed condition, unless `--preview` (which refuses to write under `web/`). |
 | export (ADR-0011) | Two snapshots claim one agent key with different manifest hashes | `ExportError`: one key, one configuration. |
-| plan (ADR-0011) | Server's `/version` or `/v1/models` disagree with the manifest; sampling missing | `ManifestError`; nothing written. |
+| plan (ADR-0011) | The server's version, model or context length differs from the manifest; sampling missing | `ManifestError`; nothing written. |
 | site build | `parseResults` fails | `next build` fails with `ResultsError: runs[12].checks.dedup_exact: expected 0, 1 or null`. |
 | site render | null value | "n/a" with a `title` saying why; never 0, never blank. |
-| site render | No compared agents | Empty state with both commands, in the place their rows will land. |
+| site render | No compared agents | Empty state with the commands to run, in the place their rows will land. |
 | site runtime | — | None: static files, no fetch, no client data. |
 
 ## 8. Extensibility
@@ -399,11 +397,11 @@ The Python side is AP-specific today (`generate.py`, `oracle_migrate.py`, `verif
 
 ## 9. Testing strategy
 
-### 9.1 Mapped to the CLAUDE.md rules
+### 9.1 Mapped to the rules in `AGENTS.md`
 
 | Rule | Test |
 |---|---|
-| Answer key never leaves the verifier | `tests/test_export.py`: export from fixture jobs contains only allowlisted keys; `scripts/check_export.py` (CI): no graded task's tax id, doc id, partner name+city pair or `amount_minor` appears anywhere outside `showcase`; no absolute path, `file://`, or token-like string anywhere. `tests/test_build.py`: `truth.json` only under `tests/`. |
+| Answer key never leaves the verifier | `tests/test_build_and_export.py`: `truth.json` ships only under `tests/`, and an export holds no answer-key value or local path; `scripts/check_export.py` (CI): only allowlisted keys; no graded task's tax id, doc id, partner name+city pair or `amount_minor` appears anywhere outside `showcase`; no absolute path, `file://`, or token-like string anywhere. `tests/test_runs_and_heldout.py`: git ignores API key files, held-out seeds and held-out builds. |
 | Truth first | `tests/test_generate.py`: same seed gives byte-identical legacy and truth; truth's report foots; `injected[d] > 0` iff the dirty extract contains instances (checked from the legacy tables, not from the oracle). |
 | Deterministic, model-free, all-or-nothing | `tests/test_verify.py`: verify twice on the same app gives identical `reward.json`; reward = 1 iff all checks are 1; check names equal `catalog` family order. |
 | Calibration holds | `scripts/selftest.py --docker --repeats 3`, plus `--json` output parsed by the export test. |
@@ -415,9 +413,9 @@ The Python side is AP-specific today (`generate.py`, `oracle_migrate.py`, `verif
 
 | Layer | Tool | Scope |
 |---|---|---|
-| Python unit | pytest (new dev dependency) | `rules`, `generate`, `verify` (on tiny oracle- and naive-built DBs), `export` (fixture jobs under `tests/fixtures/jobs/`), `showcase` (guard and slice selection), `catalog` ↔ `verify` names |
+| Python unit | pytest | `rules`, `generate`, `verify` (on oracle- and naive-built DBs), `export` (from job folders the tests write), run manifests and held-out builds, `showcase` (guard and slice selection), `catalog` ↔ `verify` names; every rule broken once ([ADR-0014](adr/0014-every-rule-is-enforced.md)) |
 | Calibration | `scripts/selftest.py` | every task, every strategy |
-| Contract | committed `web/tests/fixtures/results.synthetic.json` | Hand-written edge cases: errored run, missing metrics, uneven trials, two families, compared agents, 21 compared agents. pytest asserts the export can produce each shape; Vitest asserts `parseResults` accepts it and rejects mutated copies. |
+| Contract | `web/data/results.json` and `web/tests/fixtures/results.synthetic.json` | `scripts/cbdata.py` writes the synthetic file: held-out tasks, a second family, compared agents, errored runs, missing metrics, uneven trials, tied ranks. Vitest asserts `parseResults` accepts both files and rejects broken copies; CI checks that the synthetic file is current. |
 | Derivations | Vitest + `expected.json` from `crosscheck.py` | `stats`, `matrices`, `footing`, `notes`, `format`, `marks`; coverage gate on `src/lib` |
 | Pages | Playwright + axe | every route, desktop and Pixel 7; drill-down; anchors; 375 px; one `h1`; legend present |
 | Performance | Lighthouse CI | 3 pages, desktop preset |
@@ -433,13 +431,15 @@ python job                                  web job
   cutoverbench build --out tasks              vitest --coverage (src/lib: 95 lines/stmts/funcs, 90 branches)
   selftest.py tasks --docker                   next build   (parseResults runs here)
   check_export.py web/data/results.json tasks node scripts/check-build.mjs  (budgets, no data in client JS)
-  crosscheck.py --check                       playwright (e2e + axe + 375 px), retries 0
+  cbdata.py --check, crosscheck.py --check    playwright (e2e + axe + 375 px), retries 0
                                               lhci autorun (median of 3)
 ```
 
+A second workflow, `egress.yml`, runs `scripts/egress_check.py`. It is separate because it depends on outside servers ([ADR-0015](adr/0015-prove-the-network-rules.md)).
+
 ## 11. Budgets
 
-Measured on the current draft build: 180 KB gzip of first-load JS on `/` (Next and React runtime plus one client component), 4.5 KB CSS, 6.8 KB HTML. The framework sets the JS floor; the budgets stop growth.
+Measured on 2026-12-23: 176 KB gzip of first-load JS on `/` (Next and React runtime plus two client components), 4.3 KB CSS, 12.1 KB HTML. The framework sets the JS floor; the budgets stop growth.
 
 | Budget | Limit | Checked by |
 |---|---|---|
@@ -458,8 +458,8 @@ Measured on the current draft build: 180 KB gzip of first-load JS on `/` (Next a
 - **Verifier isolation.** Separate container, sees only the three artifacts, reruns `migrate.py` with `network_mode = "no-network"` (published tasks) so the hidden extract cannot leave; runs the script as an unprivileged user that cannot read `/tests`, and writes `reward.json` last, after killing every process of that user ([ADR-0013](adr/0013-isolate-the-rerun-by-user.md)).
 - **No secrets or local paths in exports.** Harbor's `result.json` carries `trial_uri` (`file:///C:/Users/...`), Windows task paths and agent config (API key names, base URLs). Export copies only allowlisted fields and never the `config` object; `check_export.py` rejects absolute paths, `file://` and token-like strings.
 - **The public site.** No user input, no fetch, no cookies, no third-party requests (fonts self-hosted). Headers recommended at the host: `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'` (`'unsafe-inline'` is needed for Next's inline RSC payload scripts; acceptable with no user content), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- **Open risk, outside this document's authority.** The agent container has public network access (it needs the model API), and the generator, `RELEASE` seeds and `HIDDEN_SEED_OFFSET` are public. An agent could rebuild the graded answer keys from the repository. See open question 2.
-- **Amended 2026-12-17 (ADR-0011): how §15.2 is met.** Published tasks are held-out (random seeds kept outside both repositories, opaque ids, seed published only as a salted hash). Tasks are built with `[agent] network_mode = "allowlist"` and an empty list; each run adds only the model host. Agent install hosts are allowed only during setup, or not at all with a pre-baked agent image (preferred, because the uv installer reaches GitHub, which serves this repository). A self-hosted model is reached on a dedicated Docker network address, not the host gateway. Paid agents run with provider-side web tools disabled, which egress control cannot see. Docker Desktop's kernel cannot enforce `no-network` or `allowlist` (Harbor refuses the trial), so publishable trials run on a Linux engine that passes Harbor's egress probe.
+- **Public tasks are for practice and calibration only.** Their agent container has open network access, and the generator, `RELEASE` seeds and `HIDDEN_SEED_OFFSET` are public, so an agent could rebuild their answer keys. Model results are published only from held-out tasks.
+- **Held-out tasks close that gap (ADR-0011, §15.2).** Published tasks are held-out (random seeds kept outside both repositories, opaque ids, seed published only as a salted hash). Tasks are built with `[agent] network_mode = "allowlist"` and an empty list; each run adds only the model host. Agent install hosts are allowed only during setup, or not at all with a pre-baked agent image (preferred, because the uv installer reaches GitHub, which serves this repository). A self-hosted model is reached on a dedicated Docker network address, not the host gateway. Paid agents run with provider-side web tools disabled, which egress control cannot see. Runs count only on an engine where `scripts/egress_check.py` passes ([ADR-0015](adr/0015-prove-the-network-rules.md)): Docker Desktop does with WSL 3.0.5 (kernel 6.18), not with kernel 5.15.
 
 ## 13. Hosting (recommendation; deploy is postponed)
 
@@ -469,7 +469,7 @@ Vercel, project root `web/`, framework preset Next.js, which builds on Linux and
 
 Each step keeps CI green and is one reviewable commit (the user commits).
 
-**Amended 2026-12-17 (review):** steps 1–4 are done (`89ec185`, `1ca695e`, `555f3f4`, `af3fcb8`). Steps 4b and 4c are added. **Order decided by the user (2026-12-17): fundamentals and fixes first, so 4b and 4c come before steps 5–10.** Step 5 is not needed to *run* models, only to *show* them: no compared run is committed before step 5 lands, because today's `stats.leaderboard` ranks calibration agents with compared ones.
+**Done 2026-12-20.** Every step has landed, in the order 1–4, 4b, 4c, 5–10 (the user's call on 2026-12-17: fundamentals and fixes first). The stylesheet of step 4 was replaced by SCSS ([ADR-0012](adr/0012-scss-design-system-without-tailwind.md)). Later decisions are in ADR-0013 to ADR-0015.
 
 | # | Commit (proposed message) | Contents |
 |---|---|---|
@@ -490,7 +490,7 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 
 ## 15. Decisions on the open questions (user, 2026-12-17)
 
-1. **Graded-task counts: published.** The footing counts (loaded, exceptions, dropped, legacy records, merged, business partners) are aggregates and stay on graded task pages, as the allowlist in [ADR-0003](adr/0003-what-a-graded-task-may-publish.md). The CLAUDE.md rule now reads "no row-level answer-key values" instead of "no `truth.json` content".
+1. **Graded-task counts: published.** The footing counts (loaded, exceptions, dropped, legacy records, merged, business partners) are aggregates and stay on graded task pages, as the allowlist in [ADR-0003](adr/0003-what-a-graded-task-may-publish.md). The rule in `AGENTS.md` now reads "no row-level answer-key values" instead of "no `truth.json` content".
 2. **Answer keys reproducible from the public repo: close before publishing model results.** Two measures, both required before any model result is published: (a) restrict agent egress to the model API host (Harbor `extra_allowed_hosts`), and (b) grade published results on held-out seeds that are not in the repository (the public release seeds stay for local runs and calibration). The grader-reviewer confirms the plan; the code lands with Phase 2 (model baselines), not in this rebuild.
 3. **Run error text: accepted.** First line only, scrubbed of paths and secrets, at most 200 characters.
 4. **Fixed counts in copy: accepted.** "Nine checks" and "six tasks" are computed from the data ("all N checks" per family).
@@ -520,7 +520,7 @@ Reviews after 5 (grader-reviewer recomputes figures), after 8 (ui-designer again
 | [0008](adr/0008-extensibility-data-config-code.md) | Families, checks, defects, agents are data; family package deferred |
 | [0009](adr/0009-quality-gates-and-ci.md) | pytest, leak check, cross-check, coverage, axe, 375 px, budgets, Prettier, Lighthouse |
 | [0010](adr/0010-hosting-recommendation.md) | Vercel with root `web/` (recommendation; deploy postponed) |
-| [0011](adr/0011-self-hosted-models-and-run-manifests.md) | Proposed: run manifests, self-hosted serving facts, schema v2, publication conditions for paid and self-hosted runs |
+| [0011](adr/0011-self-hosted-models-and-run-manifests.md) | Run manifests, self-hosted serving facts, schema v2, publication conditions for paid and self-hosted runs |
 | [0012](adr/0012-scss-design-system-without-tailwind.md) | SCSS partials, breakpoint mixins and fluid sizes; Tailwind removed (supersedes 0007) |
 | [0013](adr/0013-isolate-the-rerun-by-user.md) | The agent's script is rerun as an unprivileged user inside the verifier |
 | [0014](adr/0014-every-rule-is-enforced.md) | Every rule of the instruction is enforced, on every seed |

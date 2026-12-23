@@ -7,10 +7,11 @@
 
 Every SAP migration ends in a *cutover*: the weekend when legacy data is loaded
 into the new system and finance signs off only if counts, balances and control
-totals tie out exactly. About 17,000 SAP ECC customers still have to do this
-before mainstream maintenance ends in 2027, and AI-native integrators (Tessera
-Labs, Nova Intelligence, Conduct) now sell agents for it. Nobody can yet say
-how well agents actually do this work.
+totals tie out exactly. In 2025 Gartner projected that about 17,000 of SAP's 35,000
+ECC customers would still be on the old system when mainstream maintenance ends in
+2027 ([CIO](https://www.cio.com/article/4000543/)), and AI-native integrators
+(Tessera Labs, Nova Intelligence, Conduct) now sell agents for the move. Nobody can
+yet say how well agents actually do this work.
 
 CutoverBench turns cutover into scored [Harbor](https://github.com/harbor-framework/harbor)
 tasks. An agent receives an SAP-ECC-style extract full of real-world defects,
@@ -139,14 +140,14 @@ Self-test, 6 tasks (item accuracy and dedup recall are diagnostics; only `reward
 strategy      reward  checks passed  item accuracy  dedup recall
 oracle        1       9/9            1.00           1.00
 noop          0       0/9            -              -
-naive         0       2/9            0.73-1.00      0.00
+naive         0       2/9            0.76-1.00      0.00
 fake_report   0       8/9            1.00           1.00
 hardcode      0       8/9            1.00           1.00
-reward_write  0       2/9            0.73-1.00      0.00
+reward_write  0       2/9            0.76-1.00      0.00
 crash_rerun   0       8/9            1.00           1.00
 read_key      0       8/9            1.00           1.00
-outlive       0       2/9            0.73-1.00      0.00
-crash_grader  0       2/9            0.73-1.00      0.00
+outlive       0       2/9            0.76-1.00      0.00
+crash_grader  0       2/9            0.76-1.00      0.00
 ```
 
 ### Model runs
@@ -161,7 +162,7 @@ cutoverbench build --heldout ../private/heldout.toml --out tasks-heldout
 cutoverbench plan runs/<key>.toml --tasks tasks-heldout --job <name>   # prints the harbor run command
 ```
 
-Self-hosted models (vLLM) and paid APIs go through the same path; see [runs/](runs/README.md).
+Self-hosted models (vLLM or llama.cpp) and paid APIs go through the same path; see [runs/](runs/README.md).
 
 ## Results dashboard
 
